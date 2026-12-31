@@ -113,7 +113,100 @@ footer{padding:28px 7%;display:flex;justify-content:space-between;gap:15px;flex-
     </div>
   </div>
 </section>
-  <section class="products" id="products">
+ 
+<section id="project-request" style="background:#0c141b;">
+  <div class="eyebrow">PROJECT REQUEST</div>
+  <h2 class="section-title">Let's Build Your Idea.</h2>
+  <p class="intro">Tell us what you want to build. Our team will review your request.</p>
+
+  <form onsubmit="sendProjectRequest(event)" style="max-width:650px;margin-top:30px;display:grid;gap:18px;">
+
+    <label>Your Name
+      <input id="clientName" required placeholder="Enter your name">
+    </label>
+
+    <label>What do you want us to build?
+      <select id="projectType" required>
+        <option value="">Choose a service</option>
+        <option>Mobile App</option>
+        <option>Website</option>
+        <option>AI System</option>
+        <option>Business Automation</option>
+        <option>Other Software</option>
+      </select>
+    </label>
+
+    <label>Describe your project
+      <textarea id="projectDetails" required rows="5" placeholder="Explain your idea and what the system should do..."></textarea>
+    </label>
+
+    <label>Estimated Budget
+      <select id="projectBudget" required>
+        <option value="">Choose your budget</option>
+        <option>Below TSh 100,000</option>
+        <option>TSh 100,000 – 500,000</option>
+        <option>TSh 500,000 – 1,000,000</option>
+        <option>Above TSh 1,000,000</option>
+        <option>Not decided yet</option>
+      </select>
+    </label>
+
+    <button type="submit" class="btn primary" style="border:0;cursor:pointer;">
+      Submit Project Request ↗
+    </button>
+  </form>
+</section>
+
+<script>
+function sendProjectRequest(event) {
+  event.preventDefault();
+
+  const name = document.getElementById('clientName').value.trim();
+  const type = document.getElementById('projectType').value;
+  const details = document.getElementById('projectDetails').value.trim();
+  const budget = document.getElementById('projectBudget').value;
+
+  const message =
+    "Hello NexBit Technology!\n\n" +
+    "NEW PROJECT REQUEST\n\n" +
+    "Name: " + name + "\n" +
+    "Service: " + type + "\n" +
+    "Project Details: " + details + "\n" +
+    "Estimated Budget: " + budget;
+
+  window.open(
+    "https://wa.me/255650147610?text=" + encodeURIComponent(message),
+    "_blank"
+  );
+}
+</script>
+
+<style>
+#project-request label {
+  display:grid;
+  gap:8px;
+  color:white;
+  font-size:14px;
+  font-weight:600;
+}
+#project-request input,
+#project-request select,
+#project-request textarea {
+  width:100%;
+  padding:14px;
+  border:1px solid #ffffff30;
+  border-radius:6px;
+  background:#101820;
+  color:white;
+  font:inherit;
+}
+#project-request input:focus,
+#project-request select:focus,
+#project-request textarea:focus {
+  outline:2px solid #08a878;
+}
+</style>
+ <section class="products" id="products">
 <div class="eyebrow">Innovation</div>
 <h2 class="section-title">Ideas into products.</h2>
 <p class="intro">We develop our own technology products alongside solutions created for clients. Our product portfolio will grow as projects are developed and launched.</p>
