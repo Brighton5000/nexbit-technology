@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NexBit Admin Dashboard</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: #101820;
+      color: white;
+      font-family: Arial, sans-serif;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+    }
+    .panel {
+      width: 100%;
+      max-width: 420px;
+      background: #19252e;
+      padding: 30px;
+      border-radius: 16px;
+      border: 1px solid #087f5b;
+    }
+    h1 { color: #18bd8b; margin-top: 0; }
+    input, button {
+      width: 100%;
+      padding: 14px;
+      margin-top: 14px;
+      border-radius: 8px;
+      border: 0;
+      font-size: 15px;
+    }
+    button {
+      background: #087f5b;
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    #message { color: #f5c76b; }
+  </style>
+</head>
+<body>
+  <div class="panel">
+    <h1>NexBit</h1>
+    <p>Admin Dashboard Login</p>
+
+    <form id="loginForm">
+      <input id="email" type="email"
+        placeholder="Admin email" required>
+      <input id="password" type="password"
+        placeholder="Password" required>
+      <button type="submit">Sign In</button>
+    </form>
+
+    <p id="message"></p>
+  </div>
+
+  <script>
+    const SUPABASE_URL =
+      "https://wzstsslmnsghifyudsou.supabase.co";
+
+    const SUPABASE_KEY =
+      "sb_publishable_asTu9WBGFssOX4_ScXXCKA_hycNdy5I";
+
+    const db = window.supabase.createClient(
+      SUPABASE_URL,
+      SUPABASE_KEY
+    );
+
+    document.getElementById("loginForm")
+      .addEventListener("submit", async function(event) {
+        event.preventDefault();
+
+        const email =
+          document.getElementById("email").value.trim();
+
+        const password =
+          document.getElementById("password").value;
+
+        const message =
+          document.getElementById("message");
+
+        message.textContent = "Signing in...";
+
+        const { data, error } =
+          await db.auth.signInWithPassword({
+            email,
+            password
+          });
+
+        if (error) {
+          message.textContent = error.message;
+          return;
+        }
+
+        if (data.user.email !== "shamteally03@gmail.com") {
+          await db.auth.signOut();
+          message.textContent = "Access denied.";
+          return;
+        }
+
+        message.textContent = "Login successful.";
+        window.location.href = "dashboard.html";
+      });
+  </script>
+</body>
+</html>
