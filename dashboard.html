@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NexBit Admin Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101820;color:#fff;font-family:Arial,sans-serif}
+header{padding:20px;background:#19252e;border-bottom:1px solid #087f5b;display:flex;justify-content:space-between;align-items:center}
+h1{color:#18bd8b;margin:0;font-size:23px}
+button{background:#087f5b;color:white;border:0;padding:11px 16px;border-radius:7px;cursor:pointer}
+main{padding:20px;max-width:1100px;margin:auto}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:14px;margin:20px 0}
+.card,.section{background:#19252e;border:1px solid #293b45;border-radius:12px;padding:17px}
+.card p{color:#aab7bf;margin:0 0 10px}
+.card strong{font-size:27px;color:#18bd8b}
+.section{margin-top:18px;overflow-x:auto}
+h2{font-size:18px;color:#18bd8b}
+table{width:100%;border-collapse:collapse;min-width:500px}
+th,td{text-align:left;padding:12px;border-bottom:1px solid #34434b;font-size:13px}
+th{color:#18bd8b}
+.muted{color:#aab7bf}
+#message{color:#f5c76b}
+</style>
+</head>
+<body>
+<header>
+  <h1>NexBit Admin</h1>
+  <button id="logout">Sign Out</button>
+</header>
+
+<main>
+  <h2>Overview</h2>
+  <p class="muted">Agency management dashboard</p>
+  <p id="message">Loading dashboard...</p>
+
+  <div class="cards">
+    <div class="card"><p>Client Requests</p><strong id="requestsCount">—</strong></div>
+    <div class="card"><p>Clients</p><strong id="clientsCount">—</strong></div>
+    <div class="card"><p>Projects</p><strong id="projectsCount">—</strong></div>
+    <div class="card"><p>Services</p><strong id="servicesCount">—</strong></div>
+  </div>
+
+  <div class="section">
+    <h2>Recent Client Requests</h2>
+    <table>
+      <thead><tr><th>Client</th><th>Service</th><th>Status</th><th>Date</th></tr></thead>
+      <tbody id="requestsTable"><tr><td colspan="4">Loading...</td></tr></tbody>
+    </table>
+  </div>
+
+  <div class="section">
+    <h2>Projects</h2>
+    <table>
+      <thead><tr><th>Project</th><th>Service</th><th>Status</th></tr></thead>
+      <tbody id="projectsTable"><tr><td colspan="3">Loading...</td></tr></tbody>
+    </table>
+  </div>
+
+  <div class="section">
+    <h2>Registered Services</h2>
+    <table>
+      <thead><tr><th>Service</th><th>Category</th><th>Active</th></tr></thead>
+      <tbody id="servicesTable"><tr><td colspan="3">Loading...</td></tr></tbody>
+    </table>
+  </div>
+</main>
+
+<script>
+const SUPABASE_URL = "https://wzstsslmnsghifyudsou.supabase.co";
+const SUPABASE_KEY = "sb_publishable_asTu9WBGFssOX4_ScXXCKA_hycNdy5I";
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+const message = document.getElementById("message");
+
+function safe(value) {
+  return String(value ?? "—").replace(/[&<>"']/g, c => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  }[c]));
+}
+
+async function loadDashboard() {
+  const {data:{session}, error:sessionError} = await db.auth.getSession();
+
+  if (sessionError || !session ||
+      session.user.email !== "shamteally03@gmail.com") {
+    window.location.href = "admin.html";
+    return;
+  }
+
+  const tables = ["client_requests","clients","projects","services"];
+  const results = await Promise.all(
+    tables.map(name => db.from(name).select("*"))
+  );
+
+  const failed = results.find(result => result.error);
+  if (failed) {
+    message.textContent = "Could not load data: " + failed.error.message;
+    return;
+  }
+
+  const [requests, clients, projects, services] =
+    results.map(result => result.data || []);
+
+  document.getElementById("requestsCount").textContent = requests.length;
+  document.getElementById("clientsCount").textContent = clients.length;
+  document.getElementById("projectsCount").textContent = projects.length;
+  document.getElementById("servicesCount").textContent = services.length;
+
+  document.getElementById("requestsTable").innerHTML =
+    requests.length ? requests.slice(0,10).map(r => `
+      <tr>
+        <td>${safe(r.client_name)}</td>
+        <td>${safe(r.service_type)}</td>
+        <td>${safe(r.status)}</td>
+        <td>${safe(r.created_at ? new Date(r.created_at).toLocaleDateString() : "—")}</td>
+      </tr>`).join("") :
+      '<tr><td colspan="4">No client requests yet.</td></tr>';
+
+  document.getElementById("projectsTable").innerHTML =
+    projects.length ? projects.slice(0,10).map(p => `
+      <tr><td>${safe(p.project_name)}</td>
+      <td>${safe(p.service_type)}</td><td>${safe(p.status)}</td></tr>
+    `).join("") :
+    '<tr><td colspan="3">No projects yet.</td></tr>';
+
+  document.getElementById("servicesTable").innerHTML =
+    services.length ? services.map(s => `
+      <tr><td>${safe(s.name)}</td>
+      <td>${safe(s.category)}</td>
+      <td>${s.is_active ? "Yes" : "No"}</td></tr>
+    `).join("") :
+    '<tr><td colspan="3">No services added yet.</td></tr>';
+
+  message.textContent = "Dashboard connected successfully.";
+}
+
+document.getElementById("logout").addEventListener("click", async () => {
+  await db.auth.signOut();
+  window.location.href = "admin.html";
+});
+
+loadDashboard();
+</script>
+</body>
+</html>
