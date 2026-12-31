@@ -1,93 +1,254 @@
-
+```html
 <!DOCTYPE html>
 <html lang="en">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#101820">
 <meta name="description" content="NexBit builds intelligent AI and software solutions for businesses and innovators.">
 <title>NexBit | Building Intelligent Technology</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
-:root{--green:#08a878;--dark:#101820;--muted:#aab5b1}
-*{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth}
-body{font-family:Inter,Arial,sans-serif;background:var(--dark);color:white;line-height:1.6}
-a{color:inherit;text-decoration:none}
-header{display:flex;justify-content:space-between;align-items:center;padding:22px 7%;border-bottom:1px solid #ffffff15}
-.logo{font-size:25px;font-weight:800;letter-spacing:-1px}
-.logo span{color:var(--green)}
-nav{display:flex;gap:25px;font-size:14px;color:#d0d8d5}
-nav a:hover{color:var(--green)}
-.hero{padding:110px 7% 100px;max-width:1100px}
-.eyebrow{color:var(--green);font-size:13px;font-weight:700;letter-spacing:3px;text-transform:uppercase}
-h1{font-size:clamp(45px,8vw,82px);line-height:1.08;letter-spacing:-4px;margin:25px 0}
-h1 span{color:var(--green)}
-.hero p{max-width:590px;color:var(--muted);font-size:18px}
-.actions{display:flex;gap:14px;margin-top:35px;flex-wrap:wrap}
-.btn{padding:14px 24px;border-radius:5px;font-weight:700;font-size:14px}
-.primary{background:var(--green);color:#061b14}
-.secondary{border:1px solid #ffffff45}
-section{padding:80px 7%}
-.section-title{font-size:36px;letter-spacing:-1px;margin:12px 0}
-.intro{color:var(--muted);max-width:650px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;margin-top:35px}
-.card{padding:27px;border:1px solid #ffffff1c;border-radius:9px;background:#ffffff06}
-.card h3{font-size:19px;margin:12px 0}
-.card p{font-size:14px;color:var(--muted)}
-.number{color:var(--green);font-size:13px;font-weight:700}
-.products{background:#0c141b}
-.contact{background:#087f5b}
-.contact p{max-width:600px;margin:12px 0 25px}
-footer{padding:28px 7%;display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap;color:var(--muted);font-size:13px;border-top:1px solid #ffffff15}
-@media(max-width:650px){header{align-items:flex-start;gap:15px;flex-direction:column}nav{gap:15px;flex-wrap:wrap}.hero{padding-top:75px}h1{letter-spacing:-2px}section{padding:65px 7%}}
+:root {
+  --green: #08a878;
+  --dark: #101820;
+  --muted: #aab5b1;
+}
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+html { scroll-behavior: smooth; }
+body {
+  font-family: Inter, Arial, sans-serif;
+  background: var(--dark);
+  color: white;
+  line-height: 1.6;
+}
+a { color: inherit; text-decoration: none; }
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 22px 7%;
+  border-bottom: 1px solid #ffffff15;
+}
+.logo {
+  font-size: 25px;
+  font-weight: 800;
+  letter-spacing: -1px;
+}
+.logo span { color: var(--green); }
+nav {
+  display: flex;
+  gap: 25px;
+  font-size: 14px;
+  color: #d0d8d5;
+}
+nav a:hover { color: var(--green); }
+.hero {
+  padding: 110px 7% 100px;
+  max-width: 1100px;
+}
+.eyebrow {
+  color: var(--green);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+}
+h1 {
+  font-size: clamp(45px, 8vw, 82px);
+  line-height: 1.08;
+  letter-spacing: -4px;
+  margin: 25px 0;
+}
+h1 span { color: var(--green); }
+.hero p {
+  max-width: 590px;
+  color: var(--muted);
+  font-size: 18px;
+}
+.actions {
+  display: flex;
+  gap: 14px;
+  margin-top: 35px;
+  flex-wrap: wrap;
+}
+.btn {
+  padding: 14px 24px;
+  border-radius: 5px;
+  font-weight: 700;
+  font-size: 14px;
+  display: inline-block;
+}
+.primary {
+  background: var(--green);
+  color: #061b14;
+}
+.secondary { border: 1px solid #ffffff45; }
+section { padding: 80px 7%; }
+.section-title {
+  font-size: 36px;
+  letter-spacing: -1px;
+  margin: 12px 0;
+}
+.intro {
+  color: var(--muted);
+  max-width: 650px;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 18px;
+  margin-top: 35px;
+}
+.card {
+  padding: 27px;
+  border: 1px solid #ffffff1c;
+  border-radius: 9px;
+  background: #ffffff06;
+}
+.card h3 {
+  font-size: 19px;
+  margin: 12px 0;
+}
+.card p {
+  font-size: 14px;
+  color: var(--muted);
+}
+.number {
+  color: var(--green);
+  font-size: 13px;
+  font-weight: 700;
+}
+.products { background: #0c141b; }
+.contact { background: #087f5b; }
+.contact p {
+  max-width: 600px;
+  margin: 12px 0 25px;
+}
+footer {
+  padding: 28px 7%;
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+  flex-wrap: wrap;
+  color: var(--muted);
+  font-size: 13px;
+  border-top: 1px solid #ffffff15;
+}
+#project-request label {
+  display: grid;
+  gap: 8px;
+  color: white;
+  font-size: 14px;
+  font-weight: 600;
+}
+#project-request input,
+#project-request select,
+#project-request textarea {
+  width: 100%;
+  padding: 14px;
+  border: 1px solid #ffffff30;
+  border-radius: 6px;
+  background: #101820;
+  color: white;
+  font: inherit;
+}
+#project-request input:focus,
+#project-request select:focus,
+#project-request textarea:focus {
+  outline: 2px solid #08a878;
+}
+#requestMessage {
+  color: #18bd8b;
+  font-size: 14px;
+}
+button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+@media(max-width:650px) {
+  header {
+    align-items: flex-start;
+    gap: 15px;
+    flex-direction: column;
+  }
+  nav {
+    gap: 15px;
+    flex-wrap: wrap;
+  }
+  .hero { padding-top: 75px; }
+  h1 { letter-spacing: -2px; }
+  section { padding: 65px 7%; }
+}
 </style>
 </head>
+
 <body>
 <header>
-<a class="logo" href="#">NEX<span>BIT</span></a>
-<nav>
-<a href="#about">About</a>
-<a href="#services">Services</a>
-<a href="#products">Products</a>
-<a href="#contact">Contact</a>
-</nav>
+  <a class="logo" href="#">NEX<span>BIT</span></a>
+  <nav>
+    <a href="#about">About</a>
+    <a href="#services">Services</a>
+    <a href="#products">Products</a>
+    <a href="#contact">Contact</a>
+  </nav>
 </header>
 
 <main>
 <div class="hero">
-<div class="eyebrow">AI • Engineering • Innovation</div>
-<h1>Building<br><span>Intelligent</span><br>Technology.</h1>
-<p>We engineer intelligent software, AI-powered systems and digital solutions designed to solve real-world problems and shape the future.</p>
-<div class="actions">
-<a class="btn primary" href="#services">Explore Our Services ↗</a>
-<a class="btn secondary" href="#about">Discover NexBit</a>
-</div>
+  <div class="eyebrow">AI • Engineering • Innovation</div>
+  <h1>Building<br><span>Intelligent</span><br>Technology.</h1>
+  <p>We engineer intelligent software, AI-powered systems and digital solutions designed to solve real-world problems and shape the future.</p>
+  <div class="actions">
+    <a class="btn primary" href="#services">Explore Our Services ↗</a>
+    <a class="btn secondary" href="#about">Discover NexBit</a>
+  </div>
 </div>
 
 <section id="about">
-<div class="eyebrow">Who We Are</div>
-<h2 class="section-title">Technology with purpose.</h2>
-<p class="intro">NexBit is a Tanzania-based technology initiative focused on building intelligent, secure and innovative solutions for businesses, people and the global digital economy.</p>
+  <div class="eyebrow">Who We Are</div>
+  <h2 class="section-title">Technology with purpose.</h2>
+  <p class="intro">NexBit is a Tanzania-based technology initiative focused on building intelligent, secure and innovative solutions for businesses, people and the global digital economy.</p>
 </section>
 
 <section id="services">
-<div class="eyebrow">What We Build</div>
-<h2 class="section-title">Our capabilities.</h2>
-<p class="intro">Engineering practical technology solutions through research, development and innovation.</p>
-<div class="grid">
-<div class="card"><div class="number">01 / AI</div><h3>AI Engineering</h3><p>Intelligent applications and AI-powered solutions.</p></div>
-<div class="card"><div class="number">02 / SOFTWARE</div><h3>Software Engineering</h3><p>Modern websites, applications and digital systems.</p></div>
-<div class="card"><div class="number">03 / AUTOMATION</div><h3>AI Agents</h3><p>Automation systems designed to improve workflows.</p></div>
-<div class="card"><div class="number">04 / SECURITY</div><h3>Cybersecurity</h3><p>Security-focused thinking and defensive technology.</p></div>
-</div>
+  <div class="eyebrow">What We Build</div>
+  <h2 class="section-title">Our capabilities.</h2>
+  <p class="intro">Engineering practical technology solutions through research, development and innovation.</p>
+  <div class="grid">
+    <div class="card">
+      <div class="number">01 / AI</div>
+      <h3>AI Engineering</h3>
+      <p>Intelligent applications and AI-powered solutions.</p>
+    </div>
+    <div class="card">
+      <div class="number">02 / SOFTWARE</div>
+      <h3>Software Engineering</h3>
+      <p>Modern websites, applications and digital systems.</p>
+    </div>
+    <div class="card">
+      <div class="number">03 / AUTOMATION</div>
+      <h3>AI Agents</h3>
+      <p>Automation systems designed to improve workflows.</p>
+    </div>
+    <div class="card">
+      <div class="number">04 / SECURITY</div>
+      <h3>Cybersecurity</h3>
+      <p>Security-focused thinking and defensive technology.</p>
+    </div>
+  </div>
 </section>
 
 <section id="build">
   <div class="eyebrow">BUILD WITH NEXBIT</div>
   <h2 class="section-title">Turn Your Idea Into Technology.</h2>
   <p class="intro">We transform ideas into professional digital products.</p>
-
   <div class="grid">
     <div class="card">
       <div class="number">01 / MOBILE</div>
@@ -96,7 +257,6 @@ footer{padding:28px 7%;display:flex;justify-content:space-between;gap:15px;flex-
       <br>
       <a class="btn primary" href="https://wa.me/255650147610?text=Hello%20NexBit%2C%20I%20need%20a%20mobile%20app.">Build My App ↗</a>
     </div>
-
     <div class="card">
       <div class="number">02 / WEB</div>
       <h3>Website Development</h3>
@@ -104,7 +264,6 @@ footer{padding:28px 7%;display:flex;justify-content:space-between;gap:15px;flex-
       <br>
       <a class="btn primary" href="https://wa.me/255650147610?text=Hello%20NexBit%2C%20I%20need%20a%20website.">Build My Website ↗</a>
     </div>
-
     <div class="card">
       <div class="number">03 / AI</div>
       <h3>AI Solutions</h3>
@@ -114,16 +273,16 @@ footer{padding:28px 7%;display:flex;justify-content:space-between;gap:15px;flex-
     </div>
   </div>
 </section>
- 
+
 <section id="project-request" style="background:#0c141b;">
   <div class="eyebrow">PROJECT REQUEST</div>
   <h2 class="section-title">Let's Build Your Idea.</h2>
   <p class="intro">Tell us what you want to build. Our team will review your request.</p>
 
-  <form onsubmit="sendProjectRequest(event)" style="max-width:650px;margin-top:30px;display:grid;gap:18px;">
+  <form id="projectRequestForm" style="max-width:650px;margin-top:30px;display:grid;gap:18px;">
 
     <label>Your Name
-      <input id="clientName" required placeholder="Enter your name">
+      <input id="clientName" required minlength="2" maxlength="120" placeholder="Enter your name">
     </label>
 
     <label>What do you want us to build?
@@ -138,7 +297,7 @@ footer{padding:28px 7%;display:flex;justify-content:space-between;gap:15px;flex-
     </label>
 
     <label>Describe your project
-      <textarea id="projectDetails" required rows="5" placeholder="Explain your idea and what the system should do..."></textarea>
+      <textarea id="projectDetails" required minlength="5" maxlength="5000" rows="5" placeholder="Explain your idea and what the system should do..."></textarea>
     </label>
 
     <label>Estimated Budget
@@ -152,18 +311,32 @@ footer{padding:28px 7%;display:flex;justify-content:space-between;gap:15px;flex-
       </select>
     </label>
 
-    <button type="submit" class="btn primary" style="border:0;cursor:pointer;">
+    <button id="submitRequestButton" type="submit" class="btn primary" style="border:0;cursor:pointer;">
       Submit Project Request ↗
     </button>
-    <button type="submit" class="btn primary" style="border:0;cursor:pointer;">
-  Submit Project Request ↗
-</button>
 
-<p id="requestMessage" role="status" aria-live="polite"></p>
-
-  </form>
+    <p id="requestMessage" role="status" aria-live="polite"></p>
   </form>
 </section>
+
+<section class="products" id="products">
+  <div class="eyebrow">Innovation</div>
+  <h2 class="section-title">Ideas into products.</h2>
+  <p class="intro">We develop our own technology products alongside solutions created for clients. Our product portfolio will grow as projects are developed and launched.</p>
+</section>
+
+<section id="contact" class="contact">
+  <div class="eyebrow" style="color:#d6fff0">Let's Build</div>
+  <h2 class="section-title">Have an idea?</h2>
+  <p>Let's explore how technology can help turn your idea into a practical solution.</p>
+  <a class="btn secondary" href="https://wa.me/255650147610?text=Hello%20NexBit%2C%20I%20would%20like%20to%20discuss%20a%20project">Discuss a Project ↗</a>
+</section>
+</main>
+
+<footer>
+  <div>© 2026 NexBit Technology. All rights reserved.</div>
+  <div>Headquartered in Tanzania · Building for the world.</div>
+</footer>
 
 <script>
 const supabaseClient = window.supabase.createClient(
@@ -171,11 +344,12 @@ const supabaseClient = window.supabase.createClient(
   "sb_publishable_w9b3Rf5348wK28txnr1MUQ_gSf09Mo0"
 );
 
-async function sendProjectRequest(event) {
+const requestForm = document.getElementById("projectRequestForm");
+
+requestForm.addEventListener("submit", async function(event) {
   event.preventDefault();
 
-  const form = event.target;
-  const button = form.querySelector('button[type="submit"]');
+  const button = document.getElementById("submitRequestButton");
   const message = document.getElementById("requestMessage");
 
   const name = document.getElementById("clientName").value.trim();
@@ -185,95 +359,40 @@ async function sendProjectRequest(event) {
 
   button.disabled = true;
   button.textContent = "Submitting...";
-  message.textContent = "";
+  message.textContent = "Sending your request...";
+  message.style.color = "#ffffff";
 
-  const { error } = await supabaseClient
-    .from("client_requests")
-    .insert([{
-      client_name: name,
-      service_type: type,
-      project_details: details,
-      estimated_budget: budget,
-      status: "new"
-    }]);
+  try {
+    const { error } = await supabaseClient
+      .from("client_requests")
+      .insert([{
+        client_name: name,
+        service_type: type,
+        project_details: details,
+        estimated_budget: budget,
+        status: "new"
+      }]);
 
-  if (error) {
-    console.error(error);
-    message.textContent = "Submission failed. Please try again.";
+    if (error) {
+      console.error("Supabase submission error:", error);
+      message.textContent = "Could not submit your request. Please try again.";
+      message.style.color = "#ff6b6b";
+    } else {
+      message.textContent = "Your request has been submitted successfully. NexBit will contact you soon.";
+      message.style.color = "#18bd8b";
+      requestForm.reset();
+    }
+  } catch (error) {
+    console.error("Unexpected submission error:", error);
+    message.textContent = "Connection problem. Please try again.";
     message.style.color = "#ff6b6b";
-  } else {
-    message.textContent = "Request submitted successfully. NexBit will contact you soon.";
-    message.style.color = "#18bd8b";
-    form.reset();
   }
 
   button.disabled = false;
   button.textContent = "Submit Project Request ↗";
-}
-  event.preventDefault();
-
-  const name = document.getElementById('clientName').value.trim();
-  const type = document.getElementById('projectType').value;
-  const details = document.getElementById('projectDetails').value.trim();
-  const budget = document.getElementById('projectBudget').value;
-
-  const message =
-    "Hello NexBit Technology!\n\n" +
-    "NEW PROJECT REQUEST\n\n" +
-    "Name: " + name + "\n" +
-    "Service: " + type + "\n" +
-    "Project Details: " + details + "\n" +
-    "Estimated Budget: " + budget;
-
-  window.open(
-    "https://wa.me/255650147610?text=" + encodeURIComponent(message),
-    "_blank"
-  );
-}
+});
 </script>
 
-<style>
-#project-request label {
-  display:grid;
-  gap:8px;
-  color:white;
-  font-size:14px;
-  font-weight:600;
-}
-#project-request input,
-#project-request select,
-#project-request textarea {
-  width:100%;
-  padding:14px;
-  border:1px solid #ffffff30;
-  border-radius:6px;
-  background:#101820;
-  color:white;
-  font:inherit;
-}
-#project-request input:focus,
-#project-request select:focus,
-#project-request textarea:focus {
-  outline:2px solid #08a878;
-}
-</style>
- <section class="products" id="products">
-<div class="eyebrow">Innovation</div>
-<h2 class="section-title">Ideas into products.</h2>
-<p class="intro">We develop our own technology products alongside solutions created for clients. Our product portfolio will grow as projects are developed and launched.</p>
-</section>
-
-<section id="contact" class="contact">
-<div class="eyebrow" style="color:#d6fff0">Let's Build</div>
-<h2 class="section-title">Have an idea?</h2>
-<p>Let's explore how technology can help turn your idea into a practical solution.</p>
-<a class="btn secondary" href="https://wa.me/255650147610?text=Hello%20NexBit%2C%20I%20would%20like%20to%20discuss%20a%20project">Discuss a Project ↗</a>
-</section>
-</main>
-
-<footer>
-<div>© 2026 NexBit Technology. All rights reserved.</div>
-<div>Headquartered in Tanzania · Building for the world.</div>
-</footer>
 </body>
 </html>
+```
