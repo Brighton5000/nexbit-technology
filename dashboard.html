@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -17,22 +16,22 @@ button:disabled{opacity:.5}
 main{padding:18px;max-width:1100px;margin:auto}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin:20px 0}
 .card,.section{background:#19252e;border:1px solid #293b45;border-radius:10px;padding:16px}
-.card p{color:#aab7bf}
+.card p,.muted,.small{color:#aab7bf}
 .card strong{font-size:26px;color:#18bd8b}
 .section{margin-top:18px;overflow-x:auto}
 table{width:100%;border-collapse:collapse;min-width:650px}
 th,td{text-align:left;padding:12px;border-bottom:1px solid #34434b;font-size:13px;vertical-align:top}
 th{color:#18bd8b}
-.muted,.small{color:#aab7bf}
 .small{font-size:12px}
 .details{margin-top:8px;color:#d6e0e5;white-space:pre-wrap;max-width:300px}
 .actions{display:flex;gap:6px;flex-wrap:wrap}
 select{background:#263943}
 #message{color:#f5c76b}
-.convertRequest{background:#b88632;margin-top:6px}
+.convertRequest{background:#b88632}
 </style>
 </head>
 <body>
+
 <header>
 <h1>NexBit Admin</h1>
 <button id="logout">Sign Out</button>
@@ -52,16 +51,9 @@ select{background:#263943}
 
 <div class="section">
 <h2>Client Requests Management</h2>
-<p class="small">View requests, update status and convert approved requests into projects.</p>
 <table>
 <thead>
-<tr>
-<th>Client</th>
-<th>Service</th>
-<th>Details</th>
-<th>Status</th>
-<th>Action</th>
-</tr>
+<tr><th>Client</th><th>Service</th><th>Details</th><th>Status</th><th>Action</th></tr>
 </thead>
 <tbody id="requestsTable">
 <tr><td colspan="5">Loading...</td></tr>
@@ -70,18 +62,27 @@ select{background:#263943}
 </div>
 
 <div class="section">
-<h2>Projects</h2>
+<h2>Project Management</h2>
+<p class="small">Manage project progress and update project status.</p>
 <table>
-<thead><tr><th>Project</th><th>Service</th><th>Status</th></tr></thead>
-<tbody id="projectsTable"><tr><td colspan="3">Loading...</td></tr></tbody>
+<thead>
+<tr><th>Project</th><th>Service</th><th>Status</th><th>Action</th></tr>
+</thead>
+<tbody id="projectsTable">
+<tr><td colspan="4">Loading...</td></tr>
+</tbody>
 </table>
 </div>
 
 <div class="section">
 <h2>Registered Services</h2>
 <table>
-<thead><tr><th>Service</th><th>Category</th><th>Active</th></tr></thead>
-<tbody id="servicesTable"><tr><td colspan="3">Loading...</td></tr></tbody>
+<thead>
+<tr><th>Service</th><th>Category</th><th>Active</th></tr>
+</thead>
+<tbody id="servicesTable">
+<tr><td colspan="3">Loading...</td></tr>
+</tbody>
 </table>
 </div>
 </main>
@@ -90,178 +91,194 @@ select{background:#263943}
 const SUPABASE_URL = "https://wzstsslmnsghifyudsou.supabase.co";
 const SUPABASE_KEY = "sb_publishable_w9b3Rf5348wK28txnr1MUQ_gSf09Mo0";
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-
 const message = document.getElementById("message");
 
-function safe(value) {
-  return String(value ?? "—").replace(/[&<>"']/g, c => ({
-    "&":"&amp;",
-    "<":"&lt;",
-    ">":"&gt;",
-    '"':"&quot;",
-    "'":"&#39;"
-  }[c]));
+function safe(value){
+ return String(value ?? "—").replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
 }
 
-async function loadDashboard() {
-  message.textContent = "Loading dashboard...";
+async function loadDashboard(){
+ message.textContent="Loading dashboard...";
 
-  const {data:{session}, error:sessionError} = await db.auth.getSession();
+ const {data:{session},error:sessionError}=await db.auth.getSession();
 
-  if (sessionError || !session ||
-      session.user.email !== "shamteally03@gmail.com") {
-    window.location.href = "admin.html";
-    return;
-  }
+ if(sessionError || !session ||
+ session.user.email!=="shamteally03@gmail.com"){
+ window.location.href="admin.html";
+ return;
+ }
 
-  const tables = ["client_requests","clients","projects","services"];
+ const tables=["client_requests","clients","projects","services"];
 
-  const results = await Promise.all(
-    tables.map(name =>
-      db.from(name).select("*").order("created_at",{ascending:false})
-    )
-  );
+ const results=await Promise.all(
+ tables.map(name=>db.from(name).select("*").order("created_at",{ascending:false}))
+ );
 
-  const failed = results.find(result => result.error);
+ const failed=results.find(r=>r.error);
 
-  if (failed) {
-    message.textContent = "Could not load data: " + failed.error.message;
-    return;
-  }
+ if(failed){
+ message.textContent="Could not load data: "+failed.error.message;
+ return;
+ }
 
-  const [requests,clients,projects,services] =
-    results.map(result => result.data || []);
+ const [requests,clients,projects,services]=results.map(r=>r.data||[]);
 
-  document.getElementById("requestsCount").textContent = requests.length;
-  document.getElementById("clientsCount").textContent = clients.length;
-  document.getElementById("projectsCount").textContent = projects.length;
-  document.getElementById("servicesCount").textContent = services.length;
+ document.getElementById("requestsCount").textContent=requests.length;
+ document.getElementById("clientsCount").textContent=clients.length;
+ document.getElementById("projectsCount").textContent=projects.length;
+ document.getElementById("servicesCount").textContent=services.length;
 
-  const statuses = ["new","reviewing","approved","rejected","converted"];
+ const requestStatuses=["new","reviewing","approved","rejected","converted"];
 
-  document.getElementById("requestsTable").innerHTML =
-    requests.length ? requests.map(r => `
-      <tr>
-        <td>
-          <strong>${safe(r.client_name)}</strong>
-          <div class="small">${safe(r.client_email)}</div>
-          <div class="small">${safe(r.client_phone)}</div>
-          <div class="small">${safe(r.created_at ? new Date(r.created_at).toLocaleString() : "—")}</div>
-        </td>
-        <td>${safe(r.service_type)}</td>
-        <td>
-          <details>
-            <summary>View details</summary>
-            <div class="details">${safe(r.project_details)}</div>
-            <div class="details">Budget: ${safe(r.estimated_budget)}</div>
-          </details>
-        </td>
-        <td>
-          <select class="statusSelect">
-            ${statuses.map(s => `
-              <option value="${s}" ${r.status===s?"selected":""}>
-                ${s.toUpperCase()}
-              </option>
-            `).join("")}
-          </select>
-        </td>
-        <td>
-          <div class="actions">
-            <button class="saveStatus" data-id="${safe(r.id)}">Save</button>
-            ${r.status === "approved"
-              ? `<button class="convertRequest" data-id="${safe(r.id)}">Convert to Project</button>`
-              : ""}
-          </div>
-        </td>
-      </tr>
-    `).join("") :
-    '<tr><td colspan="5">No client requests yet.</td></tr>';
+ document.getElementById("requestsTable").innerHTML=
+ requests.length ? requests.map(r=>`
+ <tr>
+ <td>
+ <strong>${safe(r.client_name)}</strong>
+ <div class="small">${safe(r.client_email)}</div>
+ <div class="small">${safe(r.client_phone)}</div>
+ </td>
+ <td>${safe(r.service_type)}</td>
+ <td>
+ <details>
+ <summary>View details</summary>
+ <div class="details">${safe(r.project_details)}</div>
+ <div class="details">Budget: ${safe(r.estimated_budget)}</div>
+ </details>
+ </td>
+ <td>
+ <select class="requestStatus">
+ ${requestStatuses.map(s=>`
+ <option value="${s}" ${r.status===s?"selected":""}>${s.toUpperCase()}</option>
+ `).join("")}
+ </select>
+ </td>
+ <td>
+ <div class="actions">
+ <button class="saveRequest" data-id="${safe(r.id)}">Save</button>
+ ${r.status==="approved"?
+ `<button class="convertRequest" data-id="${safe(r.id)}">Convert to Project</button>`:""}
+ </div>
+ </td>
+ </tr>
+ `).join("") :
+ '<tr><td colspan="5">No client requests yet.</td></tr>';
 
-  document.getElementById("projectsTable").innerHTML =
-    projects.length ? projects.map(p => `
-      <tr>
-        <td>${safe(p.project_name)}</td>
-        <td>${safe(p.service_type)}</td>
-        <td>${safe(p.status)}</td>
-      </tr>
-    `).join("") :
-    '<tr><td colspan="3">No projects yet.</td></tr>';
+ const projectStatuses=["planning","in_progress","on_hold","completed","cancelled"];
 
-  document.getElementById("servicesTable").innerHTML =
-    services.length ? services.map(s => `
-      <tr>
-        <td>${safe(s.name)}</td>
-        <td>${safe(s.category)}</td>
-        <td>${s.is_active ? "Yes" : "No"}</td>
-      </tr>
-    `).join("") :
-    '<tr><td colspan="3">No services added yet.</td></tr>';
+ document.getElementById("projectsTable").innerHTML=
+ projects.length ? projects.map(p=>`
+ <tr>
+ <td>
+ <strong>${safe(p.project_name)}</strong>
+ <div class="small">Project ID: ${safe(p.id)}</div>
+ </td>
+ <td>${safe(p.service_type)}</td>
+ <td>
+ <select class="projectStatus">
+ ${projectStatuses.map(s=>`
+ <option value="${s}" ${p.status===s?"selected":""}>${s.toUpperCase()}</option>
+ `).join("")}
+ </select>
+ </td>
+ <td>
+ <button class="saveProject" data-id="${safe(p.id)}">Save</button>
+ </td>
+ </tr>
+ `).join("") :
+ '<tr><td colspan="4">No projects yet.</td></tr>';
 
-  message.textContent = "Dashboard connected successfully.";
+ document.getElementById("servicesTable").innerHTML=
+ services.length ? services.map(s=>`
+ <tr>
+ <td>${safe(s.name)}</td>
+ <td>${safe(s.category)}</td>
+ <td>${s.is_active?"Yes":"No"}</td>
+ </tr>
+ `).join("") :
+ '<tr><td colspan="3">No services added yet.</td></tr>';
+
+ message.textContent="Dashboard connected successfully.";
 }
 
-document.getElementById("requestsTable").addEventListener("click", async event => {
-  const saveButton = event.target.closest(".saveStatus");
+document.getElementById("requestsTable").addEventListener("click",async event=>{
+ const save=event.target.closest(".saveRequest");
 
-  if (saveButton) {
-    const row = saveButton.closest("tr");
-    const id = saveButton.dataset.id;
-    const newStatus = row.querySelector(".statusSelect").value;
+ if(save){
+ const row=save.closest("tr");
+ save.disabled=true;
+ const {error}=await db.from("client_requests")
+ .update({status:row.querySelector(".requestStatus").value})
+ .eq("id",save.dataset.id);
 
-    saveButton.disabled = true;
-    saveButton.textContent = "Saving...";
+ if(error){
+ message.textContent="Update failed: "+error.message;
+ save.disabled=false;
+ return;
+ }
 
-    const {error} = await db
-      .from("client_requests")
-      .update({status:newStatus})
-      .eq("id",id);
+ message.textContent="Request status updated successfully.";
+ await loadDashboard();
+ return;
+ }
 
-    if (error) {
-      message.textContent = "Update failed: " + error.message;
-      saveButton.disabled = false;
-      saveButton.textContent = "Save";
-      return;
-    }
+ const convert=event.target.closest(".convertRequest");
 
-    message.textContent = "Request status updated successfully.";
-    await loadDashboard();
-    return;
-  }
+ if(convert){
+ if(!confirm("Convert this approved request into a client and project?"))return;
 
-  const convertButton = event.target.closest(".convertRequest");
+ convert.disabled=true;
+ convert.textContent="Converting...";
 
-  if (convertButton) {
-    const requestId = convertButton.dataset.id;
+ const {data,error}=await db.rpc("convert_request_to_project",{
+ p_request_id:convert.dataset.id
+ });
 
-    if (!confirm("Convert this approved request into a client and project?")) {
-      return;
-    }
+ if(error){
+ message.textContent="Conversion failed: "+error.message;
+ convert.disabled=false;
+ convert.textContent="Convert to Project";
+ return;
+ }
 
-    convertButton.disabled = true;
-    convertButton.textContent = "Converting...";
+ message.textContent=data.already_converted?
+ "This request was already converted.":
+ "Client and Project created successfully.";
 
-    const {data,error} = await db.rpc("convert_request_to_project", {
-      p_request_id: requestId
-    });
-
-    if (error) {
-      message.textContent = "Conversion failed: " + error.message;
-      convertButton.disabled = false;
-      convertButton.textContent = "Convert to Project";
-      return;
-    }
-
-    message.textContent = data.already_converted
-      ? "This request was already converted."
-      : "Client and Project created successfully.";
-
-    await loadDashboard();
-  }
+ await loadDashboard();
+ }
 });
 
-document.getElementById("logout").addEventListener("click", async () => {
-  await db.auth.signOut();
-  window.location.href = "admin.html";
+document.getElementById("projectsTable").addEventListener("click",async event=>{
+ const save=event.target.closest(".saveProject");
+ if(!save)return;
+
+ const row=save.closest("tr");
+ const newStatus=row.querySelector(".projectStatus").value;
+
+ save.disabled=true;
+ save.textContent="Saving...";
+
+ const {error}=await db.from("projects")
+ .update({status:newStatus})
+ .eq("id",save.dataset.id);
+
+ if(error){
+ message.textContent="Project update failed: "+error.message;
+ save.disabled=false;
+ save.textContent="Save";
+ return;
+ }
+
+ message.textContent="Project status updated successfully.";
+ await loadDashboard();
+});
+
+document.getElementById("logout").addEventListener("click",async()=>{
+ await db.auth.signOut();
+ window.location.href="admin.html";
 });
 
 loadDashboard();
