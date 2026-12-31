@@ -1,6 +1,7 @@
 
 <!DOCTYPE html>
 <html lang="en">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -154,11 +155,61 @@ footer{padding:28px 7%;display:flex;justify-content:space-between;gap:15px;flex-
     <button type="submit" class="btn primary" style="border:0;cursor:pointer;">
       Submit Project Request ↗
     </button>
+    <button type="submit" class="btn primary" style="border:0;cursor:pointer;">
+  Submit Project Request ↗
+</button>
+
+<p id="requestMessage" role="status" aria-live="polite"></p>
+
+  </form>
   </form>
 </section>
 
 <script>
-function sendProjectRequest(event) {
+const supabaseClient = window.supabase.createClient(
+  "https://wzstsslmnsghifyudsou.supabase.co",
+  "sb_publishable_w9b3Rf5348wK28txnr1MUQ_gSf09Mo0"
+);
+
+async function sendProjectRequest(event) {
+  event.preventDefault();
+
+  const form = event.target;
+  const button = form.querySelector('button[type="submit"]');
+  const message = document.getElementById("requestMessage");
+
+  const name = document.getElementById("clientName").value.trim();
+  const type = document.getElementById("projectType").value;
+  const details = document.getElementById("projectDetails").value.trim();
+  const budget = document.getElementById("projectBudget").value;
+
+  button.disabled = true;
+  button.textContent = "Submitting...";
+  message.textContent = "";
+
+  const { error } = await supabaseClient
+    .from("client_requests")
+    .insert([{
+      client_name: name,
+      service_type: type,
+      project_details: details,
+      estimated_budget: budget,
+      status: "new"
+    }]);
+
+  if (error) {
+    console.error(error);
+    message.textContent = "Submission failed. Please try again.";
+    message.style.color = "#ff6b6b";
+  } else {
+    message.textContent = "Request submitted successfully. NexBit will contact you soon.";
+    message.style.color = "#18bd8b";
+    form.reset();
+  }
+
+  button.disabled = false;
+  button.textContent = "Submit Project Request ↗";
+}
   event.preventDefault();
 
   const name = document.getElementById('clientName').value.trim();
