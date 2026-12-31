@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -5,10 +6,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>NexBit Admin Dashboard</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#101820;color:white;font-family:Arial,sans-serif}
+body{margin:0;background:#101820;color:#fff;font-family:Arial,sans-serif}
 header{padding:18px;background:#19252e;border-bottom:1px solid #087f5b;display:flex;justify-content:space-between;align-items:center}
 h1{color:#18bd8b;font-size:22px;margin:0}
 h2{color:#18bd8b;font-size:18px}
@@ -23,15 +23,15 @@ main{padding:18px;max-width:1100px;margin:auto}
 table{width:100%;border-collapse:collapse;min-width:650px}
 th,td{text-align:left;padding:12px;border-bottom:1px solid #34434b;font-size:13px;vertical-align:top}
 th{color:#18bd8b}
-.muted{color:#aab7bf}
+.muted,.small{color:#aab7bf}
+.small{font-size:12px}
 .details{margin-top:8px;color:#d6e0e5;white-space:pre-wrap;max-width:300px}
-.actions{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.actions{display:flex;gap:6px;flex-wrap:wrap}
 select{background:#263943}
-.small{font-size:12px;color:#aab7bf}
 #message{color:#f5c76b}
+.convertRequest{background:#b88632;margin-top:6px}
 </style>
 </head>
-
 <body>
 <header>
 <h1>NexBit Admin</h1>
@@ -52,7 +52,7 @@ select{background:#263943}
 
 <div class="section">
 <h2>Client Requests Management</h2>
-<p class="small">View request details and update its status.</p>
+<p class="small">View requests, update status and convert approved requests into projects.</p>
 <table>
 <thead>
 <tr>
@@ -93,124 +93,175 @@ const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 const message = document.getElementById("message");
 
-function safe(value){
- return String(value ?? "—").replace(/[&<>"']/g,c=>({
- "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
- }[c]));
+function safe(value) {
+  return String(value ?? "—").replace(/[&<>"']/g, c => ({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
+  }[c]));
 }
 
-async function loadDashboard(){
- const {data:{session},error:sessionError}=await db.auth.getSession();
+async function loadDashboard() {
+  message.textContent = "Loading dashboard...";
 
- if(sessionError || !session ||
- session.user.email !== "shamteally03@gmail.com"){
- window.location.href="admin.html";
- return;
- }
+  const {data:{session}, error:sessionError} = await db.auth.getSession();
 
- const tables=["client_requests","clients","projects","services"];
- const results=await Promise.all(
- tables.map(name=>db.from(name).select("*"))
- );
+  if (sessionError || !session ||
+      session.user.email !== "shamteally03@gmail.com") {
+    window.location.href = "admin.html";
+    return;
+  }
 
- const failed=results.find(result=>result.error);
- if(failed){
- message.textContent="Could not load data: "+failed.error.message;
- return;
- }
+  const tables = ["client_requests","clients","projects","services"];
 
- const [requests,clients,projects,services]=results.map(r=>r.data||[]);
+  const results = await Promise.all(
+    tables.map(name =>
+      db.from(name).select("*").order("created_at",{ascending:false})
+    )
+  );
 
- document.getElementById("requestsCount").textContent=requests.length;
- document.getElementById("clientsCount").textContent=clients.length;
- document.getElementById("projectsCount").textContent=projects.length;
- document.getElementById("servicesCount").textContent=services.length;
+  const failed = results.find(result => result.error);
 
- const statuses=["new","reviewing","approved","rejected","converted"];
+  if (failed) {
+    message.textContent = "Could not load data: " + failed.error.message;
+    return;
+  }
 
- document.getElementById("requestsTable").innerHTML=
- requests.length ? requests.map(r=>`
- <tr>
- <td>
- <strong>${safe(r.client_name)}</strong>
- <div class="small">${safe(r.client_email)}</div>
- <div class="small">${safe(r.client_phone)}</div>
- <div class="small">${safe(r.created_at ? new Date(r.created_at).toLocaleString() : "—")}</div>
- </td>
- <td>${safe(r.service_type)}</td>
- <td>
- <details>
- <summary>View details</summary>
- <div class="details">${safe(r.project_details)}</div>
- <div class="details">Budget: ${safe(r.estimated_budget)}</div>
- </details>
- </td>
- <td>
- <select class="statusSelect" data-id="${safe(r.id)}">
- ${statuses.map(s=>`
- <option value="${s}" ${r.status===s?"selected":""}>${s.toUpperCase()}</option>
- `).join("")}
- </select>
- </td>
- <td>
- <button class="saveStatus" data-id="${safe(r.id)}">Save</button>
- </td>
- </tr>
- `).join("") :
- '<tr><td colspan="5">No client requests yet.</td></tr>';
+  const [requests,clients,projects,services] =
+    results.map(result => result.data || []);
 
- document.getElementById("projectsTable").innerHTML=
- projects.length ? projects.map(p=>`
- <tr>
- <td>${safe(p.project_name)}</td>
- <td>${safe(p.service_type)}</td>
- <td>${safe(p.status)}</td>
- </tr>
- `).join("") :
- '<tr><td colspan="3">No projects yet.</td></tr>';
+  document.getElementById("requestsCount").textContent = requests.length;
+  document.getElementById("clientsCount").textContent = clients.length;
+  document.getElementById("projectsCount").textContent = projects.length;
+  document.getElementById("servicesCount").textContent = services.length;
 
- document.getElementById("servicesTable").innerHTML=
- services.length ? services.map(s=>`
- <tr>
- <td>${safe(s.name)}</td>
- <td>${safe(s.category)}</td>
- <td>${s.is_active?"Yes":"No"}</td>
- </tr>
- `).join("") :
- '<tr><td colspan="3">No services added yet.</td></tr>';
+  const statuses = ["new","reviewing","approved","rejected","converted"];
 
- message.textContent="Dashboard connected successfully.";
+  document.getElementById("requestsTable").innerHTML =
+    requests.length ? requests.map(r => `
+      <tr>
+        <td>
+          <strong>${safe(r.client_name)}</strong>
+          <div class="small">${safe(r.client_email)}</div>
+          <div class="small">${safe(r.client_phone)}</div>
+          <div class="small">${safe(r.created_at ? new Date(r.created_at).toLocaleString() : "—")}</div>
+        </td>
+        <td>${safe(r.service_type)}</td>
+        <td>
+          <details>
+            <summary>View details</summary>
+            <div class="details">${safe(r.project_details)}</div>
+            <div class="details">Budget: ${safe(r.estimated_budget)}</div>
+          </details>
+        </td>
+        <td>
+          <select class="statusSelect">
+            ${statuses.map(s => `
+              <option value="${s}" ${r.status===s?"selected":""}>
+                ${s.toUpperCase()}
+              </option>
+            `).join("")}
+          </select>
+        </td>
+        <td>
+          <div class="actions">
+            <button class="saveStatus" data-id="${safe(r.id)}">Save</button>
+            ${r.status === "approved"
+              ? `<button class="convertRequest" data-id="${safe(r.id)}">Convert to Project</button>`
+              : ""}
+          </div>
+        </td>
+      </tr>
+    `).join("") :
+    '<tr><td colspan="5">No client requests yet.</td></tr>';
+
+  document.getElementById("projectsTable").innerHTML =
+    projects.length ? projects.map(p => `
+      <tr>
+        <td>${safe(p.project_name)}</td>
+        <td>${safe(p.service_type)}</td>
+        <td>${safe(p.status)}</td>
+      </tr>
+    `).join("") :
+    '<tr><td colspan="3">No projects yet.</td></tr>';
+
+  document.getElementById("servicesTable").innerHTML =
+    services.length ? services.map(s => `
+      <tr>
+        <td>${safe(s.name)}</td>
+        <td>${safe(s.category)}</td>
+        <td>${s.is_active ? "Yes" : "No"}</td>
+      </tr>
+    `).join("") :
+    '<tr><td colspan="3">No services added yet.</td></tr>';
+
+  message.textContent = "Dashboard connected successfully.";
 }
 
-document.getElementById("requestsTable").addEventListener("click",async event=>{
- const button=event.target.closest(".saveStatus");
- if(!button)return;
+document.getElementById("requestsTable").addEventListener("click", async event => {
+  const saveButton = event.target.closest(".saveStatus");
 
- const id=button.dataset.id;
- const select=document.querySelector(`.statusSelect[data-id="${CSS.escape(id)}"]`);
- const newStatus=select.value;
+  if (saveButton) {
+    const row = saveButton.closest("tr");
+    const id = saveButton.dataset.id;
+    const newStatus = row.querySelector(".statusSelect").value;
 
- button.disabled=true;
- button.textContent="Saving...";
+    saveButton.disabled = true;
+    saveButton.textContent = "Saving...";
 
- const {error}=await db
- .from("client_requests")
- .update({status:newStatus})
- .eq("id",id);
+    const {error} = await db
+      .from("client_requests")
+      .update({status:newStatus})
+      .eq("id",id);
 
- button.disabled=false;
- button.textContent="Save";
+    if (error) {
+      message.textContent = "Update failed: " + error.message;
+      saveButton.disabled = false;
+      saveButton.textContent = "Save";
+      return;
+    }
 
- if(error){
- message.textContent="Update failed: "+error.message;
- }else{
- message.textContent="Request status updated successfully.";
- }
+    message.textContent = "Request status updated successfully.";
+    await loadDashboard();
+    return;
+  }
+
+  const convertButton = event.target.closest(".convertRequest");
+
+  if (convertButton) {
+    const requestId = convertButton.dataset.id;
+
+    if (!confirm("Convert this approved request into a client and project?")) {
+      return;
+    }
+
+    convertButton.disabled = true;
+    convertButton.textContent = "Converting...";
+
+    const {data,error} = await db.rpc("convert_request_to_project", {
+      p_request_id: requestId
+    });
+
+    if (error) {
+      message.textContent = "Conversion failed: " + error.message;
+      convertButton.disabled = false;
+      convertButton.textContent = "Convert to Project";
+      return;
+    }
+
+    message.textContent = data.already_converted
+      ? "This request was already converted."
+      : "Client and Project created successfully.";
+
+    await loadDashboard();
+  }
 });
 
-document.getElementById("logout").addEventListener("click",async()=>{
- await db.auth.signOut();
- window.location.href="admin.html";
+document.getElementById("logout").addEventListener("click", async () => {
+  await db.auth.signOut();
+  window.location.href = "admin.html";
 });
 
 loadDashboard();
