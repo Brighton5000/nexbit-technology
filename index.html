@@ -316,7 +316,112 @@ button:disabled {
 </div>
 
 <script>
-(function () {
+((function () {
+  const launcher = document.getElementById("nexbit-chat-launcher");
+  const chat = document.getElementById("nexbit-chat");
+  const close = document.getElementById("nexbit-chat-close");
+  const form = document.getElementById("nexbit-chat-form");
+  const input = document.getElementById("nexbit-chat-input");
+  const messages = document.getElementById("nexbit-chat-messages");
+  const send = document.getElementById("nexbit-chat-send");
+
+  // Hifadhi mazungumzo ndani ya browser session
+  const conversationHistory = [];
+
+  launcher.addEventListener("click", function () {
+    chat.classList.add("open");
+    input.focus();
+  });
+
+  close.addEventListener("click", function () {
+    chat.classList.remove("open");
+  });
+
+  function addMessage(text, type) {
+    const item = document.createElement("div");
+    item.className = "nexbit-chat-message nexbit-chat-" + type;
+    item.textContent = text;
+    messages.appendChild(item);
+    messages.scrollTop = messages.scrollHeight;
+    return item;
+  }
+
+  form.addEventListener("submit", async function (event) {
+    event.preventDefault();
+
+    const message = input.value.trim();
+
+    if (!message) return;
+
+    addMessage(message, "user");
+
+    input.value = "";
+    input.disabled = true;
+    send.disabled = true;
+    send.textContent = "...";
+
+    const waiting = addMessage(
+      "NexBit AI is typing...",
+      "bot"
+    );
+
+    try {
+      const { data, error } =
+        await supabaseClient.functions.invoke(
+          "clever-function",
+          {
+            body: {
+              message: message,
+              history: conversationHistory.slice(-10)
+            }
+          }
+        );
+
+      waiting.remove();
+
+      if (error) {
+        throw error;
+      }
+
+      if (!data || !data.success || !data.reply) {
+        throw new Error("AI response unavailable");
+      }
+
+      addMessage(data.reply, "bot");
+
+      // Hifadhi ujumbe wa sasa na jibu la AI
+      conversationHistory.push(
+        {
+          role: "user",
+          text: message
+        },
+        {
+          role: "model",
+          text: data.reply
+        }
+      );
+
+      // Baki na ujumbe 10 wa mwisho
+      if (conversationHistory.length > 10) {
+        conversationHistory.splice(
+          0,
+          conversationHistory.length - 10
+        );
+      }
+
+    } catch (error) {
+      console.error("NexBit AI error:", error);
+
+      waiting.textContent =
+        "Samahani, siwezi kujibu kwa sasa. Tafadhali jaribu tena.";
+    }
+
+    input.disabled = false;
+    send.disabled = false;
+    send.textContent = "Send";
+    input.focus();
+  });
+})(); () {
   const launcher = document.getElementById("nexbit-chat-launcher");
   const chat = document.getElementById("nexbit-chat");
   const close = document.getElementById("nexbit-chat-close");
