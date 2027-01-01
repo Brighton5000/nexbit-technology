@@ -119,6 +119,7 @@ th{color:#18bd8b}
 <label>Proposed complete file content</label>
 <pre id="engineerProposalContent" class="details" style="max-width:none;overflow:auto;white-space:pre-wrap"></pre>
 <p id="engineerProposalNotice" class="small"></p>
+<button type="button" id="applyEngineerProposal" class="gold" style="display:none;margin-top:10px">Approve &amp; Apply to Development Branch</button>
 </div>
 </div>
 
@@ -385,7 +386,9 @@ document.getElementById("checkEngineer").addEventListener("click",async()=>{
  button.textContent="Test AI Engineer Connection";
 });
 
-document.getElementById("engineerProposalForm").addEventListener("submit",async event=>{
+let latestEngineerProposal=null;
+
+ document.getElementById("engineerProposalForm").addEventListener("submit",async event=>{
  event.preventDefault();
  const button=document.getElementById("generateEngineerProposal");
  const result=document.getElementById("engineerProposalResult");
@@ -415,6 +418,8 @@ document.getElementById("engineerProposalForm").addEventListener("submit",async 
   checks.textContent="Checks to run later: "+(Array.isArray(data.checks_to_run)&&data.checks_to_run.length?data.checks_to_run.join(" | "):"No checks specified.");
   content.textContent=data.proposed_file_content||"No code proposal. The AI needs more context before implementation.";
   notice.textContent=data.message||"Proposal only. No repository files were changed.";
+  latestEngineerProposal=data.can_implement?{file_path:data.file_path,original_sha:data.original_sha,proposed_file_content:data.proposed_file_content}:null;
+  document.getElementById("applyEngineerProposal").style.display=latestEngineerProposal?"inline-block":"none";
   result.style.display="block";
   message.textContent=data.can_implement?"Code proposal generated for review.":"AI needs more context before proposing code.";
   result.scrollIntoView({behavior:"smooth",block:"start"});
@@ -423,6 +428,34 @@ document.getElementById("engineerProposalForm").addEventListener("submit",async 
  }finally{
   button.disabled=false;
   button.textContent="Generate Code Proposal";
+ }
+});
+
+
+document.getElementById("applyEngineerProposal").addEventListener("click",async()=>{
+ const button=document.getElementById("applyEngineerProposal");
+ if(!latestEngineerProposal){message.textContent="There is no implementable proposal awaiting approval.";return;}
+ if(!confirm("Approve this exact AI-generated file replacement and commit it to the ai-engineer-v2 development branch? The main branch will not be changed."))return;
+ button.disabled=true;
+ button.textContent="Applying approved change...";
+ message.textContent="Applying the approved proposal to the development branch...";
+ try{
+  const {data,error}=await db.functions.invoke("ai-software-engineer",{
+   body:{action:"apply_proposal",...latestEngineerProposal}
+  });
+  if(error||!data||!data.success){
+   message.textContent="Change was not applied: "+safe(data&&data.error?data.error:error?error.message:"Unknown error");
+   return;
+  }
+  message.textContent="Approved change committed to "+safe(data.branch)+". Commit: "+safe(data.commit_sha||"created")+". Main branch was not changed.";
+  document.getElementById("engineerProposalNotice").textContent=data.message;
+  button.style.display="none";
+  latestEngineerProposal=null;
+ }catch(error){
+  message.textContent="Change was not applied: "+safe(error&&error.message?error.message:"Unexpected error");
+ }finally{
+  button.disabled=false;
+  button.textContent="Approve & Apply to Development Branch";
  }
 });
 
