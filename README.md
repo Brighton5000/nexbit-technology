@@ -22,3 +22,32 @@ Official website for NexBit Technology
 - **Non-Production Isolation**: Keep internal AI tooling, tests, and task definitions isolated from production customer-facing assets.
 - **Clear Documentation**: Maintain up-to-date documentation on repository architecture, conventions, and agent interfaces.
 - **Clear Error Messages & System Logging**: Ensure all agent exceptions produce actionable error messages and structured logs for easier debugging and auditing.
+
+## AI Software Engineer v9 — Server-Side Approval Design
+
+This section defines the required security work before the next production deployment. It is a design record, not a claim that these controls are already implemented.
+
+### Approval must be enforced by the server
+- Proposal generation creates a unique proposal record with the authenticated admin user ID, repository, fixed development branch, allowlisted file path, original Git blob SHA, proposed-content SHA-256 digest, creation time, and expiry time.
+- The complete proposed content is stored server-side. The browser receives only a proposal identifier and review data; it cannot replace the stored content during approval.
+- Applying a proposal requires the same authenticated admin, a valid unexpired proposal identifier, and an explicit approval action. The server retrieves the stored content and verifies its digest before writing.
+- Proposal states are one-way: pending, approved, applied, rejected, expired, or failed. Repeated apply requests must be idempotent and must not create duplicate commits.
+- The server re-reads the target file immediately before applying and rejects the change if its Git blob SHA no longer matches the recorded original SHA.
+
+### Audit and access controls
+- Record proposal creation, approval, rejection, apply attempt, apply result, actor user ID, timestamps, repository, branch, path, original SHA, proposed digest, and resulting commit SHA.
+- Never store access tokens, API keys, session JWTs, or full secrets in proposal or audit records.
+- Enable Row Level Security on proposal and audit tables. Deny public and ordinary authenticated access; expose records only through narrowly scoped server-side operations after verifying the admin identity.
+- Keep the repository, development branch, and exact file allowlist fixed server-side. Do not accept a client-supplied repository or branch.
+- Keep main and production deployments outside the AI Engineer write path.
+
+### External API reliability
+- Apply explicit timeouts to GitHub identity, file-read, and file-write requests.
+- Retry only transient failures (rate limits, server errors, and transport timeouts) with bounded exponential backoff and Retry-After handling. Do not retry authorization failures, invalid paths, stale SHA conflicts, or validation errors.
+- Return safe, actionable error messages to the dashboard while keeping provider response details in structured server logs. Never log credentials or full authorization headers.
+
+### Validation and release gates
+- Validate proposal schema, content type, file size, path allowlist, and SHA-256 digest on the server.
+- Add automated tests for unauthenticated access, non-admin access, path traversal, altered client content, expired proposals, replayed approvals, stale Git SHA, transient GitHub failures, and successful apply to the development branch.
+- Verify that a proposal cannot change any file other than its recorded allowlisted path and cannot target main.
+- Deploy only after database policies, Edge Function tests, dashboard integration tests, and rollback instructions have been reviewed.
