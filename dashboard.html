@@ -97,6 +97,29 @@ th{color:#18bd8b}
 <button type="button" id="checkEngineer">Test AI Engineer Connection</button>
 </div>
 <p id="engineerStatus" class="small">Connection not tested yet.</p>
+
+<h3>Generate a Code Proposal</h3>
+<p class="small">NexBit AI reads one file from the development branch and prepares a complete replacement proposal. It does not write to GitHub or run tests.</p>
+<form id="engineerProposalForm">
+<label for="engineerTaskTitle">Task title</label>
+<input id="engineerTaskTitle" maxlength="200" placeholder="e.g. Improve the project README" required>
+<label for="engineerTaskDescription">Task description</label>
+<textarea id="engineerTaskDescription" maxlength="5000" placeholder="Describe exactly what should change and what must remain unchanged." required></textarea>
+<label for="engineerFilePath">Repository file path</label>
+<input id="engineerFilePath" maxlength="240" value="README.md" required>
+<div class="form-actions">
+<button type="submit" id="generateEngineerProposal">Generate Code Proposal</button>
+</div>
+</form>
+<div id="engineerProposalResult" style="display:none;margin-top:16px">
+<h3>Proposal Review</h3>
+<p id="engineerProposalSummary"></p>
+<p id="engineerProposalRisks" class="small"></p>
+<p id="engineerProposalChecks" class="small"></p>
+<label>Proposed complete file content</label>
+<pre id="engineerProposalContent" class="details" style="max-width:none;overflow:auto;white-space:pre-wrap"></pre>
+<p id="engineerProposalNotice" class="small"></p>
+</div>
 </div>
 
 <div class="section">
@@ -360,6 +383,47 @@ document.getElementById("checkEngineer").addEventListener("click",async()=>{
  }
  button.disabled=false;
  button.textContent="Test AI Engineer Connection";
+});
+
+document.getElementById("engineerProposalForm").addEventListener("submit",async event=>{
+ event.preventDefault();
+ const button=document.getElementById("generateEngineerProposal");
+ const result=document.getElementById("engineerProposalResult");
+ const summary=document.getElementById("engineerProposalSummary");
+ const risks=document.getElementById("engineerProposalRisks");
+ const checks=document.getElementById("engineerProposalChecks");
+ const content=document.getElementById("engineerProposalContent");
+ const notice=document.getElementById("engineerProposalNotice");
+ const taskTitle=document.getElementById("engineerTaskTitle").value.trim();
+ const taskDescription=document.getElementById("engineerTaskDescription").value.trim();
+ const filePath=document.getElementById("engineerFilePath").value.trim();
+ if(!taskTitle||!taskDescription||!filePath){message.textContent="Complete all AI Engineer proposal fields.";return;}
+ button.disabled=true;
+ button.textContent="Generating proposal...";
+ message.textContent="NexBit AI is reading the selected file and preparing a proposal...";
+ result.style.display="none";
+ try{
+  const {data,error}=await db.functions.invoke("ai-software-engineer",{
+   body:{action:"generate_proposal",task_title:taskTitle,task_description:taskDescription,file_path:filePath}
+  });
+  if(error||!data||!data.success){
+   message.textContent="Proposal generation failed: "+safe(data&&data.error?data.error:error?error.message:"Unknown error");
+   return;
+  }
+  summary.textContent=data.summary||"Proposal generated.";
+  risks.textContent="Risks: "+(Array.isArray(data.risks)&&data.risks.length?data.risks.join(" | "):"None reported.");
+  checks.textContent="Checks to run later: "+(Array.isArray(data.checks_to_run)&&data.checks_to_run.length?data.checks_to_run.join(" | "):"No checks specified.");
+  content.textContent=data.proposed_file_content||"No code proposal. The AI needs more context before implementation.";
+  notice.textContent=data.message||"Proposal only. No repository files were changed.";
+  result.style.display="block";
+  message.textContent=data.can_implement?"Code proposal generated for review.":"AI needs more context before proposing code.";
+  result.scrollIntoView({behavior:"smooth",block:"start"});
+ }catch(error){
+  message.textContent="Proposal generation failed: "+safe(error&&error.message?error.message:"Unexpected error");
+ }finally{
+  button.disabled=false;
+  button.textContent="Generate Code Proposal";
+ }
 });
 
 serviceForm.addEventListener("submit",async event=>{
