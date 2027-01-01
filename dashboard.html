@@ -383,16 +383,28 @@ document.getElementById("checkMobileEngineer").addEventListener("click",async()=
  const status=document.getElementById("mobileEngineerStatus");
  button.disabled=true;
  button.textContent="Checking...";
- status.textContent="Verifying admin session and private repository access...";
+ status.textContent="Checking your signed-in admin session...";
  try{
+  const {data:sessionData,error:sessionError}=await db.auth.getSession();
+  const session=sessionData&&sessionData.session;
+  if(sessionError||!session){
+   status.textContent="Admin session missing or expired. Sign in again, then retry.";
+   return;
+  }
+  status.textContent="Verifying admin permission and private GitHub repository access...";
   const {data,error}=await db.functions.invoke("ai-mobile-engineer",{body:{}});
   if(error||!data||!data.success){
-   status.textContent="Connection check failed: "+safe(data&&data.error?data.error:error?error.message:"Unknown error");
-  }else{
-   status.textContent="Connected. Admin verified. GitHub account: "+safe(data.github_account)+". Repository: "+safe(data.repository)+". Visibility: "+safe(data.visibility)+". Default branch: "+safe(data.default_branch)+". Read-only check; no files changed.";
+   const detail=data&&data.error?data.error:error&&error.message?error.message:"Unknown error";
+   status.textContent="Connection check failed: "+safe(detail)+". No repository files were changed.";
+   return;
   }
+  if(data.repository_access!==true){
+   status.textContent="GitHub account verified, but repository access was not confirmed. Repository: "+safe(data.repository||"nexbit-retail-management")+". No files were changed.";
+   return;
+  }
+  status.textContent="Connected. Admin verified. GitHub account: "+safe(data.github_account)+". Repository: "+safe(data.repository)+". Visibility: "+safe(data.visibility)+". Default branch: "+safe(data.default_branch)+". Read-only check; no files changed.";
  }catch(error){
-  status.textContent="Connection check failed: "+safe(error&&error.message?error.message:"Unexpected error");
+  status.textContent="Connection check failed: "+safe(error&&error.message?error.message:"Unexpected error")+". No repository files were changed.";
  }finally{
   button.disabled=false;
   button.textContent="Test Mobile Engineer Connection";
