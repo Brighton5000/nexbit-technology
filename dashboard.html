@@ -91,6 +91,15 @@ th{color:#18bd8b}
 </div>
 
 <div class="section">
+<h2>AI Software Engineer</h2>
+<p class="small">Check the secure connection to NexBit AI Engineering. This test does not write code or change repository files.</p>
+<div class="form-actions">
+<button type="button" id="checkEngineer">Test AI Engineer Connection</button>
+</div>
+<p id="engineerStatus" class="small">Connection not tested yet.</p>
+</div>
+
+<div class="section">
 <h2>Services Management</h2>
 <p class="small">Add and manage services offered by NexBit.</p>
 
@@ -331,6 +340,26 @@ document.getElementById("aiPlanDetails").addEventListener("click",async event=>{
   const planButton=document.querySelector('.viewAiPlan[data-id="'+projectPlan.data.project_id+'"]');
   if(planButton)planButton.click();
  }
+});
+
+document.getElementById("checkEngineer").addEventListener("click",async()=>{
+ const button=document.getElementById("checkEngineer");
+ const status=document.getElementById("engineerStatus");
+ button.disabled=true;
+ button.textContent="Checking...";
+ status.textContent="Verifying admin session, GitHub token and AI configuration...";
+ try{
+  const {data,error}=await db.functions.invoke("ai-software-engineer",{body:{action:"check"}});
+  if(error||!data||!data.success){
+   status.textContent="Connection check failed: "+safe(data&&data.error?data.error:error?error.message:"Unknown error");
+  }else{
+   status.textContent="Connected. Admin verified. GitHub account: "+safe(data.github_account)+". Gemini configured: "+(data.gemini_configured?"YES":"NO")+". No repository files were changed.";
+  }
+ }catch(error){
+  status.textContent="Connection check failed: "+safe(error&&error.message?error.message:"Unexpected error");
+ }
+ button.disabled=false;
+ button.textContent="Test AI Engineer Connection";
 });
 
 serviceForm.addEventListener("submit",async event=>{
