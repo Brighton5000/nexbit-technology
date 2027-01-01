@@ -2,7 +2,6 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#101820">
@@ -17,19 +16,27 @@
   --dark: #101820;
   --muted: #aab5b1;
 }
+
 * {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
 }
+
 html { scroll-behavior: smooth; }
+
 body {
   font-family: Inter, Arial, sans-serif;
   background: var(--dark);
   color: white;
   line-height: 1.6;
 }
-a { color: inherit; text-decoration: none; }
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
 header {
   display: flex;
   justify-content: space-between;
@@ -37,23 +44,29 @@ header {
   padding: 22px 7%;
   border-bottom: 1px solid #ffffff15;
 }
+
 .logo {
   font-size: 25px;
   font-weight: 800;
   letter-spacing: -1px;
 }
+
 .logo span { color: var(--green); }
+
 nav {
   display: flex;
   gap: 25px;
   font-size: 14px;
   color: #d0d8d5;
 }
+
 nav a:hover { color: var(--green); }
+
 .hero {
   padding: 110px 7% 100px;
   max-width: 1100px;
 }
+
 .eyebrow {
   color: var(--green);
   font-size: 13px;
@@ -61,24 +74,29 @@ nav a:hover { color: var(--green); }
   letter-spacing: 3px;
   text-transform: uppercase;
 }
+
 h1 {
   font-size: clamp(45px, 8vw, 82px);
   line-height: 1.08;
   letter-spacing: -4px;
   margin: 25px 0;
 }
+
 h1 span { color: var(--green); }
+
 .hero p {
   max-width: 590px;
   color: var(--muted);
   font-size: 18px;
 }
+
 .actions {
   display: flex;
   gap: 14px;
   margin-top: 35px;
   flex-wrap: wrap;
 }
+
 .btn {
   padding: 14px 24px;
   border-radius: 5px;
@@ -86,52 +104,66 @@ h1 span { color: var(--green); }
   font-size: 14px;
   display: inline-block;
 }
+
 .primary {
   background: var(--green);
   color: #061b14;
 }
+
 .secondary { border: 1px solid #ffffff45; }
+
 section { padding: 80px 7%; }
+
 .section-title {
   font-size: 36px;
   letter-spacing: -1px;
   margin: 12px 0;
 }
+
 .intro {
   color: var(--muted);
   max-width: 650px;
 }
+
 .grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
   gap: 18px;
   margin-top: 35px;
 }
+
 .card {
   padding: 27px;
   border: 1px solid #ffffff1c;
   border-radius: 9px;
   background: #ffffff06;
 }
+
 .card h3 {
   font-size: 19px;
   margin: 12px 0;
 }
+
 .card p {
   font-size: 14px;
   color: var(--muted);
 }
+
 .number {
   color: var(--green);
   font-size: 13px;
   font-weight: 700;
 }
+
 .products { background: #0c141b; }
+
 .contact { background: #087f5b; }
+
 .contact p {
   max-width: 600px;
   margin: 12px 0 25px;
 }
+
 footer {
   padding: 28px 7%;
   display: flex;
@@ -142,6 +174,7 @@ footer {
   font-size: 13px;
   border-top: 1px solid #ffffff15;
 }
+
 #project-request label {
   display: grid;
   gap: 8px;
@@ -149,6 +182,7 @@ footer {
   font-size: 14px;
   font-weight: 600;
 }
+
 #project-request input,
 #project-request select,
 #project-request textarea {
@@ -160,37 +194,25 @@ footer {
   color: white;
   font: inherit;
 }
+
 #project-request input:focus,
 #project-request select:focus,
 #project-request textarea:focus {
   outline: 2px solid #08a878;
 }
+
 #requestMessage {
   color: #18bd8b;
   font-size: 14px;
 }
+
 button:disabled {
   opacity: 0.6;
   cursor: not-allowed;
 }
-@media(max-width:650px) {
-  header {
-    align-items: flex-start;
-    gap: 15px;
-    flex-direction: column;
-  }
-  nav {
-    gap: 15px;
-    flex-wrap: wrap;
-  }
-  .hero { padding-top: 75px; }
-  h1 { letter-spacing: -2px; }
-  section { padding: 65px 7%; }
-}
-</style>
-</head>
 
-<style>
+/* NEXBIT AI CHATBOT */
+
 #nexbit-chat-launcher {
   position: fixed;
   right: 20px;
@@ -205,6 +227,7 @@ button:disabled {
   cursor: pointer;
   box-shadow: 0 5px 25px #0006;
 }
+
 #nexbit-chat {
   display: none;
   position: fixed;
@@ -221,7 +244,9 @@ button:disabled {
   box-shadow: 0 10px 35px #0008;
   flex-direction: column;
 }
+
 #nexbit-chat.open { display: flex; }
+
 #nexbit-chat-header {
   background: #087f5b;
   padding: 15px;
@@ -230,6 +255,7 @@ button:disabled {
   align-items: center;
   font-weight: 700;
 }
+
 #nexbit-chat-close {
   background: transparent;
   color: white;
@@ -237,6 +263,7 @@ button:disabled {
   font-size: 23px;
   cursor: pointer;
 }
+
 #nexbit-chat-messages {
   flex: 1;
   overflow-y: auto;
@@ -245,6 +272,7 @@ button:disabled {
   flex-direction: column;
   gap: 10px;
 }
+
 .nexbit-chat-message {
   padding: 10px 12px;
   border-radius: 10px;
@@ -253,20 +281,24 @@ button:disabled {
   overflow-wrap: anywhere;
   font-size: 14px;
 }
+
 .nexbit-chat-bot {
   background: #202d35;
   align-self: flex-start;
 }
+
 .nexbit-chat-user {
   background: #087f5b;
   align-self: flex-end;
 }
+
 #nexbit-chat-form {
   display: flex;
   gap: 8px;
   padding: 12px;
   border-top: 1px solid #ffffff20;
 }
+
 #nexbit-chat-input {
   flex: 1;
   min-width: 0;
@@ -276,6 +308,7 @@ button:disabled {
   background: #202d35;
   color: white;
 }
+
 #nexbit-chat-send {
   background: #087f5b;
   color: white;
@@ -283,217 +316,30 @@ button:disabled {
   border-radius: 7px;
   padding: 0 15px;
   font-weight: 700;
+  cursor: pointer;
 }
-#nexbit-chat-send:disabled { opacity: .5; }
+
+@media(max-width:650px) {
+  header {
+    align-items: flex-start;
+    gap: 15px;
+    flex-direction: column;
+  }
+
+  nav {
+    gap: 15px;
+    flex-wrap: wrap;
+  }
+
+  .hero { padding-top: 75px; }
+  h1 { letter-spacing: -2px; }
+  section { padding: 65px 7%; }
+}
 </style>
+</head>
 
-<button id="nexbit-chat-launcher" type="button">
-  Chat with NexBit AI
-</button>
-
-<div id="nexbit-chat">
-  <div id="nexbit-chat-header">
-    <span>NexBit AI Assistant</span>
-    <button id="nexbit-chat-close" type="button">×</button>
-  </div>
-
-  <div id="nexbit-chat-messages">
-    <div class="nexbit-chat-message nexbit-chat-bot">
-      Hello! Welcome to NexBit. How can I help you today?
-    </div>
-  </div>
-
-  <form id="nexbit-chat-form">
-    <input
-      id="nexbit-chat-input"
-      type="text"
-      maxlength="2000"
-      placeholder="Type your message..."
-      required
-    >
-    <button id="nexbit-chat-send" type="submit">Send</button>
-  </form>
-</div>
-
-<script>
-((function () {
-  const launcher = document.getElementById("nexbit-chat-launcher");
-  const chat = document.getElementById("nexbit-chat");
-  const close = document.getElementById("nexbit-chat-close");
-  const form = document.getElementById("nexbit-chat-form");
-  const input = document.getElementById("nexbit-chat-input");
-  const messages = document.getElementById("nexbit-chat-messages");
-  const send = document.getElementById("nexbit-chat-send");
-
-  // Hifadhi mazungumzo ndani ya browser session
-  const conversationHistory = [];
-
-  launcher.addEventListener("click", function () {
-    chat.classList.add("open");
-    input.focus();
-  });
-
-  close.addEventListener("click", function () {
-    chat.classList.remove("open");
-  });
-
-  function addMessage(text, type) {
-    const item = document.createElement("div");
-    item.className = "nexbit-chat-message nexbit-chat-" + type;
-    item.textContent = text;
-    messages.appendChild(item);
-    messages.scrollTop = messages.scrollHeight;
-    return item;
-  }
-
-  form.addEventListener("submit", async function (event) {
-    event.preventDefault();
-
-    const message = input.value.trim();
-
-    if (!message) return;
-
-    addMessage(message, "user");
-
-    input.value = "";
-    input.disabled = true;
-    send.disabled = true;
-    send.textContent = "...";
-
-    const waiting = addMessage(
-      "NexBit AI is typing...",
-      "bot"
-    );
-
-    try {
-      const { data, error } =
-        await supabaseClient.functions.invoke(
-          "clever-function",
-          {
-            body: {
-              message: message,
-              history: conversationHistory.slice(-10)
-            }
-          }
-        );
-
-      waiting.remove();
-
-      if (error) {
-        throw error;
-      }
-
-      if (!data || !data.success || !data.reply) {
-        throw new Error("AI response unavailable");
-      }
-
-      addMessage(data.reply, "bot");
-
-      // Hifadhi ujumbe wa sasa na jibu la AI
-      conversationHistory.push(
-        {
-          role: "user",
-          text: message
-        },
-        {
-          role: "model",
-          text: data.reply
-        }
-      );
-
-      // Baki na ujumbe 10 wa mwisho
-      if (conversationHistory.length > 10) {
-        conversationHistory.splice(
-          0,
-          conversationHistory.length - 10
-        );
-      }
-
-    } catch (error) {
-      console.error("NexBit AI error:", error);
-
-      waiting.textContent =
-        "Samahani, siwezi kujibu kwa sasa. Tafadhali jaribu tena.";
-    }
-
-    input.disabled = false;
-    send.disabled = false;
-    send.textContent = "Send";
-    input.focus();
-  });
-})(); () {
-  const launcher = document.getElementById("nexbit-chat-launcher");
-  const chat = document.getElementById("nexbit-chat");
-  const close = document.getElementById("nexbit-chat-close");
-  const form = document.getElementById("nexbit-chat-form");
-  const input = document.getElementById("nexbit-chat-input");
-  const messages = document.getElementById("nexbit-chat-messages");
-  const send = document.getElementById("nexbit-chat-send");
-
-  launcher.addEventListener("click", function () {
-    chat.classList.add("open");
-    input.focus();
-  });
-
-  close.addEventListener("click", function () {
-    chat.classList.remove("open");
-  });
-
-  function addMessage(text, type) {
-    const item = document.createElement("div");
-    item.className = "nexbit-chat-message nexbit-chat-" + type;
-    item.textContent = text;
-    messages.appendChild(item);
-    messages.scrollTop = messages.scrollHeight;
-    return item;
-  }
-
-  form.addEventListener("submit", async function (event) {
-    event.preventDefault();
-
-    const message = input.value.trim();
-    if (!message) return;
-
-    addMessage(message, "user");
-    input.value = "";
-    input.disabled = true;
-    send.disabled = true;
-    send.textContent = "...";
-
-    const waiting = addMessage("NexBit AI is typing...", "bot");
-
-    try {
-      const { data, error } = await supabaseClient.functions.invoke(
-        "clever-function",
-        { body: { message: message } }
-      );
-
-      waiting.remove();
-
-      if (error) {
-        throw error;
-      }
-
-      if (!data || !data.success || !data.reply) {
-        throw new Error("AI response was not available.");
-      }
-
-      addMessage(data.reply, "bot");
-
-    } catch (error) {
-      console.error("NexBit chatbot error:", error);
-      waiting.textContent =
-        "Sorry, I cannot respond right now. Please try again.";
-    }
-
-    input.disabled = false;
-    send.disabled = false;
-    send.textContent = "Send";
-    input.focus();
-  });
-})();
-</script>
 <body>
+
 <header>
   <a class="logo" href="#">NEX<span>BIT</span></a>
   <nav>
@@ -505,10 +351,12 @@ button:disabled {
 </header>
 
 <main>
+
 <div class="hero">
   <div class="eyebrow">AI • Engineering • Innovation</div>
   <h1>Building<br><span>Intelligent</span><br>Technology.</h1>
   <p>We engineer intelligent software, AI-powered systems and digital solutions designed to solve real-world problems and shape the future.</p>
+
   <div class="actions">
     <a class="btn primary" href="#services">Explore Our Services ↗</a>
     <a class="btn secondary" href="#about">Discover NexBit</a>
@@ -525,22 +373,26 @@ button:disabled {
   <div class="eyebrow">What We Build</div>
   <h2 class="section-title">Our capabilities.</h2>
   <p class="intro">Engineering practical technology solutions through research, development and innovation.</p>
+
   <div class="grid">
     <div class="card">
       <div class="number">01 / AI</div>
       <h3>AI Engineering</h3>
       <p>Intelligent applications and AI-powered solutions.</p>
     </div>
+
     <div class="card">
       <div class="number">02 / SOFTWARE</div>
       <h3>Software Engineering</h3>
       <p>Modern websites, applications and digital systems.</p>
     </div>
+
     <div class="card">
       <div class="number">03 / AUTOMATION</div>
       <h3>AI Agents</h3>
       <p>Automation systems designed to improve workflows.</p>
     </div>
+
     <div class="card">
       <div class="number">04 / SECURITY</div>
       <h3>Cybersecurity</h3>
@@ -553,6 +405,7 @@ button:disabled {
   <div class="eyebrow">BUILD WITH NEXBIT</div>
   <h2 class="section-title">Turn Your Idea Into Technology.</h2>
   <p class="intro">We transform ideas into professional digital products.</p>
+
   <div class="grid">
     <div class="card">
       <div class="number">01 / MOBILE</div>
@@ -561,6 +414,7 @@ button:disabled {
       <br>
       <a class="btn primary" href="https://wa.me/255650147610?text=Hello%20NexBit%2C%20I%20need%20a%20mobile%20app.">Build My App ↗</a>
     </div>
+
     <div class="card">
       <div class="number">02 / WEB</div>
       <h3>Website Development</h3>
@@ -568,6 +422,7 @@ button:disabled {
       <br>
       <a class="btn primary" href="https://wa.me/255650147610?text=Hello%20NexBit%2C%20I%20need%20a%20website.">Build My Website ↗</a>
     </div>
+
     <div class="card">
       <div class="number">03 / AI</div>
       <h3>AI Solutions</h3>
@@ -635,6 +490,7 @@ button:disabled {
   <p>Let's explore how technology can help turn your idea into a practical solution.</p>
   <a class="btn secondary" href="https://wa.me/255650147610?text=Hello%20NexBit%2C%20I%20would%20like%20to%20discuss%20a%20project">Discuss a Project ↗</a>
 </section>
+
 </main>
 
 <footer>
@@ -642,11 +498,45 @@ button:disabled {
   <div>Headquartered in Tanzania · Building for the world.</div>
 </footer>
 
+<!-- NEXBIT AI CHATBOT -->
+
+<button id="nexbit-chat-launcher" type="button">
+  Chat with NexBit AI
+</button>
+
+<div id="nexbit-chat">
+  <div id="nexbit-chat-header">
+    <span>NexBit AI Assistant</span>
+    <button id="nexbit-chat-close" type="button">×</button>
+  </div>
+
+  <div id="nexbit-chat-messages">
+    <div class="nexbit-chat-message nexbit-chat-bot">
+      Hello! Welcome to NexBit. How can I help you today?
+    </div>
+  </div>
+
+  <form id="nexbit-chat-form">
+    <input
+      id="nexbit-chat-input"
+      type="text"
+      maxlength="2000"
+      placeholder="Type your message..."
+      required
+    >
+    <button id="nexbit-chat-send" type="submit">Send</button>
+  </form>
+</div>
+
 <script>
+// SUPABASE CONNECTION
+
 const supabaseClient = window.supabase.createClient(
   "https://wzstsslmnsghifyudsou.supabase.co",
   "sb_publishable_w9b3Rf5348wK28txnr1MUQ_gSf09Mo0"
 );
+
+// PROJECT REQUEST FORM
 
 const requestForm = document.getElementById("projectRequestForm");
 
@@ -677,26 +567,114 @@ requestForm.addEventListener("submit", async function(event) {
         status: "new"
       }]);
 
-    if (error) {
-      console.error("Supabase submission error:", error);
-      message.textContent = "Could not submit your request. Please try again.";
-      message.style.color = "#ff6b6b";
-    } else {
-      message.textContent = "Your request has been submitted successfully. NexBit will contact you soon.";
-      message.style.color = "#18bd8b";
-      requestForm.reset();
-    }
+    if (error) throw error;
+
+    message.textContent = "Your request has been submitted successfully. NexBit will contact you soon.";
+    message.style.color = "#18bd8b";
+    requestForm.reset();
+
   } catch (error) {
-    console.error("Unexpected submission error:", error);
-    message.textContent = "Connection problem. Please try again.";
+    console.error("Supabase submission error:", error);
+    message.textContent = "Could not submit your request. Please try again.";
     message.style.color = "#ff6b6b";
   }
 
   button.disabled = false;
   button.textContent = "Submit Project Request ↗";
 });
+
+// NEXBIT AI CHATBOT
+
+(function () {
+  const launcher = document.getElementById("nexbit-chat-launcher");
+  const chat = document.getElementById("nexbit-chat");
+  const close = document.getElementById("nexbit-chat-close");
+  const form = document.getElementById("nexbit-chat-form");
+  const input = document.getElementById("nexbit-chat-input");
+  const messages = document.getElementById("nexbit-chat-messages");
+  const send = document.getElementById("nexbit-chat-send");
+
+  // Conversation history for the current page session
+  const conversationHistory = [];
+
+  launcher.addEventListener("click", function () {
+    chat.classList.add("open");
+    input.focus();
+  });
+
+  close.addEventListener("click", function () {
+    chat.classList.remove("open");
+  });
+
+  function addMessage(text, type) {
+    const item = document.createElement("div");
+    item.className = "nexbit-chat-message nexbit-chat-" + type;
+    item.textContent = text;
+    messages.appendChild(item);
+    messages.scrollTop = messages.scrollHeight;
+    return item;
+  }
+
+  form.addEventListener("submit", async function (event) {
+    event.preventDefault();
+
+    const message = input.value.trim();
+    if (!message) return;
+
+    addMessage(message, "user");
+
+    input.value = "";
+    input.disabled = true;
+    send.disabled = true;
+    send.textContent = "...";
+
+    const waiting = addMessage("NexBit AI is typing...", "bot");
+
+    try {
+      const { data, error } = await supabaseClient.functions.invoke(
+        "clever-function",
+        {
+          body: {
+            message: message,
+            history: conversationHistory.slice(-10)
+          }
+        }
+      );
+
+      if (error) throw error;
+
+      if (!data || !data.success || !data.reply) {
+        throw new Error("AI response unavailable");
+      }
+
+      waiting.remove();
+      addMessage(data.reply, "bot");
+
+      conversationHistory.push(
+        { role: "user", text: message },
+        { role: "model", text: data.reply }
+      );
+
+      if (conversationHistory.length > 10) {
+        conversationHistory.splice(
+          0,
+          conversationHistory.length - 10
+        );
+      }
+
+    } catch (error) {
+      console.error("NexBit AI error:", error);
+      waiting.textContent =
+        "Sorry, I cannot respond right now. Please try again.";
+    }
+
+    input.disabled = false;
+    send.disabled = false;
+    send.textContent = "Send";
+    input.focus();
+  });
+})();
 </script>
 
 </body>
 </html>
-
