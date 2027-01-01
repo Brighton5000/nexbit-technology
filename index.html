@@ -190,6 +190,204 @@ button:disabled {
 </style>
 </head>
 
+<style>
+#nexbit-chat-launcher {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 9999;
+  background: #087f5b;
+  color: white;
+  border: 0;
+  border-radius: 50px;
+  padding: 15px 20px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 5px 25px #0006;
+}
+#nexbit-chat {
+  display: none;
+  position: fixed;
+  right: 20px;
+  bottom: 85px;
+  z-index: 9999;
+  width: min(360px, calc(100vw - 30px));
+  height: 480px;
+  max-height: 70vh;
+  background: #101820;
+  border: 1px solid #087f5b;
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 10px 35px #0008;
+  flex-direction: column;
+}
+#nexbit-chat.open { display: flex; }
+#nexbit-chat-header {
+  background: #087f5b;
+  padding: 15px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-weight: 700;
+}
+#nexbit-chat-close {
+  background: transparent;
+  color: white;
+  border: 0;
+  font-size: 23px;
+  cursor: pointer;
+}
+#nexbit-chat-messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.nexbit-chat-message {
+  padding: 10px 12px;
+  border-radius: 10px;
+  max-width: 88%;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 14px;
+}
+.nexbit-chat-bot {
+  background: #202d35;
+  align-self: flex-start;
+}
+.nexbit-chat-user {
+  background: #087f5b;
+  align-self: flex-end;
+}
+#nexbit-chat-form {
+  display: flex;
+  gap: 8px;
+  padding: 12px;
+  border-top: 1px solid #ffffff20;
+}
+#nexbit-chat-input {
+  flex: 1;
+  min-width: 0;
+  padding: 11px;
+  border: 1px solid #ffffff30;
+  border-radius: 7px;
+  background: #202d35;
+  color: white;
+}
+#nexbit-chat-send {
+  background: #087f5b;
+  color: white;
+  border: 0;
+  border-radius: 7px;
+  padding: 0 15px;
+  font-weight: 700;
+}
+#nexbit-chat-send:disabled { opacity: .5; }
+</style>
+
+<button id="nexbit-chat-launcher" type="button">
+  Chat with NexBit AI
+</button>
+
+<div id="nexbit-chat">
+  <div id="nexbit-chat-header">
+    <span>NexBit AI Assistant</span>
+    <button id="nexbit-chat-close" type="button">×</button>
+  </div>
+
+  <div id="nexbit-chat-messages">
+    <div class="nexbit-chat-message nexbit-chat-bot">
+      Hello! Welcome to NexBit. How can I help you today?
+    </div>
+  </div>
+
+  <form id="nexbit-chat-form">
+    <input
+      id="nexbit-chat-input"
+      type="text"
+      maxlength="2000"
+      placeholder="Type your message..."
+      required
+    >
+    <button id="nexbit-chat-send" type="submit">Send</button>
+  </form>
+</div>
+
+<script>
+(function () {
+  const launcher = document.getElementById("nexbit-chat-launcher");
+  const chat = document.getElementById("nexbit-chat");
+  const close = document.getElementById("nexbit-chat-close");
+  const form = document.getElementById("nexbit-chat-form");
+  const input = document.getElementById("nexbit-chat-input");
+  const messages = document.getElementById("nexbit-chat-messages");
+  const send = document.getElementById("nexbit-chat-send");
+
+  launcher.addEventListener("click", function () {
+    chat.classList.add("open");
+    input.focus();
+  });
+
+  close.addEventListener("click", function () {
+    chat.classList.remove("open");
+  });
+
+  function addMessage(text, type) {
+    const item = document.createElement("div");
+    item.className = "nexbit-chat-message nexbit-chat-" + type;
+    item.textContent = text;
+    messages.appendChild(item);
+    messages.scrollTop = messages.scrollHeight;
+    return item;
+  }
+
+  form.addEventListener("submit", async function (event) {
+    event.preventDefault();
+
+    const message = input.value.trim();
+    if (!message) return;
+
+    addMessage(message, "user");
+    input.value = "";
+    input.disabled = true;
+    send.disabled = true;
+    send.textContent = "...";
+
+    const waiting = addMessage("NexBit AI is typing...", "bot");
+
+    try {
+      const { data, error } = await supabaseClient.functions.invoke(
+        "clever-function",
+        { body: { message: message } }
+      );
+
+      waiting.remove();
+
+      if (error) {
+        throw error;
+      }
+
+      if (!data || !data.success || !data.reply) {
+        throw new Error("AI response was not available.");
+      }
+
+      addMessage(data.reply, "bot");
+
+    } catch (error) {
+      console.error("NexBit chatbot error:", error);
+      waiting.textContent =
+        "Sorry, I cannot respond right now. Please try again.";
+    }
+
+    input.disabled = false;
+    send.disabled = false;
+    send.textContent = "Send";
+    input.focus();
+  });
+})();
+</script>
 <body>
 <header>
   <a class="logo" href="#">NEX<span>BIT</span></a>
