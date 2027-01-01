@@ -120,6 +120,7 @@ th{color:#18bd8b}
 <pre id="engineerProposalContent" class="details" style="max-width:none;overflow:auto;white-space:pre-wrap"></pre>
 <p id="engineerProposalNotice" class="small"></p>
 <button type="button" id="applyEngineerProposal" class="gold" style="display:none;margin-top:10px">Approve &amp; Apply to Development Branch</button>
+<button type="button" id="rejectEngineerProposal" class="red" style="display:none;margin:10px 0 0 8px">Reject Proposal</button>
 </div>
 </div>
 
@@ -418,8 +419,9 @@ let latestEngineerProposal=null;
   checks.textContent="Checks to run later: "+(Array.isArray(data.checks_to_run)&&data.checks_to_run.length?data.checks_to_run.join(" | "):"No checks specified.");
   content.textContent=data.proposed_file_content||"No code proposal. The AI needs more context before implementation.";
   notice.textContent=data.message||"Proposal only. No repository files were changed.";
-  latestEngineerProposal=data.can_implement?{file_path:data.file_path,original_sha:data.original_sha,proposed_file_content:data.proposed_file_content}:null;
+  latestEngineerProposal=data.can_implement&&data.proposal_id?{proposal_id:data.proposal_id,expires_at:data.expires_at}:null;
   document.getElementById("applyEngineerProposal").style.display=latestEngineerProposal?"inline-block":"none";
+  document.getElementById("rejectEngineerProposal").style.display=latestEngineerProposal?"inline-block":"none";
   result.style.display="block";
   message.textContent=data.can_implement?"Code proposal generated for review.":"AI needs more context before proposing code.";
   result.scrollIntoView({behavior:"smooth",block:"start"});
@@ -441,7 +443,7 @@ document.getElementById("applyEngineerProposal").addEventListener("click",async(
  message.textContent="Applying the approved proposal to the development branch...";
  try{
   const {data,error}=await db.functions.invoke("ai-software-engineer",{
-   body:{action:"apply_proposal",...latestEngineerProposal}
+   body:{action:"apply_proposal",proposal_id:latestEngineerProposal.proposal_id}
   });
   if(error||!data||!data.success){
    message.textContent="Change was not applied: "+safe(data&&data.error?data.error:error?error.message:"Unknown error");
@@ -457,6 +459,22 @@ document.getElementById("applyEngineerProposal").addEventListener("click",async(
   button.disabled=false;
   button.textContent="Approve & Apply to Development Branch";
  }
+});
+
+document.getElementById("rejectEngineerProposal").addEventListener("click",async()=>{
+ const button=document.getElementById("rejectEngineerProposal");
+ if(!latestEngineerProposal){message.textContent="There is no pending proposal to reject.";return;}
+ if(!confirm("Reject this server-stored proposal? It will not be applied to GitHub."))return;
+ button.disabled=true;button.textContent="Rejecting...";
+ try{
+  const {data,error}=await db.functions.invoke("ai-software-engineer",{body:{action:"reject_proposal",proposal_id:latestEngineerProposal.proposal_id}});
+  if(error||!data||!data.success){message.textContent="Proposal rejection failed: "+safe(data&&data.error?data.error:error?error.message:"Unknown error");return;}
+  latestEngineerProposal=null;
+  document.getElementById("applyEngineerProposal").style.display="none";
+  button.style.display="none";
+  message.textContent=data.message||"Proposal rejected.";
+ }catch(error){message.textContent="Proposal rejection failed: "+safe(error&&error.message?error.message:"Unexpected error");}
+ finally{button.disabled=false;button.textContent="Reject Proposal";}
 });
 
 serviceForm.addEventListener("submit",async event=>{
