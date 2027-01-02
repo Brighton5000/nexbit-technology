@@ -59,7 +59,7 @@ Deno.serve(async (req: Request) => {
     const body = await req.json().catch(() => ({}));
     if (body.action !== "get_progress") return out({ success: false, error: "Unsupported action." }, 400);
 
-    const clients = await dbGet("clients?email=eq." + encodeURIComponent(email) + "&select=id&limit=50", secret);
+    const clients = await dbGet("clients?email=ilike." + encodeURIComponent(email) + "&select=id&limit=50", secret);
     if (!Array.isArray(clients) || clients.length === 0) {
       return out({ success: true, projects: [], milestones: [], tasks: [], message: "No projects are linked to this account." });
     }
