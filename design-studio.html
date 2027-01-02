@@ -26,7 +26,7 @@ button.secondary{background:#40515b}button:disabled{opacity:.55;cursor:wait}
 <section id="login" class="panel login"><h1>Secure admin access</h1><form id="loginForm"><label>Email</label><input id="email" type="email" required autocomplete="username"><label>Password</label><input id="password" type="password" required autocomplete="current-password"><button type="submit">Sign in</button></form><p id="loginMessage"></p></section>
 <section id="workspace" hidden>
 <div class="panel"><h1>Design approval workspace</h1><p>Create a design concept, save it as a draft, then share it with the client through the Client Portal. A concept is not approved until the client responds and NexBit reviews the result.</p><p id="message" role="status" aria-live="polite"></p></div>
-<div class="panel"><h2>AI Design Prompt Builder</h2><p>Convert the saved client brief into a structured prompt for an approved image or design-generation tool. This builds prompts only; image generation is not connected yet.</p><div class="actions"><button type="button" id="buildPrompt">Build design prompt</button><button type="button" class="secondary" id="copyPrompt" disabled>Copy prompt</button></div><label>Generated prompt</label><textarea id="generatedPrompt" rows="12" readonly placeholder="Select a project, then build its design prompt."></textarea><p id="promptStatus" class="muted" aria-live="polite"></p></div>
+<div class="panel"><h2>AI Design Prompt Builder</h2><p>Convert the saved client brief into a structured prompt for an approved image or design-generation tool. This builds prompts only; image generation is not connected yet.</p><div class="actions"><button type="button" id="buildPrompt">Build design prompt</button><button type="button" class="secondary" id="copyPrompt" disabled>Copy prompt</button></div><label>Generated prompt</label><textarea id="generatedPrompt" rows="12" readonly placeholder="Select a project, then build its design prompt."></textarea><p id="promptStatus" class="muted" aria-live="polite"></p><div class="grid"><div><label>Image ratio</label><select id="imageRatio"><option value="1920:1080">Landscape 16:9</option><option value="1080:1920">Portrait 9:16</option><option value="1024:1024">Square 1:1</option><option value="1280:720">Wide 16:9</option><option value="720:1280">Portrait 9:16 (HD)</option></select></div></div><div class="actions"><button type="button" id="generateImage">Generate design image with Runway</button><button type="button" id="checkImage" class="secondary" disabled>Check generation status</button></div><p id="generationStatus" class="muted" role="status" aria-live="polite">Runway generation requires a server-side API secret. No secret is stored in this page.</p><div id="generatedPreview"></div></div>
 <div class="panel"><h2>Create design concept</h2>
 <form id="designForm">
 <div class="grid">
@@ -47,7 +47,7 @@ const db=window.supabase.createClient("https://wzstsslmnsghifyudsou.supabase.co"
 const el=id=>document.getElementById(id);
 const safe=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const say=t=>el("message").textContent=t;
-let projects=[];
+let projects=[];let activeGenerationJob=null;
 async function boot(){
  const {data:{session}}=await db.auth.getSession();
  if(!session){el("login").hidden=false;el("workspace").hidden=true;return;}
@@ -102,6 +102,31 @@ el("buildPrompt").addEventListener("click",()=>{
  el("generatedPrompt").value=lines.join("\n");
  el("copyPrompt").disabled=false;
  el("promptStatus").textContent="Prompt built from the project's saved design brief. Review it before using an external generator.";
+});
+el("generateImage").addEventListener("click",async()=>{
+ const p=projects.find(x=>x.id===el("projectId").value);
+ const prompt=el("generatedPrompt").value.trim();
+ if(!p||prompt.length<20){el("generationStatus").textContent="Select a project and build its prompt first.";return;}
+ const b=el("generateImage");b.disabled=true;el("generationStatus").textContent="Submitting secure generation request…";
+ const {data,error}=await db.functions.invoke("generate-design-image",{body:{action:"generate",project_id:p.id,prompt,ratio:el("imageRatio").value}});
+ b.disabled=false;
+ if(error||!data?.success){el("generationStatus").textContent=data?.error||error?.message||"Generation request failed.";return;}
+ activeGenerationJob=data.job.id;el("checkImage").disabled=false;
+ el("generationStatus").textContent="Generation submitted. Use Check generation status after a short wait.";
+});
+el("checkImage").addEventListener("click",async()=>{
+ if(!activeGenerationJob)return;
+ const b=el("checkImage");b.disabled=true;el("generationStatus").textContent="Checking Runway task…";
+ const {data,error}=await db.functions.invoke("generate-design-image",{body:{action:"poll",job_id:activeGenerationJob}});
+ b.disabled=false;
+ if(error||!data?.success){el("generationStatus").textContent=data?.error||error?.message||"Could not check generation.";return;}
+ const j=data.job;
+ if(j.status==="succeeded"&&j.output_url){
+  el("generationStatus").textContent="Image generated. Preview URL copied into the design concept form; save it as a draft after review.";
+  el("previewUrl").value=j.output_url;
+  el("generatedPreview").innerHTML='<p><a href="'+safe(j.output_url)+'" target="_blank" rel="noopener noreferrer">Open generated image</a></p><img alt="Generated design concept preview" src="'+safe(j.output_url)+'" style="max-width:100%;max-height:520px;border-radius:10px;border:1px solid var(--line)">';
+ } else if(j.status==="failed"){el("generationStatus").textContent="Runway generation failed. Please review the prompt and try again later.";el("checkImage").disabled=true;}
+ else {el("generationStatus").textContent="Generation is still processing ("+safe(j.status)+"). Check again in a little while.";}
 });
 el("copyPrompt").addEventListener("click",async()=>{
  const v=el("generatedPrompt").value;if(!v)return;
