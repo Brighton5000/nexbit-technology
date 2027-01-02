@@ -77,41 +77,57 @@ export async function handleAgencyDashboardSummary(req: Request): Promise<Respon
       tasks = data || [];
     }
 
-    const { data: dispatches, error: dispatchError } = await admin
-      .from("ai_task_dispatches")
-      .select("id,status,proposal_id,repository,target_branch,file_path,created_at")
-      .eq("project_id", AGENCY_HQ_PROJECT_ID)
-      .order("created_at", { ascending: false })
-      .limit(200);
-    if (dispatchError) throw dispatchError;
-    const scopedDispatches = dispatches || [];
-    const proposalIds = [...new Set(scopedDispatches.map((row) => row.proposal_id).filter(Boolean))];
+    // Page through the complete Agency HQ dispatch set. A fixed limit would
+    // silently undercount once the project grows beyond that limit.
+    type DispatchRow = { id: string; status: string; proposal_id: string | null; repository: string | null; target_branch: string | null; file_path: string | null; created_at: string };
+    const scopedDispatches: DispatchRow[] = [];
+    const pageSize = 500;
+    for (let offset = 0; ; offset += pageSize) {
+      const { data, error } = await admin
+        .from("ai_task_dispatches")
+        .select("id,status,proposal_id,repository,target_branch,file_path,created_at")
+        .eq("project_id", AGENCY_HQ_PROJECT_ID)
+        .order("created_at", { ascending: false })
+        .range(offset, offset + pageSize - 1);
+      if (error) throw error;
+      const page = data || [];
+      scopedDispatches.push(...page);
+      if (page.length < pageSize) break;
+    }
+    const proposalIds = [...new Set(scopedDispatches.map((row) => row.proposal_id).filter((id): id is string => Boolean(id)))];
 
-    // Proposal rows are scoped only through Agency HQ dispatch proposal IDs.
-    // Unlinked proposals and customer-project proposals are intentionally excluded.
-    let proposals: Array<{ id: string; status: string; created_at: string; expires_at: string | null; applied_at: string | null; commit_sha: string | null }> = [];
-    if (proposalIds.length) {
+    // Proposal and audit tables have no project_id. Query in bounded ID chunks
+    // derived only from the fixed Agency HQ dispatch set.
+    type ProposalRow = { id: string; status: string; created_at: string; expires_at: string | null; applied_at: string | null; commit_sha: string | null };
+    const proposals: ProposalRow[] = [];
+    for (let index = 0; index < proposalIds.length; index += 100) {
+      const idChunk = proposalIds.slice(index, index + 100);
       const { data, error } = await admin
         .from("ai_engineer_proposals")
         .select("id,status,created_at,expires_at,applied_at,commit_sha")
-        .in("id", proposalIds);
+        .in("id", idChunk);
       if (error) throw error;
-      proposals = data || [];
+      proposals.push(...(data || []));
     }
 
-    // Audit records have no project_id; scope them through proposal IDs from
-    // the fixed Agency HQ dispatch set. Never return raw details or proposal content.
-    let audit: Array<{ created_at: string; action: string; repository: string | null; target_branch: string | null; file_path: string | null }> = [];
-    if (proposalIds.length) {
+    // Fetch the newest audit rows per bounded chunk, then return the global
+    // newest ten. Raw audit details and proposal content are never selected.
+    type AuditRow = { created_at: string; action: string; repository: string | null; target_branch: string | null; file_path: string | null };
+    const auditCandidates: AuditRow[] = [];
+    for (let index = 0; index < proposalIds.length; index += 100) {
+      const idChunk = proposalIds.slice(index, index + 100);
       const { data, error } = await admin
         .from("ai_engineer_audit")
         .select("created_at,action,repository,target_branch,file_path")
-        .in("proposal_id", proposalIds)
+        .in("proposal_id", idChunk)
         .order("created_at", { ascending: false })
         .limit(10);
       if (error) throw error;
-      audit = data || [];
+      auditCandidates.push(...(data || []));
     }
+    const audit = auditCandidates
+      .sort((a, b) => b.created_at.localeCompare(a.created_at))
+      .slice(0, 10);
 
     const taskCounts: Record<string, number> = Object.fromEntries(TASK_STATES.map((state) => [state, 0]));
     for (const task of tasks) taskCounts[task.status] = (taskCounts[task.status] || 0) + 1;
