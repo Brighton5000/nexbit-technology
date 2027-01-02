@@ -41,7 +41,11 @@ def main():
         "anonymous and public table privileges revoked": bool(
             re.search(r"revoke\s+all\s+on\s+table[\s\S]+?from\s+public\s*,\s*anon\s*,\s*authenticated", sql, re.I)
         ),
-        "admin identity is consistent": ADMIN_EMAIL in sql and "shamte03@gmail.com" not in sql,
+        "admin identity is consistent": (
+            ADMIN_EMAIL in sql
+            and "shamte03@gmail.com" not in sql
+            and sql.count("(select auth.jwt()) ->> 'email'") == 12
+        ),
         "source request is uniquely linked": "crm_leads_source_request_uidx" in sql and "where source_request_id is not null" in sql,
         "activities and follow-ups cannot cross-link another lead's opportunity": (
             "crm_activities_opportunity_lead_fk" in sql
