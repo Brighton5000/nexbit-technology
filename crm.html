@@ -76,6 +76,11 @@ table{width:100%;border-collapse:collapse;min-width:680px;margin-top:14px}th,td{
 <div class="card"><div class="muted">Overdue follow-ups</div><strong id="overdueCount">—</strong></div>
 </div>
 
+<section class="panel" id="websiteRequests">
+<h2>Website project requests</h2>
+<p class="muted">Requests submitted through the NexBit website. Convert a request once to create its linked CRM lead.</p>
+<table><thead><tr><th>Client / details</th><th>Service</th><th>Budget</th><th>Status</th><th>Submitted</th><th>Action</th></tr></thead><tbody id="requestsTable"><tr><td colspan="6">Loading…</td></tr></tbody></table>
+</section>
 <section class="panel" id="organizations">
 <h2>Organizations</h2>
 <form id="organizationForm" class="forms">
@@ -208,7 +213,8 @@ function fillLeadSelectors(){
 }
 async function loadCRM(){
  say("Loading CRM records…");
- const [orgResult,contactResult,leadResult,oppResult,followResult,activityResult]=await Promise.all([
+ const [requestResult,orgResult,contactResult,leadResult,oppResult,followResult,activityResult]=await Promise.all([
+  db.functions.invoke("ai-orchestrator",{body:{action:"list_client_requests"}}),
   db.from("crm_organizations").select("id,name,website,country_code,industry").order("name").limit(300),
   db.from("crm_contacts").select("id,organization_id,full_name,email,phone,job_title,preferred_language,country_code").order("full_name").limit(500),
   db.from("crm_leads").select("id,organization_id,primary_contact_id,lead_name,email,phone,country_code,service_interest,source,stage,estimated_value,currency_code,created_at,next_follow_up_at").order("created_at",{ascending:false}).limit(200),
@@ -216,8 +222,10 @@ async function loadCRM(){
   db.from("crm_followups").select("id,lead_id,title,due_at,status").order("due_at",{ascending:true}).limit(200),
   db.from("crm_activities").select("id,lead_id,activity_type,subject,body,occurred_at").order("occurred_at",{ascending:false}).limit(100)
  ]);
- const failed=[orgResult,contactResult,leadResult,oppResult,followResult,activityResult].find(r=>r.error);
+ const failed=[requestResult,orgResult,contactResult,leadResult,oppResult,followResult,activityResult].find(r=>r.error);
  if(failed){say("CRM load failed: "+failed.error.message);return;}
+ const websiteRequests=requestResult.data?.requests||[];
+ el("requestsTable").innerHTML=websiteRequests.length?websiteRequests.map(r=>'<tr><td><strong>'+safe(r.client_name)+'</strong><div class="small">'+safe(r.client_email)+'</div><div class="small">'+safe(r.client_phone)+'</div><details><summary>Project details</summary><div>'+safe(r.project_details)+'</div></details></td><td>'+safe(r.service_type)+'</td><td>'+safe(r.estimated_budget)+'</td><td>'+safe(r.status)+'</td><td>'+safe(date(r.created_at))+'</td><td>'+(r.status==="converted"?'<span class="pill">Lead created</span>':r.status==="rejected"?'—':'<button class="convert-request" data-id="'+safe(r.id)+'">Convert to lead</button>')+'</td></tr>').join(""):'<tr><td colspan="6">No website requests yet.</td></tr>';
  organizations=orgResult.data||[];contacts=contactResult.data||[];leads=leadResult.data||[];opportunities=oppResult.data||[];
  fillOrganizationSelectors();
  const orgById=new Map(organizations.map(o=>[o.id,o]));
@@ -275,6 +283,15 @@ el("activityForm").addEventListener("submit",async event=>{
  const {error}=await db.from("crm_activities").insert(payload);if(error){say("Could not save activity: "+error.message);return;}event.target.reset();say("Activity added to the append-only history.");await loadCRM();
 });
 document.addEventListener("click",async event=>{
+ const convertRequest=event.target.closest(".convert-request");
+ if(convertRequest){
+  convertRequest.disabled=true;
+  say("Converting website request to CRM lead…");
+  const {data,error}=await db.functions.invoke("ai-orchestrator",{body:{action:"convert_client_request",request_id:convertRequest.dataset.id}});
+  if(error||!data?.success){say("Conversion failed: "+(data?.error||error?.message||"Unknown error"));convertRequest.disabled=false;return;}
+  say(data.created?"Website request converted to a new CRM lead.":"This request was already linked to an existing lead.");
+  await loadCRM();return;
+ }
  const leadSave=event.target.closest(".save-lead-stage");
  if(leadSave){const stage=document.querySelector('.lead-stage[data-id="'+CSS.escape(leadSave.dataset.id)+'"]').value;leadSave.disabled=true;const {error}=await db.from("crm_leads").update({stage}).eq("id",leadSave.dataset.id);if(error)say("Lead update failed: "+error.message);else{say("Lead stage updated.");await loadCRM();}return;}
  const oppSave=event.target.closest(".save-opp-stage");
