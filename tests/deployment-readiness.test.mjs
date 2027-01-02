@@ -13,11 +13,11 @@ test("deployment readiness check does not contain deployment commands", () => {
 });
 
 test("CI runs deployment preflight but does not deploy", () => {
-  assert.match(workflow, /scripts\\/check_deployment_readiness.py/);
+  assert.ok(workflow.includes("scripts/check_deployment_readiness.py"));
   assert.doesNotMatch(workflow, /run:\\s*(?:vercel deploy|netlify deploy|firebase deploy)/i);
 });
 
 test("CI archives deployment readiness evidence", () => {
-  assert.match(workflow, /path: test-evidence\\//);
-  assert.match(workflow, /nexbit-agency-dashboard-test-evidence/);
+  assert.ok(workflow.includes("path: test-evidence/"));
+  assert.ok(workflow.includes("nexbit-agency-dashboard-test-evidence"));
 });
