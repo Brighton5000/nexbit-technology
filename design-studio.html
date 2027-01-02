@@ -26,7 +26,7 @@ button.secondary{background:#40515b}button:disabled{opacity:.55;cursor:wait}
 <section id="login" class="panel login"><h1>Secure admin access</h1><form id="loginForm"><label>Email</label><input id="email" type="email" required autocomplete="username"><label>Password</label><input id="password" type="password" required autocomplete="current-password"><button type="submit">Sign in</button></form><p id="loginMessage"></p></section>
 <section id="workspace" hidden>
 <div class="panel"><h1>Design approval workspace</h1><p>Create a design concept, save it as a draft, then share it with the client through the Client Portal. A concept is not approved until the client responds and NexBit reviews the result.</p><p id="message" role="status" aria-live="polite"></p></div>
-<div class="panel"><h2>AI Design Prompt Builder</h2><p>Convert the saved client brief into a structured prompt and, when Runway API access and credits are available, generate a design image securely through the NexBit server. Generation may incur Runway usage charges.</p><div class="actions"><button type="button" id="buildPrompt">Build design prompt</button><button type="button" class="secondary" id="copyPrompt" disabled>Copy prompt</button></div><label>Generated prompt</label><textarea id="generatedPrompt" rows="12" readonly placeholder="Select a project, then build its design prompt."></textarea><p id="promptStatus" class="muted" aria-live="polite"></p><div class="grid"><div><label>Image ratio</label><select id="imageRatio"><option value="1920:1080">Landscape 16:9</option><option value="1080:1920">Portrait 9:16</option><option value="1024:1024">Square 1:1</option><option value="1280:720">Wide 16:9</option><option value="720:1280">Portrait 9:16 (HD)</option></select></div></div><div class="actions"><button type="button" id="generateImage">Generate design image with Runway</button><button type="button" id="checkImage" class="secondary" disabled>Check generation status</button></div><p id="generationStatus" class="muted" role="status" aria-live="polite">Runway generation uses a server-side API secret. It also requires available Runway credits; no secret is stored in this page.</p><div id="generatedPreview"></div></div>
+<div class="panel"><h2>AI Design Prompt Builder</h2><p>Convert the saved client brief into a structured prompt and, when Runway API access and credits are available, generate a design image securely through the NexBit server. Generation may incur Runway usage charges.</p><div class="actions"><button type="button" id="buildPrompt">Build design prompt</button><button type="button" class="secondary" id="copyPrompt" disabled>Copy prompt</button></div><label>Generated prompt</label><textarea id="generatedPrompt" rows="12" readonly placeholder="Select a project, then build its design prompt."></textarea><p id="promptStatus" class="muted" aria-live="polite"></p><div class="grid"><div><label>Image ratio</label><select id="imageRatio"><option value="1920:1080">Landscape 16:9</option><option value="1080:1920">Portrait 9:16</option><option value="1024:1024">Square 1:1</option><option value="1280:720">Wide 16:9</option><option value="720:1280">Portrait 9:16 (HD)</option></select></div></div><div class="actions"><button type="button" id="generateImage" disabled>Generate design image with Runway</button><button type="button" id="checkImage" class="secondary" disabled>Check generation status</button></div><label style="display:flex;align-items:flex-start;gap:9px;margin-top:12px"><input id="runwayCostApproval" type="checkbox" style="width:auto;margin-top:4px">I confirm that Runway credits are available and I approve a generation request that may consume paid credits.</label><p id="generationStatus" class="muted" role="status" aria-live="polite">Runway generation uses a server-side API secret. It also requires available Runway credits; no secret is stored in this page. Prompt building does not spend credits.</p><div id="generatedPreview"></div></div>
 <div class="panel"><h2>Create design concept</h2>
 <form id="designForm">
 <div class="grid">
@@ -101,15 +101,26 @@ el("buildPrompt").addEventListener("click",()=>{
  ];
  el("generatedPrompt").value=lines.join("\n");
  el("copyPrompt").disabled=false;
+ syncRunwayApproval();
  el("promptStatus").textContent="Prompt built from the project's saved design brief. Review it before using an external generator.";
 });
+function syncRunwayApproval(){
+ const approved=el("runwayCostApproval").checked;
+ const ready=!!el("projectId").value&&el("generatedPrompt").value.trim().length>=20;
+ el("generateImage").disabled=!(approved&&ready);
+}
+el("runwayCostApproval").addEventListener("change",syncRunwayApproval);
+el("projectId").addEventListener("change",()=>{el("runwayCostApproval").checked=false;syncRunwayApproval();});
 el("generateImage").addEventListener("click",async()=>{
  const p=projects.find(x=>x.id===el("projectId").value);
  const prompt=el("generatedPrompt").value.trim();
  if(!p||prompt.length<20){el("generationStatus").textContent="Select a project and build its prompt first.";return;}
+ if(!el("runwayCostApproval").checked){el("generationStatus").textContent="Confirm available credits and possible usage charges before generating.";return;}
+ if(!confirm("Submit this image-generation request to Runway? It may consume paid credits.")){return;}
  const b=el("generateImage");b.disabled=true;el("generationStatus").textContent="Submitting secure generation request…";
  const {data,error}=await db.functions.invoke("generate-design-image",{body:{action:"generate",project_id:p.id,prompt,ratio:el("imageRatio").value}});
- b.disabled=false;
+ el("runwayCostApproval").checked=false;
+ syncRunwayApproval();
  if(error||!data?.success){el("generationStatus").textContent=data?.error||error?.message||"Generation request failed.";return;}
  activeGenerationJob=data.job.id;el("checkImage").disabled=false;
  el("generationStatus").textContent="Generation submitted. Use Check generation status after a short wait.";
