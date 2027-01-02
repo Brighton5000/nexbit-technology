@@ -2,7 +2,7 @@
 
 ## Scope
 
-This runbook applies only to the NexBit AI Agency internal project and the `ai-engineer-v2` development branch. It does not authorize changes to `main`, customer projects, or production. The AI Task Dispatch function creates a proposal request; it does not commit code, change an engineering task's status, merge a pull request, or deploy the dashboard.
+This runbook applies only to the NexBit AI Agency internal project and the `ai-engineer-v2` development branch. It does not authorize changes to `main`, customer projects, or production. The AI Task Dispatch function only creates a proposal request for an explicitly allowlisted task in the Agency HQ project. It requires the linked plan to be `approved` or `in_progress`; draft or other plan states are rejected. It does not commit code, change an engineering task's status, merge a pull request, or deploy the dashboard.
 
 ## Before investigating
 
@@ -10,7 +10,7 @@ Record the UTC time, signed-in admin account, task ID, request ID, dispatch ID (
 
 Confirm the deployed function versions in Supabase before diagnosing behavior:
 - `ai-orchestrator` v6
-- `ai-task-dispatch` v3
+- `ai-task-dispatch` v5
 - `ai-quality-gate` v3
 - `ai-software-engineer` v10
 - `ai-mobile-engineer` v12
@@ -35,7 +35,7 @@ The dispatch function deliberately leaves a timed-out engineer call in `dispatch
 
 ## Quality Gate outcomes
 
-The Quality Gate v3 is a static pre-review, not a test runner or approval authority. AI Software Engineer v10 and AI Mobile Engineer v12 now invoke this gate server-side before they claim or apply a proposal. A missing, failed, mismatched, or blocked Quality Gate response stops the apply operation; the browser-only pre-review is not trusted as an enforcement boundary. A missing, failed, mismatched, or blocked Quality Gate response stops the apply operation; the browser-only pre-review is not trusted as an enforcement boundary.
+The Quality Gate v3 is a static pre-review, not a test runner or approval authority. AI Software Engineer v10 and AI Mobile Engineer v12 now invoke this gate server-side before they claim or apply a proposal. A missing, failed, mismatched, or blocked Quality Gate response stops the apply operation; the browser-only pre-review is not trusted as an enforcement boundary.
 
 - `blocked`: at least one blocking condition was found (for example scope mismatch, expired proposal, invalid content digest, invalid base SHA, or a detected secret/risky pattern). AI Software Engineer v10 rejects the apply request server-side; do not attempt to bypass it.
 - `manual_review_required`: static checks found warnings that require human assessment. Do not treat this as approval.
