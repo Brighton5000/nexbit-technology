@@ -123,8 +123,12 @@ test("Agency HQ dashboard summary draft is admin-authenticated, fixed-scope and 
   assert.match(source, /ADMIN_EMAIL = "shamteally03@gmail\.com"/);
   assert.match(source, /AGENCY_HQ_PROJECT_ID = "df4a43d0-4987-45d3-9eca-08d428a86b82"/);
   assert.match(source, /\.eq\("project_id", AGENCY_HQ_PROJECT_ID\)/);
-  assert.match(source, /\.in\("id", proposalIds\)/);
-  assert.match(source, /\.in\("proposal_id", proposalIds\)/);
+  assert.match(source, /\.in\("id", idChunk\)/);
+  assert.match(source, /\.in\("proposal_id", idChunk\)/);
+  assert.match(source, /\.range\(offset, offset \+ pageSize - 1\)/);
+  assert.match(source, /if \(page\.length < pageSize\) break/);
+  assert.match(source, /\.sort\(\(a, b\) => b\.created_at\.localeCompare\(a\.created_at\)\)/);
+  assert.match(source, /\.slice\(0, 10\)/);
   assert.match(source, /customer_projects_included: false/);
   assert.match(source, /read_only: true/);
   assert.doesNotMatch(source, /\.insert\(|\.update\(|\.upsert\(|\.delete\(/);
