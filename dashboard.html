@@ -435,7 +435,7 @@ async function loadAgencyHqSummary(){
   const taskStatuses=data.tasks?.statuses||{};
   document.getElementById("agencySummaryBreakdown").textContent=
    "Plans: "+Object.entries(planStatuses).map(([key,value])=>key+" "+value).join(" · ")+
-   "\nTasks: "+Object.entries(taskStatuses).map(([key,value])=>key+" "+value).join(" · ");
+   " · Tasks: "+Object.entries(taskStatuses).map(([key,value])=>key+" "+value).join(" · ");
   const audit=Array.isArray(data.recent_audit)?data.recent_audit:[];
   document.getElementById("agencyRecentAudit").innerHTML=audit.length?audit.map(item=>
    "<article class='agency-audit-item'><strong>"+safe(item.action)+"</strong><span>"+
