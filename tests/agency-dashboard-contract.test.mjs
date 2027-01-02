@@ -114,3 +114,21 @@ test("Orchestrator control plane exposes responsive registry summaries without i
   assert.match(html, /does not dispatch tasks, generate code, modify projects, commit files, or deploy software/i);
   assert.match(html, /@media\(max-width:760px\)/);
 });
+
+
+test("Agency HQ dashboard summary draft is admin-authenticated, fixed-scope and read-only", async () => {
+  const source = readFileSync(new URL("../supabase/drafts/agency-dashboard-summary.ts", import.meta.url), "utf8");
+  assert.match(source, /auth\.getUser\(token\)/);
+  assert.match(source, /authData\.user\.email/);
+  assert.match(source, /ADMIN_EMAIL = "shamteally03@gmail\.com"/);
+  assert.match(source, /AGENCY_HQ_PROJECT_ID = "df4a43d0-4987-45d3-9eca-08d428a86b82"/);
+  assert.match(source, /\.eq\("project_id", AGENCY_HQ_PROJECT_ID\)/);
+  assert.match(source, /\.in\("id", proposalIds\)/);
+  assert.match(source, /\.in\("proposal_id", proposalIds\)/);
+  assert.match(source, /customer_projects_included: false/);
+  assert.match(source, /read_only: true/);
+  assert.doesNotMatch(source, /\.insert\(|\.update\(|\.upsert\(|\.delete\(/);
+  assert.doesNotMatch(source, /proposed_file_content|select\("\*"/);
+  assert.match(source, /agent_runtime_health: "not_verified"/);
+  assert.match(source, /Cache-Control": "no-store"/);
+});
