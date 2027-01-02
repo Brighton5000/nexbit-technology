@@ -15,9 +15,9 @@ async function readRows(
   });
   if (range) {
     headers.set("Range-Unit", "items");
-    headers.set("Range", \`\${range.from}-\${range.to}\`);
+    headers.set("Range", String(range.from) + "-" + String(range.to));
   }
-  const response = await fetch(\`\${supabaseUrl}/rest/v1/\${resource}\`, {
+  const response = await fetch(supabaseUrl + "/rest/v1/" + resource, {
     method: "GET",
     headers,
     signal: AbortSignal.timeout(12000),
@@ -44,7 +44,7 @@ export async function getAgencyDashboardSummary(
   const projects = await readRows(
     supabaseUrl,
     serviceKey,
-    \`projects?id=eq.\${AGENCY_HQ_PROJECT_ID}&select=id,project_name,service_type,status&limit=1\`,
+    "projects?id=eq." + AGENCY_HQ_PROJECT_ID + "&select=id,project_name,service_type,status&limit=1",
   );
   if (projects.length === 0) {
     return { success: false, error: "Agency HQ project was not found.", status: 404 };
@@ -53,7 +53,7 @@ export async function getAgencyDashboardSummary(
   const plans = await readRows(
     supabaseUrl,
     serviceKey,
-    \`ai_project_plans?project_id=eq.\${AGENCY_HQ_PROJECT_ID}&select=id,status\`,
+    "ai_project_plans?project_id=eq." + AGENCY_HQ_PROJECT_ID + "&select=id,status",
   );
   const planIds = plans.map((plan) => String(plan.id)).filter(Boolean);
 
@@ -64,7 +64,7 @@ export async function getAgencyDashboardSummary(
     tasks.push(...await readRows(
       supabaseUrl,
       serviceKey,
-      \`ai_project_tasks?plan_id=in.(\${ids})&select=id,status\`,
+      "ai_project_tasks?plan_id=in.(" + ids + ")&select=id,status",
     ));
   }
 
@@ -80,7 +80,7 @@ export async function getAgencyDashboardSummary(
     const page = await readRows(
       supabaseUrl,
       serviceKey,
-      \`ai_task_dispatches?project_id=eq.\${AGENCY_HQ_PROJECT_ID}&select=id,status,proposal_id,repository,target_branch,file_path,created_at&order=created_at.desc\`,
+      "ai_task_dispatches?project_id=eq." + AGENCY_HQ_PROJECT_ID + "&select=id,status,proposal_id,repository,target_branch,file_path,created_at&order=created_at.desc",
       { from: offset, to: offset + pageSize - 1 },
     );
     dispatches.push(...page as Dispatch[]);
@@ -107,12 +107,12 @@ export async function getAgencyDashboardSummary(
     proposals.push(...await readRows(
       supabaseUrl,
       serviceKey,
-      \`ai_engineer_proposals?id=in.(\${ids})&select=id,status,created_at,expires_at,applied_at,commit_sha\`,
+      "ai_engineer_proposals?id=in.(" + ids + ")&select=id,status,created_at,expires_at,applied_at,commit_sha",
     ) as Proposal[]);
     auditCandidates.push(...await readRows(
       supabaseUrl,
       serviceKey,
-      \`ai_engineer_audit?proposal_id=in.(\${ids})&select=created_at,action,repository,target_branch,file_path&order=created_at.desc&limit=10\`,
+      "ai_engineer_audit?proposal_id=in.(" + ids + ")&select=created_at,action,repository,target_branch,file_path&order=created_at.desc&limit=10",
     ) as Audit[]);
   }
 
