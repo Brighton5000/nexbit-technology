@@ -73,3 +73,16 @@ test("Orchestrator registry wording does not overstate live agent health", () =>
   assert.match(html, /not a live health probe/i);
   assert.match(html, /does not mean an agent has executed a task/i);
 });
+
+
+test("CRM workspace exposes responsive section navigation and accessible status", async () => {
+  const html = await readFile(new URL("../crm.html", import.meta.url), "utf8");
+  assert.match(html, /aria-label="CRM workspace sections"/);
+  for (const id of ["pipeline", "organizations", "contacts", "leads", "opportunities", "followups", "activities"]) {
+    assert.match(html, new RegExp('id="' + id + '"'));
+    assert.match(html, new RegExp('href="#' + id + '"'));
+  }
+  assert.match(html, /role="status" aria-live="polite"/);
+  assert.match(html, /\.crm-nav/);
+  assert.match(html, /@media\(max-width:650px\)/);
+});
