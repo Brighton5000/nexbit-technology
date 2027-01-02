@@ -46,7 +46,7 @@ The endpoint must be read-only: no inserts, updates, dispatches, proposal genera
 
 ## Release boundary
 
-This document defines a development contract only. It does not authorize deploying an Edge Function, merging the draft pull request, changing the default branch, or deploying the Agency dashboard.
+This document defines the operational contract. The summary service is deployed in Supabase as Orchestrator v7; the dashboard UI integration is being validated separately before publishing the website.
 
 
 ## Implementation draft (2027-01-02)
@@ -66,4 +66,14 @@ The shared summary implementation is stored at `supabase/functions/ai-orchestrat
 
 ### Release status
 
-The source integration is committed to the development branch, but has not been deployed. Automated tests cover invalid JWT, non-admin JWT, empty dispatch sets, Agency HQ vs Retail POS isolation, output minimization, and read-only GET behavior. CI and runtime checks for the integrated source must pass before deployment. After deployment, the active function must be read back and its deployed version/hash verified.
+The source integration is merged into `ai-engineer-v2` and deployed to Supabase as `ai-orchestrator` v7 (`verify_jwt=false`, with explicit in-handler JWT verification). Deployed source read-back matches both repository files exactly. The release CI passed Deno type-check, JWT/authorization tests, Agency HQ scope isolation, output minimization, read-only behavior, dashboard static checks, and deployment-readiness preflight. The live browser path has not yet been exercised with a signed-in admin session; no post-deploy requests were present in the Edge Function logs at the time of verification.
+
+
+## Dashboard UI integration (2027-01-02)
+
+- The Agency HQ page now includes a separate server-side summary panel and refresh action.
+- It calls `ai-orchestrator` with action `dashboard_summary` after the signed-in admin session is checked.
+- The panel displays Agency HQ plan, task, proposal, and dispatch totals, status breakdowns, and the latest ten scoped audit events.
+- Audit fields are rendered through the dashboard HTML escaping helper.
+- The panel explicitly states that customer projects are excluded and agent runtime health is not verified.
+- Website UI changes remain in the development branch until the dashboard CI checks pass.
