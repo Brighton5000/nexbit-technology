@@ -51,7 +51,13 @@ def main():
         "activity history is insert-only for authenticated users": bool(
             re.search(r"grant\s+select\s*,\s*insert\s+on\s+table\s+public\.crm_activities\s+to\s+authenticated", sql, re.I)
         ),
-        "read-only catalog security checks included": "relrowsecurity" in catalog_sql and "has_table_privilege" in catalog_sql,
+        "read-only catalog security checks included": (
+            "relrowsecurity" in catalog_sql
+            and "has_table_privilege" in catalog_sql
+            and "crm_activities_opportunity_lead_fk" in catalog_sql
+            and "crm_followups_opportunity_lead_fk" in catalog_sql
+            and "'TRUNCATE'" in catalog_sql
+        ),
         "no destructive table operations": not re.search(
             r"\b(drop\s+table|truncate\s+table|delete\s+from\s+public\.crm_|disable\s+row\s+level\s+security)\b",
             sql,
