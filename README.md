@@ -51,3 +51,31 @@ This section defines the required security work before the next production deplo
 - Add automated tests for unauthenticated access, non-admin access, path traversal, altered client content, expired proposals, replayed approvals, stale Git SHA, transient GitHub failures, and successful apply to the development branch.
 - Verify that a proposal cannot change any file other than its recorded allowlisted path and cannot target main.
 - Deploy only after database policies, Edge Function tests, dashboard integration tests, and rollback instructions have been reviewed.
+
+
+## NexBit AI Agency Operating System — Initial Control Plane
+
+The internal Agency HQ is tracked as a separate NexBit-owned project. It is not the retail POS project and must not inherit requirements from client products.
+
+### Current backend services
+- `clever-function`: customer intake and support assistant.
+- `project-agent`: creates project-specific engineering plans; it must derive scope from the selected project record and linked request.
+- `ai-software-engineer`: restricted proposal and approved development-branch changes for this repository.
+- `ai-mobile-engineer`: separate restricted mobile-engineering workflow for the retail app repository.
+- `ai-orchestrator` v4: admin-authenticated multi-project health, project listing and read-only plan preview.
+- `ai-quality-gate` v2: admin-authenticated static pre-review of stored software/mobile proposals for scope, expiry, content integrity and selected secret/risky-code patterns.
+
+### Orchestration and release boundaries
+- The Orchestrator does not claim to dispatch or complete tasks unless a verified execution agent is connected.
+- The Quality Gate is a static pre-review only. It does not compile code, run tests, approve proposals or apply changes.
+- Engineering writes remain restricted to their configured development repository and branch.
+- Main/production deployment is not enabled through the AI Orchestrator.
+- Production release requires a separately implemented and verified QA process, rollback plan and explicit administrator approval.
+- Never put Supabase service-role keys, provider API keys or GitHub tokens in browser or mobile code.
+
+### Next engineering work
+1. Runtime-test the multi-project Orchestrator and Quality Gate using an authenticated admin session.
+2. Add automated test/build evidence collection and independent security checks.
+3. Implement a safe task-dispatch contract for each real execution agent.
+4. Add deployment readiness and approval controls without enabling automatic production deployment.
+5. Validate the full workflow from customer intake to release-readiness reporting.
