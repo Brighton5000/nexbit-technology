@@ -45,7 +45,7 @@ def main():
         deployment_workflows = [
             str(path.relative_to(ROOT))
             for path in WORKFLOWS.glob("*.y*ml")
-            if re.search(r"(?:vercel\\s+deploy|netlify\\s+deploy|firebase\\s+deploy|wrangler\\s+deploy|actions/deploy-pages|peaceiris/actions-gh-pages|cloudflare/pages-action|amondnet/vercel-action|FirebaseExtended/action-hosting-deploy)", path.read_text(encoding="utf-8", errors="replace"), re.I)
+            if re.search(r"(?:vercel\s+deploy|netlify\s+deploy|firebase\s+deploy|wrangler\s+deploy|actions/deploy-pages|peaceiris/actions-gh-pages|cloudflare/pages-action|amondnet/vercel-action|FirebaseExtended/action-hosting-deploy)", path.read_text(encoding="utf-8", errors="replace"), re.I)
         ]
 
     checks.append({
