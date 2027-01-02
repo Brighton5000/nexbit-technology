@@ -98,8 +98,11 @@ table{width:100%;border-collapse:collapse;min-width:680px;margin-top:14px}th,td{
 <div class="wide"><label for="proposalDeliverables">Deliverables and scope *</label><textarea id="proposalDeliverables" maxlength="6000" required placeholder="List features, integrations, platforms and deliverables included."></textarea></div>
 <div class="wide"><label for="proposalAssumptions">Assumptions, exclusions and client responsibilities</label><textarea id="proposalAssumptions" maxlength="4000" placeholder="List third-party costs, content/access the client must provide, and exclusions."></textarea></div>
 </div>
-<div class="actions"><button id="generateProposal" type="button">Generate proposal draft</button><button id="copyProposal" class="secondary" type="button" disabled>Copy proposal</button><button id="downloadProposal" class="secondary" type="button" disabled>Download .txt</button></div>
-<p id="proposalStatus" class="small" role="status" aria-live="polite">Drafts are not stored in the CRM database.</p>
+<div class="actions"><button id="generateProposal" type="button">Generate proposal draft</button><button id="saveProposal" type="button" disabled>Save draft to CRM</button><button id="copyProposal" class="secondary" type="button" disabled>Copy proposal</button><button id="downloadProposal" class="secondary" type="button" disabled>Download .txt</button></div>
+<p id="proposalStatus" class="small" role="status" aria-live="polite">Generate a proposal, then save it to the secure CRM database. Sending and client approval are recorded manually; no email is sent.</p>
+<div class="wide"><label for="proposalApprovalEvidence">Approval evidence (required to mark accepted)</label><textarea id="proposalApprovalEvidence" maxlength="2000" placeholder="Record the client’s written approval channel, date and reference. Do not paste passwords or payment-card details."></textarea></div>
+<h2 style="margin-top:24px">Proposal register</h2>
+<table><thead><tr><th>Reference / client</th><th>Project</th><th>Fee</th><th>Status</th><th>Created</th><th>Actions</th></tr></thead><tbody id="proposalsTable"><tr><td colspan="6">Loading proposals…</td></tr></tbody></table>
 <label for="proposalOutput">Generated proposal — review before sharing</label>
 <textarea id="proposalOutput" class="wide" maxlength="20000" style="min-height:420px" placeholder="Your proposal draft will appear here." readonly></textarea>
 </section>
@@ -199,7 +202,7 @@ const SUPABASE_KEY="sb_publishable_w9b3Rf5348wK28txnr1MUQ_gSf09Mo0";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const ADMIN_EMAIL="shamteally03@gmail.com";
 const STAGES=["new","contacted","discovery_scheduled","discovery_completed","qualified","proposal_drafting","proposal_sent","negotiation","won","lost","nurture"];
-let leads=[],opportunities=[],organizations=[],contacts=[];
+let leads=[],opportunities=[],organizations=[],contacts=[],proposalRecords=[],currentUserId=null;
 const el=id=>document.getElementById(id);
 const safe=value=>String(value??"—").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const say=value=>{el("message").textContent=value;};
@@ -210,6 +213,7 @@ async function requireAdmin(){
  if(error||!data.session||String(data.session.user.email||"").toLowerCase()!==ADMIN_EMAIL){
   location.href="admin.html";return false;
  }
+ currentUserId=data.session.user.id;
  return true;
 }
 function fillOrganizationSelectors(){
@@ -235,20 +239,21 @@ function fillLeadSelectors(){
 }
 async function loadCRM(){
  say("Loading CRM records…");
- const [requestResult,orgResult,contactResult,leadResult,oppResult,followResult,activityResult]=await Promise.all([
+ const [requestResult,orgResult,contactResult,leadResult,oppResult,followResult,activityResult,proposalResult]=await Promise.all([
   db.functions.invoke("ai-orchestrator",{body:{action:"list_client_requests"}}),
   db.from("crm_organizations").select("id,name,website,country_code,industry").order("name").limit(300),
   db.from("crm_contacts").select("id,organization_id,full_name,email,phone,job_title,preferred_language,country_code").order("full_name").limit(500),
   db.from("crm_leads").select("id,organization_id,primary_contact_id,lead_name,email,phone,country_code,service_interest,source,stage,estimated_value,currency_code,created_at,next_follow_up_at").order("created_at",{ascending:false}).limit(200),
   db.from("crm_opportunities").select("id,lead_id,title,service_type,stage,amount,currency_code,expected_close_date,probability").order("created_at",{ascending:false}).limit(200),
   db.from("crm_followups").select("id,lead_id,title,due_at,status").order("due_at",{ascending:true}).limit(200),
-  db.from("crm_activities").select("id,lead_id,activity_type,subject,body,occurred_at").order("occurred_at",{ascending:false}).limit(100)
+  db.from("crm_activities").select("id,lead_id,activity_type,subject,body,occurred_at").order("occurred_at",{ascending:false}).limit(100),
+  db.from("crm_proposals").select("id,lead_id,proposal_ref,project_title,quote_currency,proposed_amount,status,created_at,sent_at,decision_at,approval_evidence").order("created_at",{ascending:false}).limit(200)
  ]);
- const failed=[requestResult,orgResult,contactResult,leadResult,oppResult,followResult,activityResult].find(r=>r.error);
+ const failed=[requestResult,orgResult,contactResult,leadResult,oppResult,followResult,activityResult,proposalResult].find(r=>r.error);
  if(failed){say("CRM load failed: "+failed.error.message);return;}
  const websiteRequests=requestResult.data?.requests||[];
  el("requestsTable").innerHTML=websiteRequests.length?websiteRequests.map(r=>'<tr><td><strong>'+safe(r.client_name)+'</strong><div class="small">'+safe(r.client_email)+'</div><div class="small">'+safe(r.client_phone)+'</div><details><summary>Project details</summary><div>'+safe(r.project_details)+'</div></details></td><td>'+safe(r.service_type)+'</td><td>'+safe(r.country_code)+' · '+safe(r.currency_code)+'<div class="small">'+safe(r.preferred_language)+' · '+safe(r.timezone)+'</div></td><td>'+safe(r.estimated_budget)+'</td><td>'+safe(r.status)+'</td><td>'+safe(date(r.created_at))+'</td><td>'+(r.status==="converted"?'<span class="pill">Lead created</span>':r.status==="rejected"?'—':'<button class="convert-request" data-id="'+safe(r.id)+'">Convert to lead</button>')+'</td></tr>').join(""):'<tr><td colspan="7">No website requests yet.</td></tr>';
- organizations=orgResult.data||[];contacts=contactResult.data||[];leads=leadResult.data||[];opportunities=oppResult.data||[];
+ organizations=orgResult.data||[];contacts=contactResult.data||[];leads=leadResult.data||[];opportunities=oppResult.data||[];proposalRecords=proposalResult.data||[];
  fillOrganizationSelectors();
  const proposalSelect=el("proposalLead");
  const proposalCurrent=proposalSelect.value;
@@ -266,6 +271,7 @@ async function loadCRM(){
  fillLeadSelectors();
  el("leadsTable").innerHTML=leads.length?leads.map(l=>'<tr><td><strong>'+safe(l.lead_name)+'</strong><div class="small">'+safe(l.email)+'</div><div class="small">'+safe(l.phone)+'</div></td><td>'+safe(l.service_interest)+'</td><td>'+safe(l.country_code)+'</td><td><select class="inline-select lead-stage" data-id="'+safe(l.id)+'">'+optionList(STAGES,l.stage)+'</select><button class="save-lead-stage" data-id="'+safe(l.id)+'">Save</button></td><td>'+safe(l.estimated_value===null?"—":Number(l.estimated_value).toLocaleString()+" "+(l.currency_code||""))+'</td><td>'+safe(date(l.created_at))+'</td></tr>').join(""):'<tr><td colspan="6">No leads recorded yet.</td></tr>';
  const leadById=new Map(leads.map(l=>[l.id,l]));
+ el("proposalsTable").innerHTML=proposalRecords.length?proposalRecords.map(p=>'<tr><td><strong>'+safe(p.proposal_ref)+'</strong><div class="small">'+safe(leadById.get(p.lead_id)?.lead_name||"CRM lead")+'</div></td><td>'+safe(p.project_title)+'</td><td>'+safe(Number(p.proposed_amount).toLocaleString()+" "+p.quote_currency)+'</td><td><span class="pill">'+safe(p.status)+'</span></td><td>'+safe(date(p.created_at))+'</td><td>'+(p.status==="draft"||p.status==="ready_for_review"?'<button class="proposal-status secondary" data-id="'+safe(p.id)+'" data-status="sent">Mark sent</button>':"")+(p.status==="sent"?'<button class="proposal-status" data-id="'+safe(p.id)+'" data-status="accepted">Mark accepted</button><button class="proposal-status secondary" data-id="'+safe(p.id)+'" data-status="declined">Mark declined</button>':"")+'</td></tr>').join(""):'<tr><td colspan="6">No proposals saved yet.</td></tr>';
  el("opportunitiesTable").innerHTML=opportunities.length?opportunities.map(o=>'<tr><td>'+safe(o.title)+'</td><td>'+safe(leadById.get(o.lead_id)?.lead_name||"Lead")+'</td><td>'+safe(o.service_type)+'</td><td><span class="pill">'+safe(o.stage)+'</span></td><td>'+safe(o.amount===null?"—":Number(o.amount).toLocaleString()+" "+(o.currency_code||""))+'</td><td><select class="inline-select opp-stage" data-id="'+safe(o.id)+'">'+optionList(["discovery","qualified","proposal","negotiation","won","lost"],o.stage)+'</select><button class="save-opp-stage" data-id="'+safe(o.id)+'">Save</button></td></tr>').join(""):'<tr><td colspan="6">No opportunities yet.</td></tr>';
  el("followupsTable").innerHTML=followups.length?followups.map(f=>'<tr><td>'+safe(f.title)+'</td><td>'+safe(leadById.get(f.lead_id)?.lead_name||"Lead")+'</td><td>'+safe(date(f.due_at))+'</td><td>'+safe(f.status)+'</td><td>'+(f.status==="open"?'<button class="complete-followup" data-id="'+safe(f.id)+'">Complete</button>':"—")+'</td></tr>').join(""):'<tr><td colspan="5">No follow-ups yet.</td></tr>';
  el("activitiesTable").innerHTML=activities.length?activities.map(a=>'<tr><td>'+safe(date(a.occurred_at))+'</td><td>'+safe(leadById.get(a.lead_id)?.lead_name||"Lead")+'</td><td>'+safe(a.activity_type)+'</td><td>'+safe(a.subject)+'</td><td>'+safe(a.body)+'</td></tr>').join(""):'<tr><td colspan="5">No activity recorded yet.</td></tr>';
@@ -309,10 +315,44 @@ function generateProposalDraft(){
  "", "CONFIDENTIAL — prepared for the named prospective client."
  ].join("\n");
  el("proposalOutput").value=latestProposal;
- el("copyProposal").disabled=false;el("downloadProposal").disabled=false;
+ el("saveProposal").disabled=false;el("copyProposal").disabled=false;el("downloadProposal").disabled=false;
  el("proposalStatus").textContent="Proposal draft generated. Review all details and obtain approval before sharing.";
 }
 el("generateProposal").addEventListener("click",generateProposalDraft);
+el("saveProposal").addEventListener("click",async()=>{
+ if(!latestProposal){el("proposalStatus").textContent="Generate the proposal before saving.";return;}
+ const lead=leads.find(item=>item.id===el("proposalLead").value);
+ const amount=el("proposalAmount").value,currency=proposalText(el("proposalCurrency").value).toUpperCase();
+ if(!lead||!proposalText(el("proposalTitle").value)||!amount||!currency){el("proposalStatus").textContent="Complete the required proposal fields first.";return;}
+ const ref=proposalText(el("proposalRef").value)||("NB-"+new Date().toISOString().slice(0,10).replaceAll("-","")+"-"+Math.random().toString(36).slice(2,7).toUpperCase());
+ el("proposalRef").value=ref;
+ const payload={lead_id:lead.id,proposal_ref:ref,project_title:proposalText(el("proposalTitle").value),quote_currency:currency,proposed_amount:Number(amount),validity_days:Math.min(90,Math.max(1,Number(el("proposalValidity").value)||14)),delivery_timeline:proposalText(el("proposalTimeline").value)||null,payment_milestones:proposalText(el("proposalPayment").value)||null,project_summary:proposalText(el("proposalSummary").value),deliverables:proposalText(el("proposalDeliverables").value),assumptions:proposalText(el("proposalAssumptions").value)||null,proposal_content:latestProposal,status:"draft",created_by:currentUserId};
+ el("saveProposal").disabled=true;
+ const {error}=await db.from("crm_proposals").insert(payload);
+ el("saveProposal").disabled=false;
+ if(error){el("proposalStatus").textContent="Could not save proposal: "+error.message;return;}
+ el("proposalStatus").textContent="Proposal saved securely as a CRM draft. No client message was sent.";
+ el("proposalApprovalEvidence").value="";
+ await loadCRM();
+});
+document.addEventListener("click",async event=>{
+ const action=event.target.closest(".proposal-status");
+ if(!action)return;
+ const next=action.dataset.status,patch={status:next,updated_at:new Date().toISOString()};
+ if(next==="sent")patch.sent_at=new Date().toISOString();
+ if(next==="accepted"){
+  const evidence=proposalText(el("proposalApprovalEvidence").value);
+  if(evidence.length<8){el("proposalStatus").textContent="Record at least 8 characters of written client-approval evidence before marking accepted.";return;}
+  patch.approval_evidence=evidence;patch.decision_at=new Date().toISOString();
+ }
+ if(next==="declined")patch.decision_at=new Date().toISOString();
+ action.disabled=true;
+ const {error}=await db.from("crm_proposals").update(patch).eq("id",action.dataset.id);
+ if(error){say("Proposal status update failed: "+error.message);action.disabled=false;return;}
+ el("proposalStatus").textContent=next==="sent"?"Marked sent. This records your external action; NexBit did not send an email.":next==="accepted"?"Client approval recorded with evidence. This does not trigger project execution or payment.":"Proposal decision updated.";
+ el("proposalApprovalEvidence").value="";
+ await loadCRM();
+});
 el("copyProposal").addEventListener("click",async()=>{
  if(!latestProposal)return;
  try{await navigator.clipboard.writeText(latestProposal);el("proposalStatus").textContent="Proposal copied to clipboard.";}
