@@ -9,9 +9,14 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: agency-dashboard-checks-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   dashboard-static-checks:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Check out development branch
         uses: actions/checkout@v4
