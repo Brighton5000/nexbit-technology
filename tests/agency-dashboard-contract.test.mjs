@@ -86,3 +86,19 @@ test("CRM workspace exposes responsive section navigation and accessible status"
   assert.match(crm, /\.crm-nav/);
   assert.match(crm, /@media\(max-width:650px\)/);
 });
+
+
+test("Project Manager workspace exposes live planning metrics and approval states", () => {
+  assert.match(html, /class="pm-workspace"/);
+  assert.match(html, /class="pm-metrics"/);
+  for (const id of ["pmProjectsCount", "pmDraftsCount", "pmApprovedCount", "pmTasksCount"]) {
+    assert.match(html, new RegExp('id="' + id + '"'));
+  }
+  assert.match(html, /function renderAiProjectManager\(projects,plans,tasks\)/);
+  assert.match(html, /plans\.filter\(plan=>plan\.status==="draft"\)/);
+  assert.match(html, /plans\.filter\(plan=>plan\.status==="approved"\)/);
+  assert.match(html, /class="pm-status-approved"/);
+  assert.match(html, /class="pm-status-draft"/);
+  assert.match(html, /Founder approval required/);
+  assert.match(html, /@media\(max-width:760px\)/);
+});
