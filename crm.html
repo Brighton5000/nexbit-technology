@@ -79,7 +79,7 @@ table{width:100%;border-collapse:collapse;min-width:680px;margin-top:14px}th,td{
 <section class="panel" id="websiteRequests">
 <h2>Website project requests</h2>
 <p class="muted">Requests submitted through the NexBit website. Convert a request once to create its linked CRM lead.</p>
-<table><thead><tr><th>Client / details</th><th>Service</th><th>Budget</th><th>Status</th><th>Submitted</th><th>Action</th></tr></thead><tbody id="requestsTable"><tr><td colspan="6">Loading…</td></tr></tbody></table>
+<table><thead><tr><th>Client / details</th><th>Service</th><th>Country / currency</th><th>Budget</th><th>Status</th><th>Submitted</th><th>Action</th></tr></thead><tbody id="requestsTable"><tr><td colspan="7">Loading…</td></tr></tbody></table>
 </section>
 <section class="panel" id="organizations">
 <h2>Organizations</h2>
@@ -225,7 +225,7 @@ async function loadCRM(){
  const failed=[requestResult,orgResult,contactResult,leadResult,oppResult,followResult,activityResult].find(r=>r.error);
  if(failed){say("CRM load failed: "+failed.error.message);return;}
  const websiteRequests=requestResult.data?.requests||[];
- el("requestsTable").innerHTML=websiteRequests.length?websiteRequests.map(r=>'<tr><td><strong>'+safe(r.client_name)+'</strong><div class="small">'+safe(r.client_email)+'</div><div class="small">'+safe(r.client_phone)+'</div><details><summary>Project details</summary><div>'+safe(r.project_details)+'</div></details></td><td>'+safe(r.service_type)+'</td><td>'+safe(r.estimated_budget)+'</td><td>'+safe(r.status)+'</td><td>'+safe(date(r.created_at))+'</td><td>'+(r.status==="converted"?'<span class="pill">Lead created</span>':r.status==="rejected"?'—':'<button class="convert-request" data-id="'+safe(r.id)+'">Convert to lead</button>')+'</td></tr>').join(""):'<tr><td colspan="6">No website requests yet.</td></tr>';
+ el("requestsTable").innerHTML=websiteRequests.length?websiteRequests.map(r=>'<tr><td><strong>'+safe(r.client_name)+'</strong><div class="small">'+safe(r.client_email)+'</div><div class="small">'+safe(r.client_phone)+'</div><details><summary>Project details</summary><div>'+safe(r.project_details)+'</div></details></td><td>'+safe(r.service_type)+'</td><td>'+safe(r.country_code)+' · '+safe(r.currency_code)+'<div class="small">'+safe(r.preferred_language)+' · '+safe(r.timezone)+'</div></td><td>'+safe(r.estimated_budget)+'</td><td>'+safe(r.status)+'</td><td>'+safe(date(r.created_at))+'</td><td>'+(r.status==="converted"?'<span class="pill">Lead created</span>':r.status==="rejected"?'—':'<button class="convert-request" data-id="'+safe(r.id)+'">Convert to lead</button>')+'</td></tr>').join(""):'<tr><td colspan="7">No website requests yet.</td></tr>';
  organizations=orgResult.data||[];contacts=contactResult.data||[];leads=leadResult.data||[];opportunities=oppResult.data||[];
  fillOrganizationSelectors();
  const orgById=new Map(organizations.map(o=>[o.id,o]));
