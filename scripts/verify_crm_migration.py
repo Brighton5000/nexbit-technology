@@ -65,6 +65,8 @@ def main():
             and "crm_activities_opportunity_lead_fk" in catalog_sql
             and "crm_followups_opportunity_lead_fk" in catalog_sql
             and "'TRUNCATE'" in catalog_sql
+            and "count(*) from pg_policies" in catalog_sql
+            and "cmd = 'ALL'" in catalog_sql
         ),
         "no destructive table operations": not re.search(
             r"\b(drop\s+table|truncate\s+table|delete\s+from\s+public\.crm_|disable\s+row\s+level\s+security)\b",
