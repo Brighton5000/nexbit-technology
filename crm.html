@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>NexBit CRM</title>
+<title>NexBit | Client Relationship Management</title>
+<link rel="icon" type="image/svg+xml" href="assets/nexbit-mark.svg">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{color-scheme:dark;--bg:#101820;--panel:#19252e;--line:#30414a;--green:#087f5b;--mint:#18bd8b;--muted:#aab7bf}
@@ -21,12 +22,12 @@ input,select,textarea{width:100%;padding:10px;border:1px solid var(--line);borde
 textarea{min-height:76px;resize:vertical}.wide{grid-column:1/-1}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 table{width:100%;border-collapse:collapse;min-width:680px}th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line);font-size:13px;vertical-align:top}th{color:var(--mint)}
 .inline-select{min-width:160px;padding:7px}.pill{display:inline-block;padding:4px 7px;background:#263943;border-radius:20px;font-size:11px}
-@media(max-width:600px){main{padding:12px}.panel{padding:12px}header{padding:12px}}
+ .brand-logo{display:block;width:200px;max-width:46vw;height:auto}\n@media(max-width:600px){main{padding:12px}.panel{padding:12px}header{padding:12px}}
 </style>
 </head>
 <body>
 <header>
-<div><h1>NexBit CRM</h1><div class="small">Internal client acquisition · Tanzania and international markets</div></div>
+<div><a href="index.html" aria-label="NexBit home"><img class="brand-logo" src="assets/nexbit-logo.svg" alt="NexBit — Building Intelligent Technology"></a><div class="small">Client Relationship Management · Tanzania and international markets</div></div>
 <div class="actions"><a href="dashboard.html">Agency Dashboard</a><button id="logout" class="secondary">Sign out</button></div>
 </header>
 <main>
