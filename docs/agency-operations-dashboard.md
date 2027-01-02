@@ -76,4 +76,4 @@ The source integration is merged into `ai-engineer-v2` and deployed to Supabase 
 - The panel displays Agency HQ plan, task, proposal, and dispatch totals, status breakdowns, and the latest ten scoped audit events.
 - Audit fields are rendered through the dashboard HTML escaping helper.
 - The panel explicitly states that customer projects are excluded and agent runtime health is not verified.
-- Website UI changes remain in the development branch until the dashboard CI checks pass.
+- Dashboard UI changes are merged into `ai-engineer-v2`; the full Agency Dashboard Checks workflow passed. The website itself has not been published from this development branch.
