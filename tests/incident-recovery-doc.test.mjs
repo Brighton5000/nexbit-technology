@@ -22,7 +22,7 @@ test("runbook documents all dispatch outcomes and conflict handling", () => {
 
 test("runbook records the verified active Edge Function versions", () => {
   assert.match(runbook, /ai-orchestrator` v6/);
-  assert.match(runbook, /ai-task-dispatch` v3/);
+  assert.match(runbook, /ai-task-dispatch` v5/);
   assert.match(runbook, /ai-quality-gate` v3/);
   assert.match(runbook, /ai-software-engineer` v10/);
   assert.match(runbook, /ai-mobile-engineer` v12/);
