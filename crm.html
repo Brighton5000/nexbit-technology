@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NexBit CRM</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{color-scheme:dark;--bg:#101820;--panel:#19252e;--line:#30414a;--green:#087f5b;--mint:#18bd8b;--muted:#aab7bf}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#fff;font:15px Arial,sans-serif}
+header{padding:16px 20px;background:var(--panel);border-bottom:1px solid var(--green);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+h1,h2{color:var(--mint);margin:0 0 12px}h1{font-size:22px}h2{font-size:18px}
+a,button{background:var(--green);color:#fff;border:0;border-radius:6px;padding:10px 13px;text-decoration:none;cursor:pointer;font:inherit}
+button:disabled{opacity:.5;cursor:wait}.secondary{background:#40515b}
+main{max-width:1200px;margin:auto;padding:18px}.muted,.small{color:var(--muted)}.small{font-size:12px}
+#message{color:#f5c76b;min-height:20px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:18px 0}
+.card,.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}.card strong{font-size:26px;color:var(--mint)}
+.panel{margin:16px 0;overflow-x:auto}.forms{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+label{display:block;font-size:13px;color:var(--muted);margin:8px 0 4px}
+input,select,textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:6px;background:#263943;color:#fff;font:inherit}
+textarea{min-height:76px;resize:vertical}.wide{grid-column:1/-1}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+table{width:100%;border-collapse:collapse;min-width:680px}th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line);font-size:13px;vertical-align:top}th{color:var(--mint)}
+.inline-select{min-width:160px;padding:7px}.pill{display:inline-block;padding:4px 7px;background:#263943;border-radius:20px;font-size:11px}
+@media(max-width:600px){main{padding:12px}.panel{padding:12px}header{padding:12px}}
+</style>
+</head>
+<body>
+<header>
+<div><h1>NexBit CRM</h1><div class="small">Internal client acquisition · Tanzania and international markets</div></div>
+<div class="actions"><a href="dashboard.html">Agency Dashboard</a><button id="logout" class="secondary">Sign out</button></div>
+</header>
+<main>
+<p id="message">Checking secure admin session…</p>
+<div class="grid">
+<div class="card"><div class="muted">Total leads</div><strong id="leadCount">—</strong></div>
+<div class="card"><div class="muted">Open opportunities</div><strong id="oppCount">—</strong></div>
+<div class="card"><div class="muted">Open follow-ups</div><strong id="followupCount">—</strong></div>
+<div class="card"><div class="muted">Overdue follow-ups</div><strong id="overdueCount">—</strong></div>
+</div>
+
+<section class="panel">
+<h2>Add a lead</h2>
+<p class="small">Record a potential customer. This form saves internal CRM data only; it does not send emails, SMS, or WhatsApp messages.</p>
+<form id="leadForm" class="forms">
+<div><label for="leadName">Contact / lead name *</label><input id="leadName" maxlength="200" required></div>
+<div><label for="leadEmail">Email</label><input id="leadEmail" type="email" maxlength="320"></div>
+<div><label for="leadPhone">Phone</label><input id="leadPhone" maxlength="40"></div>
+<div><label for="leadCountry">Country code (ISO-2)</label><input id="leadCountry" maxlength="2" placeholder="TZ"></div>
+<div><label for="leadService">Service interest *</label><select id="leadService" required>
+<option value="">Select service</option><option>AI agents and workflow automation</option><option>Websites, portals and e-commerce</option><option>Android and iOS applications</option><option>Business systems, dashboards and integrations</option><option>Cybersecurity</option><option>IT, cloud, data and support</option><option>Other</option>
+</select></div>
+<div><label for="leadSource">Lead source</label><select id="leadSource"><option value="manual">Manual</option><option value="website">Website</option><option value="referral">Referral</option><option value="social">Social media</option><option value="partner">Partner</option><option value="campaign">Campaign</option><option value="other">Other</option></select></div>
+<div><label for="leadValue">Estimated value</label><input id="leadValue" type="number" min="0" step="0.01"></div>
+<div><label for="leadCurrency">Currency</label><select id="leadCurrency"><option value="">Not set</option><option>TZS</option><option>USD</option><option>EUR</option><option>GBP</option></select></div>
+<div class="wide"><label for="leadNotes">Notes</label><textarea id="leadNotes" maxlength="10000"></textarea></div>
+<div class="wide actions"><button id="addLead" type="submit">Save lead</button></div>
+</form>
+</section>
+
+<section class="panel">
+<h2>Sales pipeline</h2>
+<table><thead><tr><th>Lead</th><th>Service</th><th>Country</th><th>Stage</th><th>Value</th><th>Created</th></tr></thead><tbody id="leadsTable"><tr><td colspan="6">Loading…</td></tr></tbody></table>
+</section>
+
+<section class="panel">
+<h2>Add an opportunity</h2>
+<form id="opportunityForm" class="forms">
+<div><label for="oppLead">Lead *</label><select id="oppLead" required><option value="">Select lead</option></select></div>
+<div><label for="oppTitle">Opportunity title *</label><input id="oppTitle" maxlength="200" required></div>
+<div><label for="oppService">Service type *</label><input id="oppService" maxlength="120" required></div>
+<div><label for="oppAmount">Amount</label><input id="oppAmount" type="number" min="0" step="0.01"></div>
+<div><label for="oppCurrency">Currency</label><select id="oppCurrency"><option value="">Not set</option><option>TZS</option><option>USD</option><option>EUR</option><option>GBP</option></select></div>
+<div><label for="oppClose">Expected close date</label><input id="oppClose" type="date"></div>
+<div><label for="oppProbability">Probability (%)</label><input id="oppProbability" type="number" min="0" max="100" step="1"></div>
+<div class="wide actions"><button type="submit">Save opportunity</button></div>
+</form>
+<table><thead><tr><th>Opportunity</th><th>Lead</th><th>Service</th><th>Stage</th><th>Amount</th><th>Action</th></tr></thead><tbody id="opportunitiesTable"><tr><td colspan="6">Loading…</td></tr></tbody></table>
+</section>
+
+<section class="panel">
+<h2>Schedule a follow-up</h2>
+<form id="followupForm" class="forms">
+<div><label for="followLead">Lead *</label><select id="followLead" required><option value="">Select lead</option></select></div>
+<div><label for="followOpportunity">Opportunity (optional)</label><select id="followOpportunity"><option value="">No opportunity</option></select></div>
+<div><label for="followTitle">Reminder *</label><input id="followTitle" maxlength="200" required placeholder="e.g. Call to arrange discovery meeting"></div>
+<div><label for="followDue">Due date and time *</label><input id="followDue" type="datetime-local" required></div>
+<div class="wide actions"><button type="submit">Save follow-up</button></div>
+</form>
+<table><thead><tr><th>Reminder</th><th>Lead</th><th>Due</th><th>Status</th><th>Action</th></tr></thead><tbody id="followupsTable"><tr><td colspan="5">Loading…</td></tr></tbody></table>
+</section>
+
+<section class="panel">
+<h2>Log an activity</h2>
+<form id="activityForm" class="forms">
+<div><label for="activityLead">Lead *</label><select id="activityLead" required><option value="">Select lead</option></select></div>
+<div><label for="activityType">Activity type</label><select id="activityType"><option value="note">Note</option><option value="call">Call</option><option value="meeting">Meeting</option><option value="email">Email</option><option value="status_change">Status change</option><option value="task">Task</option></select></div>
+<div><label for="activitySubject">Subject *</label><input id="activitySubject" maxlength="200" required></div>
+<div class="wide"><label for="activityBody">Details</label><textarea id="activityBody" maxlength="10000"></textarea></div>
+<div class="wide actions"><button type="submit">Save activity</button></div>
+</form>
+<table><thead><tr><th>Date</th><th>Lead</th><th>Type</th><th>Subject</th><th>Details</th></tr></thead><tbody id="activitiesTable"><tr><td colspan="5">Loading…</td></tr></tbody></table>
+</section>
+</main>
+<script>
+const SUPABASE_URL="https://wzstsslmnsghifyudsou.supabase.co";
+const SUPABASE_KEY="sb_publishable_w9b3Rf5348wK28txnr1MUQ_gSf09Mo0";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const ADMIN_EMAIL="shamteally03@gmail.com";
+const STAGES=["new","contacted","discovery_scheduled","discovery_completed","qualified","proposal_drafting","proposal_sent","negotiation","won","lost","nurture"];
+let leads=[],opportunities=[];
+const el=id=>document.getElementById(id);
+const safe=value=>String(value??"—").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const say=value=>{el("message").textContent=value;};
+const date=value=>value?new Date(value).toLocaleString():"—";
+const optionList=(items,selected)=>items.map(value=>'<option value="'+safe(value)+'" '+(value===selected?"selected":"")+'>'+safe(value.replaceAll("_"," ").toUpperCase())+'</option>').join("");
+async function requireAdmin(){
+ const {data,error}=await db.auth.getSession();
+ if(error||!data.session||String(data.session.user.email||"").toLowerCase()!==ADMIN_EMAIL){
+  location.href="admin.html";return false;
+ }
+ return true;
+}
+function fillLeadSelectors(){
+ ["oppLead","followLead","activityLead"].forEach(id=>{
+  const current=el(id).value;
+  el(id).innerHTML='<option value="">Select lead</option>'+leads.map(l=>'<option value="'+safe(l.id)+'">'+safe(l.lead_name)+'</option>').join("");
+  if(leads.some(l=>l.id===current))el(id).value=current;
+ });
+ const selected=el("followLead").value;
+ const related=opportunities.filter(o=>!selected||o.lead_id===selected);
+ el("followOpportunity").innerHTML='<option value="">No opportunity</option>'+related.map(o=>'<option value="'+safe(o.id)+'">'+safe(o.title)+'</option>').join("");
+}
+async function loadCRM(){
+ say("Loading CRM records…");
+ const [leadResult,oppResult,followResult,activityResult]=await Promise.all([
+  db.from("crm_leads").select("id,lead_name,email,phone,country_code,service_interest,source,stage,estimated_value,currency_code,created_at,next_follow_up_at").order("created_at",{ascending:false}).limit(200),
+  db.from("crm_opportunities").select("id,lead_id,title,service_type,stage,amount,currency_code,expected_close_date,probability").order("created_at",{ascending:false}).limit(200),
+  db.from("crm_followups").select("id,lead_id,title,due_at,status").order("due_at",{ascending:true}).limit(200),
+  db.from("crm_activities").select("id,lead_id,activity_type,subject,body,occurred_at").order("occurred_at",{ascending:false}).limit(100)
+ ]);
+ const failed=[leadResult,oppResult,followResult,activityResult].find(r=>r.error);
+ if(failed){say("CRM load failed: "+failed.error.message);return;}
+ leads=leadResult.data||[];opportunities=oppResult.data||[];
+ const followups=followResult.data||[],activities=activityResult.data||[];
+ const now=Date.now(),open=followups.filter(f=>f.status==="open");
+ el("leadCount").textContent=leads.length;
+ el("oppCount").textContent=opportunities.filter(o=>!["won","lost"].includes(o.stage)).length;
+ el("followupCount").textContent=open.length;
+ el("overdueCount").textContent=open.filter(f=>new Date(f.due_at).getTime()<now).length;
+ fillLeadSelectors();
+ el("leadsTable").innerHTML=leads.length?leads.map(l=>'<tr><td><strong>'+safe(l.lead_name)+'</strong><div class="small">'+safe(l.email)+'</div><div class="small">'+safe(l.phone)+'</div></td><td>'+safe(l.service_interest)+'</td><td>'+safe(l.country_code)+'</td><td><select class="inline-select lead-stage" data-id="'+safe(l.id)+'">'+optionList(STAGES,l.stage)+'</select><button class="save-lead-stage" data-id="'+safe(l.id)+'">Save</button></td><td>'+safe(l.estimated_value===null?"—":Number(l.estimated_value).toLocaleString()+" "+(l.currency_code||""))+'</td><td>'+safe(date(l.created_at))+'</td></tr>').join(""):'<tr><td colspan="6">No leads recorded yet.</td></tr>';
+ const leadById=new Map(leads.map(l=>[l.id,l]));
+ el("opportunitiesTable").innerHTML=opportunities.length?opportunities.map(o=>'<tr><td>'+safe(o.title)+'</td><td>'+safe(leadById.get(o.lead_id)?.lead_name||"Lead")+'</td><td>'+safe(o.service_type)+'</td><td><span class="pill">'+safe(o.stage)+'</span></td><td>'+safe(o.amount===null?"—":Number(o.amount).toLocaleString()+" "+(o.currency_code||""))+'</td><td><select class="inline-select opp-stage" data-id="'+safe(o.id)+'">'+optionList(["discovery","qualified","proposal","negotiation","won","lost"],o.stage)+'</select><button class="save-opp-stage" data-id="'+safe(o.id)+'">Save</button></td></tr>').join(""):'<tr><td colspan="6">No opportunities yet.</td></tr>';
+ el("followupsTable").innerHTML=followups.length?followups.map(f=>'<tr><td>'+safe(f.title)+'</td><td>'+safe(leadById.get(f.lead_id)?.lead_name||"Lead")+'</td><td>'+safe(date(f.due_at))+'</td><td>'+safe(f.status)+'</td><td>'+(f.status==="open"?'<button class="complete-followup" data-id="'+safe(f.id)+'">Complete</button>':"—")+'</td></tr>').join(""):'<tr><td colspan="5">No follow-ups yet.</td></tr>';
+ el("activitiesTable").innerHTML=activities.length?activities.map(a=>'<tr><td>'+safe(date(a.occurred_at))+'</td><td>'+safe(leadById.get(a.lead_id)?.lead_name||"Lead")+'</td><td>'+safe(a.activity_type)+'</td><td>'+safe(a.subject)+'</td><td>'+safe(a.body)+'</td></tr>').join(""):'<tr><td colspan="5">No activity recorded yet.</td></tr>';
+ say("CRM connected. "+leads.length+" leads loaded. No messages were sent.");
+}
+el("leadForm").addEventListener("submit",async event=>{
+ event.preventDefault();const button=el("addLead");button.disabled=true;
+ const country=el("leadCountry").value.trim().toUpperCase();
+ if(country&&!/^[A-Z]{2}$/.test(country)){say("Country code must contain exactly two letters, for example TZ or US.");button.disabled=false;return;}
+ const amount=el("leadValue").value;
+ const payload={lead_name:el("leadName").value.trim(),email:el("leadEmail").value.trim()||null,phone:el("leadPhone").value.trim()||null,country_code:country||null,service_interest:el("leadService").value,source:el("leadSource").value,estimated_value:amount===""?null:Number(amount),currency_code:el("leadCurrency").value||null,notes:el("leadNotes").value.trim()||null};
+ const {error}=await db.from("crm_leads").insert(payload);
+ button.disabled=false;if(error){say("Could not save lead: "+error.message);return;}event.target.reset();say("Lead saved.");await loadCRM();
+});
+el("opportunityForm").addEventListener("submit",async event=>{
+ event.preventDefault();const amount=el("oppAmount").value,prob=el("oppProbability").value;
+ const payload={lead_id:el("oppLead").value,title:el("oppTitle").value.trim(),service_type:el("oppService").value.trim(),amount:amount===""?null:Number(amount),currency_code:el("oppCurrency").value||null,expected_close_date:el("oppClose").value||null,probability:prob===""?null:Number(prob)};
+ const {error}=await db.from("crm_opportunities").insert(payload);if(error){say("Could not save opportunity: "+error.message);return;}event.target.reset();say("Opportunity saved.");await loadCRM();
+});
+el("followupForm").addEventListener("submit",async event=>{
+ event.preventDefault();const due=el("followDue").value;if(!due){say("Choose a due date and time.");return;}
+ const payload={lead_id:el("followLead").value,opportunity_id:el("followOpportunity").value||null,title:el("followTitle").value.trim(),due_at:new Date(due).toISOString(),status:"open"};
+ const {error}=await db.from("crm_followups").insert(payload);if(error){say("Could not save follow-up: "+error.message);return;}event.target.reset();say("Follow-up scheduled. No notification was sent.");await loadCRM();
+});
+el("activityForm").addEventListener("submit",async event=>{
+ event.preventDefault();const payload={lead_id:el("activityLead").value,activity_type:el("activityType").value,subject:el("activitySubject").value.trim(),body:el("activityBody").value.trim()||null};
+ const {error}=await db.from("crm_activities").insert(payload);if(error){say("Could not save activity: "+error.message);return;}event.target.reset();say("Activity added to the append-only history.");await loadCRM();
+});
+document.addEventListener("click",async event=>{
+ const leadSave=event.target.closest(".save-lead-stage");
+ if(leadSave){const stage=document.querySelector('.lead-stage[data-id="'+CSS.escape(leadSave.dataset.id)+'"]').value;leadSave.disabled=true;const {error}=await db.from("crm_leads").update({stage}).eq("id",leadSave.dataset.id);if(error)say("Lead update failed: "+error.message);else{say("Lead stage updated.");await loadCRM();}return;}
+ const oppSave=event.target.closest(".save-opp-stage");
+ if(oppSave){const stage=document.querySelector('.opp-stage[data-id="'+CSS.escape(oppSave.dataset.id)+'"]').value;oppSave.disabled=true;const {error}=await db.from("crm_opportunities").update({stage}).eq("id",oppSave.dataset.id);if(error)say("Opportunity update failed: "+error.message);else{say("Opportunity stage updated.");await loadCRM();}return;}
+ const complete=event.target.closest(".complete-followup");
+ if(complete){complete.disabled=true;const {error}=await db.from("crm_followups").update({status:"completed",completed_at:new Date().toISOString()}).eq("id",complete.dataset.id);if(error){say("Could not complete follow-up: "+error.message);complete.disabled=false;}else{say("Follow-up completed.");await loadCRM();}}
+});
+el("followLead").addEventListener("change",fillLeadSelectors);
+el("logout").addEventListener("click",async()=>{await db.auth.signOut();location.href="admin.html";});
+(async()=>{if(await requireAdmin())await loadCRM();})();
+</script>
+</body>
+</html>
