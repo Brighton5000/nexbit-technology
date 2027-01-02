@@ -53,6 +53,8 @@ def main():
     required = [
         'db.auth.getSession()',
         'ADMIN_EMAIL="shamteally03@gmail.com"',
+        'db.from("crm_organizations")',
+        'db.from("crm_contacts")',
         'db.from("crm_leads")',
         'db.from("crm_opportunities")',
         'db.from("crm_followups")',
@@ -69,7 +71,7 @@ def main():
     if present:
         raise SystemExit("FAIL: forbidden browser-side credential/outreach marker: " + ", ".join(present))
     print("PASS: CRM JavaScript syntax and admin-session gate.")
-    print("PASS: lead, opportunity, follow-up and append-only activity integration markers.")
+    print("PASS: organization, contact, lead, opportunity, follow-up and append-only activity integration markers.")
     print("PASS: no service-role credential or outbound messaging implementation.")
     print("LIMIT: Static checks only; browser and authenticated database behavior require runtime testing.")
 
