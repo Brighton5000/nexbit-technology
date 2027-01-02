@@ -152,6 +152,27 @@ details summary{color:#a9f1d1;cursor:pointer;font-size:12px}
 .orchestrator-item span{display:block;margin-top:4px;color:var(--muted);font-size:11px;overflow-wrap:anywhere}
 .orchestrator-footnote{margin:14px 0 0;padding:12px 14px;border-left:3px solid #8a6729;background:rgba(214,181,109,.06);color:#c9c4b6;font-size:11px;line-height:1.6}
 @media(max-width:760px){.orchestrator-workspace{padding:15px}.orchestrator-heading,.orchestrator-toolbar{flex-direction:column;align-items:flex-start}.orchestrator-metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.orchestrator-metric{padding:12px}.orchestrator-metric strong{font-size:21px}.orchestrator-columns{grid-template-columns:1fr}.orchestrator-panel{padding:13px}}
+
+/* Agency HQ server-side operations summary */
+.agency-summary-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+.agency-summary-heading h2{margin:0 0 5px;font-size:20px}
+.agency-summary-heading .small{margin:0;max-width:720px}
+.agency-summary-status{min-height:18px;margin:12px 0;color:#c9d8dc}
+.agency-summary-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0}
+.agency-summary-card{min-width:0;padding:15px;border:1px solid var(--line);border-radius:11px;background:rgba(12,24,31,.48)}
+.agency-summary-card span{display:block;color:var(--muted);font-size:11px}
+.agency-summary-card strong{display:block;margin:8px 0 5px;color:var(--accent);font-size:24px;line-height:1.1}
+.agency-summary-card small{color:var(--muted);font-size:10px}
+.agency-summary-lower{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
+.agency-summary-panel{min-width:0;padding:15px;border:1px solid var(--line);border-radius:11px;background:rgba(12,24,31,.34)}
+.agency-summary-panel h3{margin:0 0 10px;color:#f1f6f4;font-size:14px}
+.agency-summary-breakdown{color:#c9d8dc;font-size:12px;line-height:1.8;overflow-wrap:anywhere}
+.agency-audit-list{display:grid;gap:8px}
+.agency-audit-item{padding:10px 11px;border:1px solid #30434d;border-radius:9px;background:#17262e}
+.agency-audit-item strong{display:block;color:#eaf3f0;font-size:12px}
+.agency-audit-item span{display:block;margin-top:4px;color:var(--muted);font-size:10px;overflow-wrap:anywhere}
+@media(max-width:760px){.agency-summary-heading{flex-direction:column;align-items:flex-start}.agency-summary-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.agency-summary-card{padding:12px}.agency-summary-card strong{font-size:21px}.agency-summary-lower{grid-template-columns:1fr}}
+
 </style>
 </head>
 <body>
@@ -191,6 +212,31 @@ details summary{color:#a9f1d1;cursor:pointer;font-size:12px}
 <div class="card"><p>Engineering Tasks</p><strong id="aiTasksCount">—</strong></div>
 <div class="card"><p>Completed Tasks</p><strong id="aiTasksCompletedCount">—</strong></div>
 <div class="card"><p>Blocked / Review</p><strong id="aiTasksAttentionCount">—</strong></div>
+</div>
+
+<div class="section" id="agency-operations">
+<div class="agency-summary-heading">
+  <div><p class="pm-eyebrow">Internal operations · Server-side data</p><h2>Agency HQ Live Summary</h2><p class="small">A read-only view of NexBit AI Agency activity. Customer projects, including Retail POS, are excluded.</p></div>
+  <button type="button" id="refreshAgencySummary">Refresh HQ Summary</button>
+</div>
+<p id="agencySummaryStatus" class="small agency-summary-status" role="status" aria-live="polite">Agency HQ summary has not been loaded.</p>
+<div class="agency-summary-grid" aria-label="Agency HQ summary metrics">
+  <article class="agency-summary-card"><span>Project Plans</span><strong id="agencyPlansTotal">—</strong><small>Agency HQ only</small></article>
+  <article class="agency-summary-card"><span>Engineering Tasks</span><strong id="agencyTasksTotal">—</strong><small>Agency HQ only</small></article>
+  <article class="agency-summary-card"><span>Engineering Proposals</span><strong id="agencyProposalsTotal">—</strong><small>Scoped through Agency HQ dispatches</small></article>
+  <article class="agency-summary-card"><span>Task Dispatches</span><strong id="agencyDispatchesTotal">—</strong><small>Agency HQ only</small></article>
+</div>
+<div class="agency-summary-lower">
+  <section class="agency-summary-panel" aria-labelledby="agencySummaryBreakdownTitle">
+    <h3 id="agencySummaryBreakdownTitle">Plan and task status</h3>
+    <div id="agencySummaryBreakdown" class="agency-summary-breakdown">No summary data loaded.</div>
+  </section>
+  <section class="agency-summary-panel" aria-labelledby="agencyRecentAuditTitle">
+    <h3 id="agencyRecentAuditTitle">Recent engineering activity</h3>
+    <div id="agencyRecentAudit" class="agency-audit-list"><p class="small">No activity data loaded.</p></div>
+  </section>
+</div>
+<p class="orchestrator-footnote">Security boundary: this panel reads only the fixed Agency HQ project scope. It does not change plans, dispatch tasks, apply code, or deploy software. Agent runtime health is not verified by these counts.</p>
 </div>
 
 <div class="section" id="requests">
@@ -372,6 +418,35 @@ function resetServiceForm(){
  document.getElementById("cancelEdit").hidden=true;
 }
 
+async function loadAgencyHqSummary(){
+ const status=document.getElementById("agencySummaryStatus");
+ status.textContent="Loading the read-only Agency HQ summary...";
+ try{
+  const {data,error}=await db.functions.invoke("ai-orchestrator",{body:{action:"dashboard_summary"}});
+  if(error||!data||!data.success){
+   throw new Error(data&&data.error?data.error:error&&error.message?error.message:"Summary request failed");
+  }
+  document.getElementById("agencyPlansTotal").textContent=data.plan?.total??0;
+  document.getElementById("agencyTasksTotal").textContent=data.tasks?.total??0;
+  document.getElementById("agencyProposalsTotal").textContent=data.proposals?.total??0;
+  document.getElementById("agencyDispatchesTotal").textContent=data.dispatches?.total??0;
+  const planStatuses=data.plan?.statuses||{};
+  const taskStatuses=data.tasks?.statuses||{};
+  document.getElementById("agencySummaryBreakdown").textContent=
+   "Plans: "+Object.entries(planStatuses).map(([key,value])=>key+" "+value).join(" · ")+
+   "\\nTasks: "+Object.entries(taskStatuses).map(([key,value])=>key+" "+value).join(" · ");
+  const audit=Array.isArray(data.recent_audit)?data.recent_audit:[];
+  document.getElementById("agencyRecentAudit").innerHTML=audit.length?audit.map(item=>
+   "<article class='agency-audit-item'><strong>"+safe(item.action)+"</strong><span>"+
+   safe(item.repository)+" · "+safe(item.target_branch)+" · "+safe(item.file_path)+" · "+safe(item.created_at)+
+   "</span></article>"
+  ).join(""):"<p class='small'>No Agency HQ engineering activity recorded yet.</p>";
+  status.textContent="Updated successfully. Scope: Agency HQ only · Read-only · Agent runtime health not verified.";
+ }catch(error){
+  status.textContent="Agency HQ summary unavailable: "+safe(error&&error.message?error.message:"Unexpected error");
+ }
+}
+
 async function loadDashboard(){
  message.textContent="Loading dashboard...";
 
@@ -498,6 +573,7 @@ async function loadDashboard(){
  document.getElementById("aiTasksCompletedCount").textContent=taskRows.filter(task=>task.status==="completed").length;
  document.getElementById("aiTasksAttentionCount").textContent=taskRows.filter(task=>task.status==="blocked"||task.status==="review").length;
  renderAiProjectManager(projects,planRows,taskRows);
+ await loadAgencyHqSummary();
  message.textContent="Dashboard connected successfully.";
 }
 
@@ -802,6 +878,15 @@ document.getElementById("rejectEngineerProposal").addEventListener("click",async
   message.textContent=data.message||"Proposal rejected.";
  }catch(error){message.textContent="Proposal rejection failed: "+safe(error&&error.message?error.message:"Unexpected error");}
  finally{button.disabled=false;button.textContent="Reject Proposal";}
+});
+
+document.getElementById("refreshAgencySummary").addEventListener("click",async()=>{
+ const button=document.getElementById("refreshAgencySummary");
+ button.disabled=true;
+ button.textContent="Refreshing...";
+ await loadAgencyHqSummary();
+ button.disabled=false;
+ button.textContent="Refresh HQ Summary";
 });
 
 document.getElementById("checkOrchestrator").addEventListener("click",async()=>{
