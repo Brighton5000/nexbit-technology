@@ -110,3 +110,27 @@ This is the required contract for the next Orchestrator implementation. It is no
 10. **Approval boundary:** the existing explicit proposal-apply action remains separate. Production release requires a later independent readiness gate and a fresh explicit administrator approval.
 
 **Implementation status:** specification recorded; no dispatch endpoint, task write, proposal generation, repository write, or deployment was performed by this documentation change.
+
+## Runway Dev — Client Design Image Generation
+
+The Client Design Studio can submit image-generation jobs through the Supabase Edge Function `generate-design-image`. The function keeps the Runway API credential server-side and checks the signed-in NexBit administrator before accepting generation or polling requests.
+
+### Configuration
+- Supabase project: `wzstsslmnsghifyudsou`.
+- Edge Function: `generate-design-image` (currently deployed and active).
+- Required Supabase Edge Function secret: `RUNWAY_API_SECRET`.
+- Runway API credentials must never be committed to this repository, added to browser code, or included in issue/PR descriptions.
+- The browser calls the Supabase function; it does not call Runway directly.
+- Allowed image ratios are validated server-side. Generation is limited to five requests per admin per hour.
+
+### Usage and cost controls
+- Runway image generation requires available Runway credits and may incur provider charges.
+- Do not trigger a generation request until the administrator has confirmed that credits are available and wishes to spend them.
+- Prompt building and design-brief review can be used without calling Runway.
+- Generated images are previews only. An administrator must review the result, save it as a design concept, and explicitly share it with a client. Generation does not automatically approve or publish a design.
+
+### Current verification boundary
+- Edge Function source is version-controlled at `supabase/functions/generate-design-image/index.ts`.
+- The deployed Edge Function is active. This does not prove that the Runway secret is valid or that a paid generation request succeeds.
+- A live generation test has not been performed because Runway credits are not currently available.
+- Preview/production deployment of the latest website commit has not been confirmed. Do not represent the new UI text as live until the preview is independently checked.
