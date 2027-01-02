@@ -201,8 +201,8 @@ with check (lower(coalesce(auth.jwt() ->> 'email', '')) = 'shamteally03@gmail.co
 
 create policy crm_followups_admin_all
 on public.crm_followups for all to authenticated
-using (lower(coalesce(auth.jwt() ->> 'email', '')) = 'shamte03@gmail.com')
-with check (lower(coalesce(auth.jwt() ->> 'email', '')) = 'shamte03@gmail.com');
+using (lower(coalesce(auth.jwt() ->> 'email', '')) = 'shamteally03@gmail.com')
+with check (lower(coalesce(auth.jwt() ->> 'email', '')) = 'shamteally03@gmail.com');
 
 comment on table public.crm_organizations is
   'NexBit internal CRM organizations. Admin-only; not customer-project data.';
