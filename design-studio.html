@@ -223,7 +223,6 @@ el("designList").addEventListener("click",async e=>{
  b.disabled=true;const {error}=await db.from("client_design_options").update({status:"shared",shared_at:new Date().toISOString()}).eq("id",b.dataset.id).eq("status","draft");
  if(error){say("Could not share design: "+error.message);b.disabled=false;return;}
  say("Design shared after preflight and human confirmation. Client response is pending.");await loadDesigns();
-}); concept shared. Client response is pending.");await loadDesigns();
 });
 boot();
 </script></body></html>
