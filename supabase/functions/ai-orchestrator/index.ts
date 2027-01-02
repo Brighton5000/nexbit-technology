@@ -103,7 +103,7 @@ Deno.serve(async (req: Request) => {
     }
 
     if (action === "health_check") {
-      return out({ success: true, service: "NexBit AI Agency Orchestrator", version: 7,
+      return out({ success: true, service: "NexBit AI Agency Orchestrator", version: 8,
         authenticated_admin: true, project_scope: "multi_project",
         agents: AGENTS, production_deployment_enabled: false,
         message: "Agency orchestration service is available. Agent readiness reflects deployed capabilities only." });
