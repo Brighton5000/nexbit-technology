@@ -43,6 +43,11 @@ def main():
         ),
         "admin identity is consistent": ADMIN_EMAIL in sql and "shamte03@gmail.com" not in sql,
         "source request is uniquely linked": "crm_leads_source_request_uidx" in sql and "where source_request_id is not null" in sql,
+        "activities and follow-ups cannot cross-link another lead's opportunity": (
+            "crm_activities_opportunity_lead_fk" in sql
+            and "crm_followups_opportunity_lead_fk" in sql
+            and "crm_opportunities_id_lead_unique" in sql
+        ),
         "activity history is insert-only for authenticated users": bool(
             re.search(r"grant\s+select\s*,\s*insert\s+on\s+table\s+public\.crm_activities\s+to\s+authenticated", sql, re.I)
         ),
