@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101820"><title>NexBit | Global Market Pricing</title>
+<link rel="icon" type="image/svg+xml" href="assets/nexbit-mark.svg">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{color-scheme:dark;--bg:#101820;--panel:#19252e;--line:#30434d;--green:#087f5b;--mint:#16c784;--muted:#aab7bf}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% -15%,#0c4938 0,transparent 34%),var(--bg);color:#f4f8f6;font:14px/1.55 Inter,Arial,sans-serif}
+header{padding:14px clamp(14px,3vw,34px);display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;background:#111e26ed;border-bottom:1px solid #18bd8b55}
+.brand{width:220px;max-width:45vw}a,button{background:linear-gradient(135deg,#087f5b,#096c51);color:#fff;border:1px solid #18bd8b55;border-radius:9px;padding:10px 14px;text-decoration:none;cursor:pointer;font:600 13px inherit}
+main{max-width:1200px;margin:auto;padding:24px 16px 50px}.muted,small{color:var(--muted)}h1{font-size:clamp(24px,4vw,34px);margin:0 0 5px}h2{font-size:17px;color:var(--mint);margin:0 0 12px}
+.panel{margin-top:18px;padding:18px;background:linear-gradient(155deg,#1a2a34,#14212a);border:1px solid var(--line);border-radius:14px;overflow-x:auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px}label{display:block;color:#cbd7d9;font-size:12px;font-weight:650}input,select{display:block;width:100%;margin-top:6px;padding:11px 12px;border:1px solid #3a505b;border-radius:8px;background:#0f1c24;color:#f4f8f6;font:inherit}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}button.secondary{background:#263943}button.danger{background:#873b3b}
+#message{min-height:22px;color:#e9c879;margin:12px 0}table{width:100%;min-width:760px;border-collapse:collapse;margin-top:12px}th,td{text-align:left;padding:11px;border-bottom:1px solid var(--line);font-size:12px;vertical-align:top}th{color:var(--mint);text-transform:uppercase;letter-spacing:.06em}
+.pill{display:inline-block;border:1px solid #3d6254;background:#14382b;color:#a9f1d1;border-radius:30px;padding:3px 8px;font-size:10px}
+@media(max-width:600px){main{padding:18px 11px}.panel{padding:13px}header{padding:12px}.brand{width:175px}}
+</style>
+</head><body>
+<header><a href="index.html" aria-label="NexBit home"><img class="brand" src="assets/nexbit-logo.svg" alt="NexBit"></a><a href="dashboard.html">Back to Agency HQ</a></header>
+<main>
+<p class="muted">NEXBIT AI AGENCY · COMMERCIAL CONTROL</p><h1>Global Market Pricing</h1>
+<p class="muted">Manage service price points by customer country, currency and billing model. Only active records are intended for customer-facing display.</p>
+<p id="message" role="status" aria-live="polite">Checking administrator access…</p>
+<section class="panel">
+<h2>Add or update a market price</h2>
+<form id="priceForm">
+<div class="grid">
+<label>Country code (ISO 2 letters)<input id="country" required minlength="2" maxlength="2" pattern="[A-Za-z]{2}" placeholder="US"></label>
+<label>Currency (ISO 4217)<input id="currency" required minlength="3" maxlength="3" pattern="[A-Za-z]{3}" placeholder="USD"></label>
+<label>Service key<input id="serviceKey" required maxlength="80" placeholder="ai_automation"></label>
+<label>Customer-facing service name<input id="displayName" required maxlength="160" placeholder="AI Workflow Automation"></label>
+<label>Amount<input id="amount" type="number" required min="0" step="0.01" inputmode="decimal" placeholder="2500"></label>
+<label>Billing model<select id="billing"><option value="project">Per project</option><option value="hourly">Hourly</option><option value="monthly">Monthly</option><option value="custom_quote">Custom quotation</option></select></label>
+<label>Availability<select id="active"><option value="true">Active</option><option value="false">Inactive</option></select></label>
+</div>
+<p class="muted"><small>Use a country-specific commercial price, not a direct currency conversion. No market prices have been pre-filled; enter values only after approval.</small></p>
+<div class="actions"><button type="submit" id="save">Save market price</button><button type="button" class="secondary" id="reset">Clear form</button></div>
+</form>
+</section>
+<section class="panel"><h2>Configured prices</h2><div class="muted" id="count">Loading records…</div><table><thead><tr><th>Market</th><th>Service</th><th>Price</th><th>Billing</th><th>Status</th><th>Actions</th></tr></thead><tbody id="rows"><tr><td colspan="6">Loading…</td></tr></tbody></table></section>
+</main>
+<script>
+const db=window.supabase.createClient("https://wzstsslmnsghifyudsou.supabase.co","sb_publishable_w9b3Rf5348wK28txnr1MUQ_gSf09Mo0");
+const $=id=>document.getElementById(id);let current=[];
+const say=t=>$("message").textContent=t;
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+async function init(){const {data,error}=await db.auth.getSession();if(error||!data.session){location.href="admin.html";return}const {data:userData}=await db.auth.getUser();if((userData.user?.email||"").toLowerCase()!=="shamteally03@gmail.com"){await db.auth.signOut();location.href="admin.html";return}say("Administrator access verified.");await load()}
+async function load(){const {data,error}=await db.from("global_market_pricing").select("*").order("country_code").order("service_key");if(error){say("Could not load pricing records: "+error.message);return}current=data||[];$("count").textContent=current.length+" configured market price(s)";$("rows").innerHTML=current.length?current.map(r=>'<tr><td><strong>'+esc(r.country_code)+'</strong><div class="muted">'+esc(r.currency_code)+'</div></td><td>'+esc(r.display_name)+'<div class="muted">'+esc(r.service_key)+'</div></td><td>'+esc(new Intl.NumberFormat("en",{style:"currency",currency:r.currency_code}).format(Number(r.amount)))+'</td><td>'+esc(r.billing_model)+'</td><td><span class="pill">'+(r.is_active?"Active":"Inactive")+'</span></td><td><div class="actions"><button type="button" data-edit="'+r.id+'">Edit</button><button type="button" class="danger" data-delete="'+r.id+'">Delete</button></div></td></tr>').join(""):'<tr><td colspan="6">No market prices configured yet.</td></tr>'}
+$("priceForm").addEventListener("submit",async e=>{e.preventDefault();const row={country_code:$("country").value.trim().toUpperCase(),currency_code:$("currency").value.trim().toUpperCase(),service_key:$("serviceKey").value.trim().toLowerCase().replace(/[^a-z0-9_-]/g,"_"),display_name:$("displayName").value.trim(),amount:Number($("amount").value),billing_model:$("billing").value,is_active:$("active").value==="true",updated_at:new Date().toISOString()};$("save").disabled=true;const {error}=await db.from("global_market_pricing").upsert(row,{onConflict:"country_code,currency_code,service_key"});$("save").disabled=false;if(error){say("Save failed: "+error.message);return}say("Market price saved.");$("priceForm").reset();await load()});
+$("reset").addEventListener("click",()=>$("priceForm").reset());
+$("rows").addEventListener("click",async e=>{const edit=e.target.closest("[data-edit]");const del=e.target.closest("[data-delete]");if(edit){const r=current.find(x=>x.id===edit.dataset.edit);if(!r)return;$("country").value=r.country_code;$("currency").value=r.currency_code;$("serviceKey").value=r.service_key;$("displayName").value=r.display_name;$("amount").value=r.amount;$("billing").value=r.billing_model;$("active").value=String(r.is_active);say("Editing selected record. Save to update it.");window.scrollTo({top:0,behavior:"smooth"})}if(del){const r=current.find(x=>x.id===del.dataset.delete);if(!r||!confirm("Delete this market price?"))return;const {error}=await db.from("global_market_pricing").delete().eq("id",r.id);say(error?"Delete failed: "+error.message:"Market price deleted.");await load()}});
+init();
+</script></body></html>
