@@ -56,6 +56,24 @@ begin
     raise exception 'CRM activity history must remain append-only for authenticated users';
   end if;
 
+  if (select count(*) from pg_policies
+      where schemaname = 'public' and left(tablename, 4) = 'crm_') <> 22
+     or exists (
+       select 1 from pg_policies
+       where schemaname = 'public' and left(tablename, 4) = 'crm_'
+         and cmd = 'ALL'
+     ) then
+    raise exception 'CRM must use explicit per-operation policies, not FOR ALL';
+  end if;
+
+  if exists (
+    select 1 from pg_policies
+    where schemaname = 'public' and tablename = 'crm_activities'
+      and cmd not in ('SELECT', 'INSERT')
+  ) then
+    raise exception 'CRM activities may only have SELECT and INSERT policies';
+  end if;
+
   if has_table_privilege('authenticated', 'public.crm_organizations', 'TRUNCATE')
      or has_table_privilege('authenticated', 'public.crm_contacts', 'TRUNCATE')
      or has_table_privilege('authenticated', 'public.crm_leads', 'TRUNCATE')
