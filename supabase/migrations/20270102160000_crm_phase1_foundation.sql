@@ -164,7 +164,7 @@ alter table public.crm_followups enable row level security;
 
 revoke all on table public.crm_organizations, public.crm_contacts, public.crm_leads,
   public.crm_opportunities, public.crm_activities, public.crm_followups
-from public, anon;
+from public, anon, authenticated;
 
 grant select, insert, update, delete on table public.crm_organizations,
   public.crm_contacts, public.crm_leads, public.crm_opportunities, public.crm_followups
