@@ -134,3 +134,23 @@ The Client Design Studio can submit image-generation jobs through the Supabase E
 - The deployed Edge Function is active. This does not prove that the Runway secret is valid or that a paid generation request succeeds.
 - A live generation test has not been performed because Runway credits are not currently available.
 - Preview/production deployment of the latest website commit has not been confirmed. Do not represent the new UI text as live until the preview is independently checked.
+
+
+## Client Project Progress Portal
+
+The client portal now has a project-progress section backed by three read-only database views:
+- `client_project_progress` — project name, service, status, dates and milestone/task completion totals.
+- `client_project_milestones` — client-facing milestone names, descriptions, status and due/completion dates.
+- `client_project_tasks` — only tasks explicitly marked client-visible by a NexBit administrator.
+
+### Access and privacy
+- Views require an authenticated session and match the signed-in JWT email to the email on the linked CRM client record.
+- Views use PostgreSQL `security_barrier`; only the `authenticated` role has SELECT access. `anon` and `public` have no access.
+- The views return an explicit allowlist of client-facing fields. They do not expose budgets, design preferences, internal agent keys, staff assignments, private completion notes, or internal execution events.
+- `project_tasks.is_client_visible` defaults to `false`. Admins must explicitly opt each task into client visibility from Project Execution.
+- Milestones are treated as client-facing delivery checkpoints. Do not place internal-only notes in milestone titles or descriptions.
+
+### Verification boundary
+- Database views, grants, security-barrier options and the default-false visibility column have been verified.
+- A live client-account read and cross-client isolation test have not yet been performed.
+- Cloudflare Preview deployment has not been verified. The development branch is not production.
