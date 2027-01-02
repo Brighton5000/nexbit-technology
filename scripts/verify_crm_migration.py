@@ -44,13 +44,17 @@ def main():
         "admin identity is consistent": (
             ADMIN_EMAIL in sql
             and "shamte03@gmail.com" not in sql
-            and sql.count("(select auth.jwt()) ->> 'email'") == 12
+            and sql.count("(select auth.jwt()) ->> 'email'") == 27
         ),
         "source request is uniquely linked": "crm_leads_source_request_uidx" in sql and "where source_request_id is not null" in sql,
         "activities and follow-ups cannot cross-link another lead's opportunity": (
             "crm_activities_opportunity_lead_fk" in sql
             and "crm_followups_opportunity_lead_fk" in sql
             and "crm_opportunities_id_lead_unique" in sql
+        ),
+        "explicit admin policies cover each operation": (
+            len(re.findall(r"create\s+policy\s+crm_\w+_admin_(?:select|insert|update|delete)", sql, re.I)) == 22
+            and not re.search(r"for\s+all", sql, re.I)
         ),
         "activity history is insert-only for authenticated users": bool(
             re.search(r"grant\s+select\s*,\s*insert\s+on\s+table\s+public\.crm_activities\s+to\s+authenticated", sql, re.I)
