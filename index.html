@@ -488,6 +488,64 @@ button:disabled {
       <textarea id="projectDetails" required minlength="5" maxlength="5000" rows="5" placeholder="Explain your idea and what the system should do..."></textarea>
     </label>
 
+    <fieldset style="border:1px solid #28453d;border-radius:14px;padding:18px;display:grid;gap:14px;">
+      <legend style="padding:0 8px;color:#16c784;font-weight:700;">Brand &amp; Design Preferences</legend>
+      <p style="margin:0;color:#aab5b1;font-size:.92rem;">Tell us how you want your brand or product to look. You can leave optional fields undecided; NexBit AI can prepare suggestions for your approval.</p>
+      <label>Do you need a logo?
+        <select id="logoNeed">
+          <option value="new">Create a new logo</option>
+          <option value="redesign">Improve or redesign my existing logo</option>
+          <option value="existing">Use my existing logo without changing it</option>
+          <option value="none">No logo needed</option>
+          <option value="recommend">Recommend what is best</option>
+        </select>
+      </label>
+      <label>Preferred logo type
+        <select id="logoType">
+          <option value="ai_recommend">Let NexBit recommend</option>
+          <option value="wordmark">Text / wordmark</option>
+          <option value="symbol">Symbol / icon</option>
+          <option value="combination">Symbol + text combination</option>
+          <option value="monogram">Initials / monogram</option>
+          <option value="emblem">Badge / emblem</option>
+        </select>
+      </label>
+      <label>Preferred visual style
+        <select id="visualStyle">
+          <option value="ai_recommend">Let NexBit recommend</option>
+          <option value="minimal">Minimal and clean</option>
+          <option value="modern">Modern and technology-focused</option>
+          <option value="corporate">Professional / corporate</option>
+          <option value="luxury">Premium / luxury</option>
+          <option value="creative">Creative and expressive</option>
+          <option value="bold">Bold and distinctive</option>
+          <option value="classic">Classic / timeless</option>
+        </select>
+      </label>
+      <div class="grid" style="margin-top:0;">
+        <label>Preferred colours
+          <input id="preferredColors" maxlength="180" placeholder="e.g. emerald green, black and white">
+        </label>
+        <label>Colours to avoid
+          <input id="avoidColors" maxlength="180" placeholder="Optional">
+        </label>
+      </div>
+      <div class="grid" style="margin-top:0;">
+        <label>Brand or product name
+          <input id="brandName" maxlength="120" placeholder="Name to appear on the design">
+        </label>
+        <label>Tagline / slogan
+          <input id="brandTagline" maxlength="180" placeholder="Optional">
+        </label>
+      </div>
+      <label>Design reference link (optional)
+        <input id="designReference" type="url" maxlength="500" placeholder="https://example.com/reference">
+      </label>
+      <label>Other design instructions
+        <textarea id="designNotes" rows="3" maxlength="2000" placeholder="Describe what you like, what you dislike, and any important brand rules."></textarea>
+      </label>
+    </fieldset>
+
     <label>Estimated Budget (optional)
       <input id="projectBudget" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Enter an amount in your selected currency">
       <small style="display:block;color:#aab5b1;font-weight:400;line-height:1.5;">Enter your approximate budget in the currency selected above. You may leave this blank if undecided. The final quotation is based on project scope, features, integrations, security requirements, delivery complexity and the applicable market. This is an estimate, not a fixed price.</small>
@@ -605,6 +663,17 @@ requestForm.addEventListener("submit", async function(event) {
         currency_code: currency,
         preferred_language: language,
         timezone: timezone,
+        design_preferences: {
+          logo_need: document.getElementById("logoNeed").value,
+          logo_type: document.getElementById("logoType").value,
+          visual_style: document.getElementById("visualStyle").value,
+          preferred_colors: document.getElementById("preferredColors").value.trim(),
+          avoid_colors: document.getElementById("avoidColors").value.trim(),
+          brand_name: document.getElementById("brandName").value.trim(),
+          tagline: document.getElementById("brandTagline").value.trim(),
+          reference_url: document.getElementById("designReference").value.trim(),
+          design_notes: document.getElementById("designNotes").value.trim()
+        },
         status: "new"
       }]);
 
