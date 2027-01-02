@@ -82,7 +82,7 @@ def main():
 
     output = ROOT / "test-evidence" / "deployment-readiness.json"
     output.parent.mkdir(parents=True, exist_ok=True)
-    output.write_text(json.dumps(report, indent=2) + "\\n", encoding="utf-8")
+    output.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(report, indent=2))
     print(f"Deployment readiness: {report['status']}")
 
