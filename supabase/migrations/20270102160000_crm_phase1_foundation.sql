@@ -180,36 +180,36 @@ grant select, insert on table public.crm_activities to authenticated;
 
 create policy crm_organizations_admin_all
 on public.crm_organizations for all to authenticated
-using (lower(coalesce(auth.jwt() ->> 'email', '')) = 'shamteally03@gmail.com')
-with check (lower(coalesce(auth.jwt() ->> 'email', '')) = 'shamteally03@gmail.com');
+using (lower(coalesce((select auth.jwt()) ->> 'email', '')) = 'shamteally03@gmail.com')
+with check (lower(coalesce((select auth.jwt()) ->> 'email', '')) = 'shamteally03@gmail.com');
 
 create policy crm_contacts_admin_all
 on public.crm_contacts for all to authenticated
-using (lower(coalesce(auth.jwt() ->> 'email', '')) = 'shamteally03@gmail.com')
-with check (lower(coalesce(auth.jwt() ->> 'email', '')) = 'shamteally03@gmail.com');
+using (lower(coalesce((select auth.jwt()) ->> 'email', '')) = 'shamteally03@gmail.com')
+with check (lower(coalesce((select auth.jwt()) ->> 'email', '')) = 'shamteally03@gmail.com');
 
 create policy crm_leads_admin_all
 on public.crm_leads for all to authenticated
-using (lower(coalesce(auth.jwt() ->> 'email', '')) = 'shamteally03@gmail.com')
-with check (lower(coalesce(auth.jwt() ->> 'email', '')) = 'shamteally03@gmail.com');
+using (lower(coalesce((select auth.jwt()) ->> 'email', '')) = 'shamteally03@gmail.com')
+with check (lower(coalesce((select auth.jwt()) ->> 'email', '')) = 'shamteally03@gmail.com');
 
 create policy crm_opportunities_admin_all
 on public.crm_opportunities for all to authenticated
-using (lower(coalesce(auth.jwt() ->> 'email', '')) = 'shamteally03@gmail.com')
-with check (lower(coalesce(auth.jwt() ->> 'email', '')) = 'shamteally03@gmail.com');
+using (lower(coalesce((select auth.jwt()) ->> 'email', '')) = 'shamteally03@gmail.com')
+with check (lower(coalesce((select auth.jwt()) ->> 'email', '')) = 'shamteally03@gmail.com');
 
 create policy crm_activities_admin_select
 on public.crm_activities for select to authenticated
-using (lower(coalesce(auth.jwt() ->> 'email', '')) = 'shamteally03@gmail.com');
+using (lower(coalesce((select auth.jwt()) ->> 'email', '')) = 'shamteally03@gmail.com');
 
 create policy crm_activities_admin_insert
 on public.crm_activities for insert to authenticated
-with check (lower(coalesce(auth.jwt() ->> 'email', '')) = 'shamteally03@gmail.com');
+with check (lower(coalesce((select auth.jwt()) ->> 'email', '')) = 'shamteally03@gmail.com');
 
 create policy crm_followups_admin_all
 on public.crm_followups for all to authenticated
-using (lower(coalesce(auth.jwt() ->> 'email', '')) = 'shamteally03@gmail.com')
-with check (lower(coalesce(auth.jwt() ->> 'email', '')) = 'shamteally03@gmail.com');
+using (lower(coalesce((select auth.jwt()) ->> 'email', '')) = 'shamteally03@gmail.com')
+with check (lower(coalesce((select auth.jwt()) ->> 'email', '')) = 'shamteally03@gmail.com');
 
 comment on table public.crm_organizations is
   'NexBit internal CRM organizations. Admin-only; not customer-project data.';
