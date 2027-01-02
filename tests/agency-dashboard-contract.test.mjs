@@ -1,0 +1,30 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import test from "node:test";
+
+const html = readFileSync(new URL("../dashboard.html", import.meta.url), "utf8");
+
+test("Agency HQ task action is scoped to the approved task ID", () => {
+  assert.match(html, /task\.id===?"30511efb-84d2-45f2-ad0a-e2ff48d63366"/);
+  assert.match(html, /class='dispatchAgencyTask/);
+  assert.match(html, /Generate Agency Proposal/);
+});
+
+test("dispatch sends a unique idempotency request ID", () => {
+  assert.match(html, /db\.functions\.invoke\("ai-task-dispatch"/);
+  assert.match(html, /request_id:crypto\.randomUUID\(\)/);
+});
+
+test("Quality Gate runs only after a proposal ID is returned", () => {
+  assert.match(html, /latestEngineerProposal\.proposal_id/);
+  assert.match(html, /db\.functions\.invoke\("ai-quality-gate"/);
+});
+
+test("dashboard clearly distinguishes static review from test evidence", () => {
+  assert.match(html, /No tests were run\./);
+  assert.match(html, /This is a static pre-review, not approval or test evidence\./);
+});
+
+test("dispatch UI does not claim to commit or deploy code", () => {
+  assert.match(html, /does not commit code, change task status, or deploy/);
+});
