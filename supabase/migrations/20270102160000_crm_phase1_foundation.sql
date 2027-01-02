@@ -178,25 +178,90 @@ grant select, insert, update, delete on table public.crm_organizations,
 to authenticated;
 grant select, insert on table public.crm_activities to authenticated;
 
-create policy crm_organizations_admin_all
-on public.crm_organizations for all to authenticated
+create policy crm_organizations_admin_select
+on public.crm_organizations for select to authenticated
+using (lower(coalesce((select auth.jwt()) ->> 'email', '')) = 'shamteally03@gmail.com');
+
+create policy crm_organizations_admin_insert
+on public.crm_organizations for insert to authenticated
+with check (lower(coalesce((select auth.jwt()) ->> 'email', '')) = 'shamteally03@gmail.com');
+
+create policy crm_organizations_admin_update
+on public.crm_organizations for update to authenticated
 using (lower(coalesce((select auth.jwt()) ->> 'email', '')) = 'shamteally03@gmail.com')
 with check (lower(coalesce((select auth.jwt()) ->> 'email', '')) = 'shamteally03@gmail.com');
 
-create policy crm_contacts_admin_all
-on public.crm_contacts for all to authenticated
+create policy crm_organizations_admin_delete
+on public.crm_organizations for delete to authenticated
+using (lower(coalesce((select auth.jwt()) ->> 'email', '')) = 'shamteally03@gmail.com');
+
+create policy crm_contacts_admin_select
+on public.crm_contacts for select to authenticated
+using (lower(coalesce((select auth.jwt()) ->> 'email', '')) = 'shamteally03@gmail.com');
+
+create policy crm_contacts_admin_insert
+on public.crm_contacts for insert to authenticated
+with check (lower(coalesce((select auth.jwt()) ->> 'email', '')) = 'shamteally03@gmail.com');
+
+create policy crm_contacts_admin_update
+on public.crm_contacts for update to authenticated
 using (lower(coalesce((select auth.jwt()) ->> 'email', '')) = 'shamteally03@gmail.com')
 with check (lower(coalesce((select auth.jwt()) ->> 'email', '')) = 'shamteally03@gmail.com');
 
-create policy crm_leads_admin_all
-on public.crm_leads for all to authenticated
+create policy crm_contacts_admin_delete
+on public.crm_contacts for delete to authenticated
+using (lower(coalesce((select auth.jwt()) ->> 'email', '')) = 'shamteally03@gmail.com');
+
+create policy crm_leads_admin_select
+on public.crm_leads for select to authenticated
+using (lower(coalesce((select auth.jwt()) ->> 'email', '')) = 'shamteally03@gmail.com');
+
+create policy crm_leads_admin_insert
+on public.crm_leads for insert to authenticated
+with check (lower(coalesce((select auth.jwt()) ->> 'email', '')) = 'shamteally03@gmail.com');
+
+create policy crm_leads_admin_update
+on public.crm_leads for update to authenticated
 using (lower(coalesce((select auth.jwt()) ->> 'email', '')) = 'shamteally03@gmail.com')
 with check (lower(coalesce((select auth.jwt()) ->> 'email', '')) = 'shamteally03@gmail.com');
 
-create policy crm_opportunities_admin_all
-on public.crm_opportunities for all to authenticated
+create policy crm_leads_admin_delete
+on public.crm_leads for delete to authenticated
+using (lower(coalesce((select auth.jwt()) ->> 'email', '')) = 'shamteally03@gmail.com');
+
+create policy crm_opportunities_admin_select
+on public.crm_opportunities for select to authenticated
+using (lower(coalesce((select auth.jwt()) ->> 'email', '')) = 'shamteally03@gmail.com');
+
+create policy crm_opportunities_admin_insert
+on public.crm_opportunities for insert to authenticated
+with check (lower(coalesce((select auth.jwt()) ->> 'email', '')) = 'shamteally03@gmail.com');
+
+create policy crm_opportunities_admin_update
+on public.crm_opportunities for update to authenticated
 using (lower(coalesce((select auth.jwt()) ->> 'email', '')) = 'shamteally03@gmail.com')
 with check (lower(coalesce((select auth.jwt()) ->> 'email', '')) = 'shamteally03@gmail.com');
+
+create policy crm_opportunities_admin_delete
+on public.crm_opportunities for delete to authenticated
+using (lower(coalesce((select auth.jwt()) ->> 'email', '')) = 'shamteally03@gmail.com');
+
+create policy crm_followups_admin_select
+on public.crm_followups for select to authenticated
+using (lower(coalesce((select auth.jwt()) ->> 'email', '')) = 'shamteally03@gmail.com');
+
+create policy crm_followups_admin_insert
+on public.crm_followups for insert to authenticated
+with check (lower(coalesce((select auth.jwt()) ->> 'email', '')) = 'shamteally03@gmail.com');
+
+create policy crm_followups_admin_update
+on public.crm_followups for update to authenticated
+using (lower(coalesce((select auth.jwt()) ->> 'email', '')) = 'shamteally03@gmail.com')
+with check (lower(coalesce((select auth.jwt()) ->> 'email', '')) = 'shamteally03@gmail.com');
+
+create policy crm_followups_admin_delete
+on public.crm_followups for delete to authenticated
+using (lower(coalesce((select auth.jwt()) ->> 'email', '')) = 'shamteally03@gmail.com');
 
 create policy crm_activities_admin_select
 on public.crm_activities for select to authenticated
@@ -204,11 +269,6 @@ using (lower(coalesce((select auth.jwt()) ->> 'email', '')) = 'shamteally03@gmai
 
 create policy crm_activities_admin_insert
 on public.crm_activities for insert to authenticated
-with check (lower(coalesce((select auth.jwt()) ->> 'email', '')) = 'shamteally03@gmail.com');
-
-create policy crm_followups_admin_all
-on public.crm_followups for all to authenticated
-using (lower(coalesce((select auth.jwt()) ->> 'email', '')) = 'shamteally03@gmail.com')
 with check (lower(coalesce((select auth.jwt()) ->> 'email', '')) = 'shamteally03@gmail.com');
 
 comment on table public.crm_organizations is
