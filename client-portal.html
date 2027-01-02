@@ -20,7 +20,7 @@ input,textarea{width:100%;background:#101820;color:white;border:1px solid var(--
 textarea{min-height:90px;resize:vertical}.login{max-width:440px;margin:55px auto}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:15px}
 .meta{display:flex;gap:16px;flex-wrap:wrap;color:var(--muted);font-size:13px;margin:10px 0}.status{display:inline-block;padding:4px 9px;border-radius:30px;background:#294239;color:#9ce8c7;font-size:12px}
 #message{color:var(--gold);min-height:24px}.proposal-content{white-space:pre-wrap;border-top:1px solid var(--line);margin-top:15px;padding-top:15px;overflow-wrap:anywhere}
-footer{text-align:center;color:var(--muted);font-size:12px;padding:28px}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:28px}.design-history{border-top:1px solid var(--line);margin-top:14px;padding-top:10px}.design-history ol{padding-left:20px}.design-history li{margin:7px 0}
 @media(max-width:600px){main{margin:20px auto}.panel,.proposal{padding:17px}.brand span{display:none}}
 </style>
 </head>
@@ -65,10 +65,17 @@ async function loadDesigns(){
  const {data,error}=await db.from("client_design_options").select("id,option_name,concept_type,description,preview_url,colour_palette,typography_notes,status,client_feedback,decision_at,shared_at").in("status",["shared","approved","changes_requested","rejected"]).order("created_at",{ascending:false});
  if(error){host.innerHTML='<p class="muted">Could not load design concepts. '+esc(error.message)+'</p>';return;}
  if(!data?.length){host.innerHTML='<p class="muted">No design concepts have been shared with you yet.</p>';return;}
+ const auditResult=await db.from("client_design_audit_events").select("design_option_id,event_type,from_status,to_status,feedback,created_at").order("created_at",{ascending:false}).limit(500);
+ const auditEvents=auditResult.error?[]:(auditResult.data||[]);
+ const renderHistory=id=>{
+  const events=auditEvents.filter(x=>x.design_option_id===id);
+  if(!events.length)return '<p class="small">No history available yet.</p>';
+  return '<div class="design-history"><strong>Decision history</strong><ol>'+events.map(x=>'<li>'+esc(x.event_type.replaceAll("_"," "))+' · '+esc(new Date(x.created_at).toLocaleString())+(x.from_status||x.to_status?' <span class="small">('+esc(x.from_status||"new")+' → '+esc(x.to_status||"") +')</span>':'')+(x.feedback?'<p class="small">Feedback: '+esc(x.feedback)+'</p>':'')+'</li>').join("")+'</ol></div>';
+ };
  host.innerHTML=data.map(d=>{
  const colours=Array.isArray(d.colour_palette)?d.colour_palette:[];
  const palette=colours.map(c=>'<span title="'+esc(c)+'" style="display:inline-block;width:28px;height:28px;border-radius:6px;border:1px solid #ffffff55;background:'+( /^#[0-9a-f]{6}$/i.test(c)?c:"#777")+';margin:3px"></span>').join("");
- return '<article class="proposal"><div class="meta"><strong>'+esc(d.option_name)+'</strong><span class="status">'+esc(d.status)+'</span></div><p><strong>Concept:</strong> '+esc(d.concept_type)+'</p><p>'+esc(d.description)+'</p><div>'+palette+'</div>'+(d.typography_notes?'<p><strong>Typography:</strong> '+esc(d.typography_notes)+'</p>':'')+(d.preview_url?'<p><a href="'+esc(d.preview_url)+'" target="_blank" rel="noopener noreferrer">Open design preview</a></p>':'')+(d.client_feedback?'<p><strong>Your previous feedback:</strong> '+esc(d.client_feedback)+'</p>':'')+(d.status==="shared"||d.status==="changes_requested"?'<label for="design-feedback-'+esc(d.id)+'">Feedback for NexBit (optional)</label><textarea id="design-feedback-'+esc(d.id)+'" maxlength="2000" placeholder="Tell us what you would like changed or approved."></textarea><div class="actions"><button class="design-decision" data-id="'+esc(d.id)+'" data-choice="approved">Approve design</button><button class="design-decision danger" data-id="'+esc(d.id)+'" data-choice="changes_requested">Request changes</button><button class="design-decision secondary" data-id="'+esc(d.id)+'" data-choice="rejected">Reject concept</button></div>':'<p class="small">Decision recorded: '+esc(d.decision_at?new Date(d.decision_at).toLocaleString():"—")+'</p>')+'</article>';
+ return '<article class="proposal"><div class="meta"><strong>'+esc(d.option_name)+'</strong><span class="status">'+esc(d.status)+'</span></div><p><strong>Concept:</strong> '+esc(d.concept_type)+'</p><p>'+esc(d.description)+'</p><div>'+palette+'</div>'+(d.typography_notes?'<p><strong>Typography:</strong> '+esc(d.typography_notes)+'</p>':'')+(d.preview_url?'<p><a href="'+esc(d.preview_url)+'" target="_blank" rel="noopener noreferrer">Open design preview</a></p>':'')+(d.client_feedback?'<p><strong>Your previous feedback:</strong> '+esc(d.client_feedback)+'</p>':'')+(d.status==="shared"||d.status==="changes_requested"?'<label for="design-feedback-'+esc(d.id)+'">Feedback for NexBit (optional)</label><textarea id="design-feedback-'+esc(d.id)+'" maxlength="2000" placeholder="Tell us what you would like changed or approved."></textarea><div class="actions"><button class="design-decision" data-id="'+esc(d.id)+'" data-choice="approved">Approve design</button><button class="design-decision danger" data-id="'+esc(d.id)+'" data-choice="changes_requested">Request changes</button><button class="design-decision secondary" data-id="'+esc(d.id)+'" data-choice="rejected">Reject concept</button></div>':'<p class="small">Decision recorded: '+esc(d.decision_at?new Date(d.decision_at).toLocaleString():"—")+'</p>')+renderHistory(d.id)+'</article>';
  }).join("");
 }
 el("designList").addEventListener("click",async event=>{
