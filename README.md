@@ -31,7 +31,7 @@ This section defines the required security work before the next production deplo
 - Proposal generation creates a unique proposal record with the authenticated admin user ID, repository, fixed development branch, allowlisted file path, original Git blob SHA, proposed-content SHA-256 digest, creation time, and expiry time.
 - The complete proposed content is stored server-side. The browser receives only a proposal identifier and review data; it cannot replace the stored content during approval.
 - Applying a proposal requires the same authenticated admin, a valid unexpired proposal identifier, and an explicit approval action. The server retrieves the stored content and verifies its digest before writing.
-- Proposal states are one-way: pending, approved, applied, rejected, expired, or failed. Repeated apply requests must be idempotent and must not create duplicate commits.
+- Proposal states are one-way: pending, applying, applied, rejected, expired, or failed. The explicit admin apply action claims a pending proposal before writing; repeated apply requests must not create duplicate commits.
 - The server re-reads the target file immediately before applying and rejects the change if its Git blob SHA no longer matches the recorded original SHA.
 
 ### Audit and access controls
@@ -62,7 +62,7 @@ The internal Agency HQ is tracked as a separate NexBit-owned project. It is not 
 - `project-agent`: creates project-specific engineering plans; it must derive scope from the selected project record and linked request.
 - `ai-software-engineer`: restricted proposal and approved development-branch changes for this repository.
 - `ai-mobile-engineer`: separate restricted mobile-engineering workflow for the retail app repository.
-- `ai-orchestrator` v4: admin-authenticated multi-project health, project listing and read-only plan preview.
+- `ai-orchestrator` v6: admin-authenticated multi-project health, project listing and read-only plan preview.
 - `ai-quality-gate` v2: admin-authenticated static pre-review of stored software/mobile proposals for scope, expiry, content integrity and selected secret/risky-code patterns.
 
 ### Orchestration and release boundaries
@@ -74,8 +74,26 @@ The internal Agency HQ is tracked as a separate NexBit-owned project. It is not 
 - Never put Supabase service-role keys, provider API keys or GitHub tokens in browser or mobile code.
 
 ### Next engineering work
-1. Runtime-test the multi-project Orchestrator and Quality Gate using an authenticated admin session.
-2. Add automated test/build evidence collection and independent security checks.
-3. Implement a safe task-dispatch contract for each real execution agent.
+1. Implement and test the safe task-dispatch contract defined below.
+2. Runtime-test the Orchestrator and Quality Gate using an authenticated admin session.
+3. Add automated test/build evidence collection and independent security checks.
 4. Add deployment readiness and approval controls without enabling automatic production deployment.
 5. Validate the full workflow from customer intake to release-readiness reporting.
+
+
+### Safe engineering task-dispatch contract — specification
+
+This is the required contract for the next Orchestrator implementation. It is not yet an enabled dispatch endpoint.
+
+1. **Trusted project selection:** resolve the task through its plan and project in the database. Never trust a project ID, service type, repository, or branch supplied only by the browser.
+2. **Agent routing:** route only when the database project ID, service type, task phase, and configured repository scope all match an explicit server-side rule. Unknown combinations fail closed with `not_configured_for_this_project`.
+3. **Current supported scope:** Agency HQ may use AI Software Engineer only for the Agency repository `Brighton5000/nexbit-technology`, branch `ai-engineer-v2`, and its server-side file allowlist. Retail POS may use AI Mobile Engineer only for `Brighton5000/nexbit-retail-management`, branch `ai-mobile-engineer-v1`, and its own allowlist. These scopes must never be interchangeable.
+4. **Task payload:** pass the database task ID, title, description, phase, priority, plan ID, and project ID. The receiving engineer independently validates the admin session and its own repository/branch/path allowlist.
+5. **Proposal-only dispatch:** dispatch may request a proposal, but it must not apply code, merge a branch, deploy, or mark a task completed. Proposal creation is not proof of implementation or test success.
+6. **Idempotency:** require a stable dispatch request ID and persist the relationship between task, agent, proposal, and request ID. Repeated requests with the same ID must return the existing dispatch result rather than creating duplicate proposals.
+7. **State integrity:** task state changes must be separate, audited operations. Only verified evidence may move a task to a completed state; an agent response or proposal alone is insufficient.
+8. **Audit trail:** record actor, task, project, plan, agent, repository, branch, proposal ID, dispatch request ID, timestamps, and outcome. Exclude JWTs, API keys, GitHub tokens, and other secrets.
+9. **Failure handling:** invalid ownership, unsupported phase, missing scope, expired session, unavailable agent, duplicate request, or provider failure must fail closed and leave task status unchanged.
+10. **Approval boundary:** the existing explicit proposal-apply action remains separate. Production release requires a later independent readiness gate and a fresh explicit administrator approval.
+
+**Implementation status:** specification recorded; no dispatch endpoint, task write, proposal generation, repository write, or deployment was performed by this documentation change.
