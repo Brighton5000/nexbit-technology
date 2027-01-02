@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="title">
+<title id="title">NexBit symbol</title>
+<defs><linearGradient id="g" x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse"><stop stop-color="#16C784"/><stop offset="1" stop-color="#087F5B"/></linearGradient></defs>
+<rect x="2" y="2" width="60" height="60" rx="17" fill="#101820"/>
+<path d="M15 47V17l19 25V17M39 17h7.5c10 0 10 13 0 15 12 1 11 15 0 15H39V17Z" fill="none" stroke="url(#g)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="49" cy="17" r="3" fill="#16C784"/>
+</svg>
