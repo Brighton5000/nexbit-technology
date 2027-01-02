@@ -472,7 +472,7 @@ button:disabled {
           <option value="SGD">SGD — Singapore Dollar</option>
           <option value="AED">AED — UAE Dirham</option>
           <option value="CHF">CHF — Swiss Franc</option>
-          <option value="Other">Other / Not listed</option>
+          <option value="XXX">XXX — Other / not specified</option>
         </select>
       </label>
       <label>Preferred language
@@ -657,7 +657,7 @@ requestForm.addEventListener("submit", async function(event) {
     "America/Toronto":"CA","Australia/Sydney":"AU","Asia/Kolkata":"IN",
     "Asia/Tokyo":"JP","Asia/Singapore":"SG","Asia/Dubai":"AE","Europe/Zurich":"CH"
   };
-  const detectedCountry = region || timezoneCountry[timezone] || "";
+  const detectedCountry = timezoneCountry[timezone] || region;
   const countryCurrency = {
     TZ:"TZS",KE:"KES",UG:"UGX",RW:"RWF",NG:"NGN",GH:"GHS",ZA:"ZAR",
     GB:"GBP",US:"USD",CA:"CAD",AU:"AUD",IN:"INR",JP:"JPY",SG:"SGD",
