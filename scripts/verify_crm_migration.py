@@ -39,7 +39,7 @@ def main():
             re.findall(r"alter\s+table\s+public\.crm_\w+\s+enable\s+row\s+level\s+security", sql, re.I)
         ) == len(TABLES),
         "anonymous and public table privileges revoked": bool(
-            re.search(r"revoke\s+all\s+on\s+table[\s\S]+?from\s+public\s*,\s*anon", sql, re.I)
+            re.search(r"revoke\s+all\s+on\s+table[\s\S]+?from\s+public\s*,\s*anon\s*,\s*authenticated", sql, re.I)
         ),
         "admin identity is consistent": ADMIN_EMAIL in sql and "shamte03@gmail.com" not in sql,
         "source request is uniquely linked": "crm_leads_source_request_uidx" in sql and "where source_request_id is not null" in sql,
