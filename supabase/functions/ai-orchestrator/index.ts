@@ -38,6 +38,17 @@ async function dbGet(path: string, service: string) {
   if (!response.ok) throw new Error("Database read failed: " + response.status);
   return await response.json();
 }
+async function dbRpc(name: string, payload: Record<string, unknown>, service: string) {
+  const url = Deno.env.get("SUPABASE_URL");
+  const response = await fetch(url + "/rest/v1/rpc/" + name, {
+    method: "POST",
+    headers: { apikey: service, Authorization: "Bearer " + service, "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+    signal: AbortSignal.timeout(12000),
+  });
+  if (!response.ok) throw new Error("Database operation failed: " + response.status);
+  return await response.json();
+}
 const AGENTS = [
   { name: "NexBit AI Customer Agent", function_slug: "clever-function", status: "active", role: "Customer support and project intake", verified: true },
   { name: "AI Project Manager", function_slug: "project-agent", status: "active", role: "Project planning and task management", verified: true },
@@ -69,6 +80,19 @@ Deno.serve(async (req: Request) => {
     const body = await req.json().catch(() => ({}));
     const action = safeText(body.action || "health_check", 40);
 
+    if (action === "list_client_requests") {
+      const requests = await dbGet("client_requests?select=id,client_name,client_email,client_phone,service_type,project_details,estimated_budget,status,created_at&order=created_at.desc&limit=100", service);
+      return out({ success: true, action, requests, count: requests.length });
+    }
+
+    if (action === "convert_client_request") {
+      const requestId = safeText(body.request_id, 36);
+      if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(requestId)) return out({ success: false, error: "A valid request_id is required." }, 400);
+      const converted = await dbRpc("admin_convert_client_request_to_lead", { p_request_id: requestId }, service);
+      if (!Array.isArray(converted) || converted.length !== 1 || typeof converted[0].lead_id !== "string") return out({ success: false, error: "Request conversion returned an unexpected result." }, 500);
+      return out({ success: true, action, lead_id: converted[0].lead_id, created: converted[0].created === true });
+    }
+
     if (action === "dashboard_summary") {
       const summary = await getAgencyDashboardSummary(url, service);
       const status = typeof summary.status === "number" ? summary.status : 200;
@@ -79,7 +103,7 @@ Deno.serve(async (req: Request) => {
     }
 
     if (action === "health_check") {
-      return out({ success: true, service: "NexBit AI Agency Orchestrator", version: 6,
+      return out({ success: true, service: "NexBit AI Agency Orchestrator", version: 7,
         authenticated_admin: true, project_scope: "multi_project",
         agents: AGENTS, production_deployment_enabled: false,
         message: "Agency orchestration service is available. Agent readiness reflects deployed capabilities only." });
@@ -143,7 +167,7 @@ Deno.serve(async (req: Request) => {
         message: "Read-only multi-project plan preview. This endpoint does not claim task execution or change task status." });
     }
 
-    return out({ success: false, error: "Unsupported action. Use health_check, list_projects, preview_plan, or dashboard_summary." }, 400);
+    return out({ success: false, error: "Unsupported action. Use health_check, list_projects, preview_plan, dashboard_summary, list_client_requests, or convert_client_request." }, 400);
   } catch (error) {
     console.error("NexBit Orchestrator error", error instanceof Error ? error.message : "unknown");
     return out({ success: false, error: "Orchestrator request failed." }, 500);
