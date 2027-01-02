@@ -28,3 +28,12 @@ test("dashboard clearly distinguishes static review from test evidence", () => {
 test("dispatch UI does not claim to commit or deploy code", () => {
   assert.match(html, /does not commit code, change task status, or deploy/);
 });
+
+test("Agency operations dashboard exposes live AI plan and task KPIs", () => {
+  for (const id of ["aiPlansCount", "aiTasksCount", "aiTasksCompletedCount", "aiTasksAttentionCount"]) {
+    assert.match(html, new RegExp('id="' + id + '"'));
+  }
+  assert.match(html, /db\.from\("ai_project_tasks"\)\.select\("id, plan_id, status"\)/);
+  assert.match(html, /task\.status==="completed"/);
+  assert.match(html, /task\.status==="blocked"\|\|task\.status==="review"/);
+});
