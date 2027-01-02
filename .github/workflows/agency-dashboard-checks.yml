@@ -30,6 +30,8 @@ jobs:
           python-version: "3.12"
       - name: Check dashboard JavaScript syntax and integration markers
         run: python scripts/verify_dashboard.py
+      - name: Verify CRM migration security contract (static only)
+        run: python scripts/verify_crm_migration.py
       - name: Run Agency dashboard contract tests and save TAP evidence
         shell: bash
         run: |
