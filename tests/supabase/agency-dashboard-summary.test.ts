@@ -2,7 +2,7 @@ import { assertEquals, assertStringIncludes, assert } from "jsr:@std/assert";
 import { afterEach, beforeEach, describe, it } from "jsr:@std/testing/bdd";
 import { handleAgencyDashboardSummary } from "../../supabase/drafts/agency-dashboard-summary.ts";
 
-const URL = "https://nexbit-test.supabase.co";
+const SUPABASE_URL = "https://nexbit-test.supabase.co";
 const PROJECT_ID = "df4a43d0-4987-45d3-9eca-08d428a86b82";
 const RETAIL_PROJECT_ID = "fc914133-0d91-4c15-9727-9225377945f1";
 const PROPOSAL_ID = "proposal-agency-001";
@@ -108,7 +108,7 @@ function request(token?: string) {
 
 describe("Agency HQ dashboard summary handler", () => {
   beforeEach(() => {
-    Deno.env.set("SUPABASE_URL", URL);
+    Deno.env.set("SUPABASE_URL", SUPABASE_URL);
     Deno.env.set("SUPABASE_ANON_KEY", "test-anon-key");
     Deno.env.set("SUPABASE_SERVICE_ROLE_KEY", "test-service-role-key");
   });
