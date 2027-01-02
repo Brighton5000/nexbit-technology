@@ -72,6 +72,18 @@ def main():
         'id="aiTasksCompletedCount"',
         'id="aiTasksAttentionCount"',
         'db.from("ai_project_tasks").select("id,plan_id,status")',
+        'class="workspace"',
+        'class="sidebar-nav"',
+        'id="overview"',
+        'id="requests"',
+        'id="projects"',
+        'id="orchestrator"',
+        'id="project-manager"',
+        'id="engineering"',
+        'id="services"',
+        'aria-live="polite"',
+        '@media(max-width:760px)',
+        'assets/nexbit-logo.svg',
     ]
     missing = [marker for marker in required if marker not in html]
     if missing:
