@@ -47,3 +47,22 @@ The endpoint must be read-only: no inserts, updates, dispatches, proposal genera
 ## Release boundary
 
 This document defines a development contract only. It does not authorize deploying an Edge Function, merging the draft pull request, changing the default branch, or deploying the Agency dashboard.
+
+
+## Implementation draft (2027-01-02)
+
+A non-deployed Edge Function source draft is stored at `supabase/drafts/agency-dashboard-summary.ts`.
+It is not wired into the active Orchestrator and does not change the deployed function.
+
+### Verified database relationship constraints
+
+- `ai_task_dispatches` includes `project_id`, `proposal_id`, status, repository, target branch, file path, and timestamps.
+- `ai_engineer_proposals` has no `project_id`; the summary therefore counts only proposal IDs referenced by dispatch rows whose `project_id` equals the fixed Agency HQ ID.
+- `ai_engineer_audit` also has no `project_id`; recent audit entries are scoped through those same Agency HQ proposal IDs.
+- The draft returns only allowlisted columns. It does not return proposal contents, audit `details`, actor email, credentials, or raw dispatch response payloads.
+- The draft authenticates the bearer token with Supabase Auth `getUser(token)` and checks the verified user's email against the configured admin email. It does not trust user-editable metadata.
+- The project ID is fixed server-side; callers cannot choose a customer project.
+
+### Release status
+
+The draft has static contract tests only. It has not been merged into the active `ai-orchestrator` Edge Function, deployed, or runtime-tested. Before deployment, add integration tests for invalid JWT, non-admin JWT, empty proposal/dispatch sets, Agency HQ vs Retail POS isolation, and read-only database behavior. Deployment still requires a separate explicit approval.
