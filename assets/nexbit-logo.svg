@@ -1,9 +1,21 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 430 88" role="img" aria-labelledby="title desc">
-<title id="title">NexBit</title><desc id="desc">NexBit technology brand mark and wordmark, Building Intelligent Technology.</desc>
-<defs><linearGradient id="g" x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse"><stop stop-color="#16C784"/><stop offset="1" stop-color="#087F5B"/></linearGradient></defs>
-<rect x="2" y="10" width="68" height="68" rx="19" fill="#101820"/>
-<path d="M17 64V24l25 32V24M47 24h8c12 0 12 17 0 18 14 1 13 22 0 22H47V24Z" fill="none" stroke="url(#g)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
-<circle cx="61" cy="24" r="3" fill="#16C784"/>
-<text x="88" y="51" font-family="Inter,Arial,sans-serif" font-size="39" font-weight="800" letter-spacing="-1.8" fill="#FFFFFF">Nex<tspan fill="#16C784">Bit</tspan></text>
-<text x="90" y="72" font-family="Inter,Arial,sans-serif" font-size="10.5" font-weight="600" letter-spacing="2.2" fill="#AAB7BF">BUILDING INTELLIGENT TECHNOLOGY</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 132" role="img" aria-labelledby="title desc">
+<title id="title">NexBit AI Agency</title>
+<desc id="desc">Geometric emerald NexBit symbol and wordmark with the tagline Building Intelligent Technology.</desc>
+<defs>
+  <linearGradient id="emerald" x1="12" y1="10" x2="112" y2="112" gradientUnits="userSpaceOnUse">
+    <stop stop-color="#16C784"/><stop offset="1" stop-color="#087F5B"/>
+  </linearGradient>
+</defs>
+<g transform="translate(8 8)">
+  <path d="M8 91V29L54 78V29L91 68V91L54 52V103L8 54V91Z" fill="url(#emerald)"/>
+  <path d="M91 68L111 47V70L91 91V68Z" fill="#16C784"/>
+  <rect x="104" y="22" width="10" height="10" rx="1" fill="#16C784"/>
+  <rect x="116" y="10" width="8" height="8" rx="1" fill="#16C784" opacity=".85"/>
+  <rect x="117" y="35" width="7" height="7" rx="1" fill="#087F5B"/>
+</g>
+<path d="M151 18V112" stroke="#16C784" stroke-width="2"/>
+<text x="178" y="72" font-family="Inter,Arial,sans-serif" font-size="66" font-weight="750" letter-spacing="-3.2" fill="#FFFFFF">Nex<tspan fill="#16C784">Bit</tspan></text>
+<path d="M180 91H222M539 91H581" stroke="#16C784" stroke-width="2.5"/>
+<text x="238" y="98" font-family="Inter,Arial,sans-serif" font-size="20" font-weight="650" letter-spacing="8" fill="#FFFFFF">AI AGENCY</text>
+<text x="179" y="124" font-family="Inter,Arial,sans-serif" font-size="12.5" font-weight="500" letter-spacing="3.1" fill="#AAB7BF">BUILDING INTELLIGENT TECHNOLOGY</text>
 </svg>
