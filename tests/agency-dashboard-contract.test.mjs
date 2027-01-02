@@ -116,6 +116,17 @@ test("Orchestrator control plane exposes responsive registry summaries without i
 });
 
 
+test("Agency HQ dashboard renders the deployed server-side summary", () => {
+  for (const id of ["agency-operations", "agencyPlansTotal", "agencyTasksTotal", "agencyProposalsTotal", "agencyDispatchesTotal", "agencySummaryBreakdown", "agencyRecentAudit", "agencySummaryStatus", "refreshAgencySummary"]) {
+    assert.match(html, new RegExp('id="' + id + '"'));
+  }
+  assert.match(html, /action:"dashboard_summary"/);
+  assert.match(html, /function loadAgencyHqSummary\(\)/);
+  assert.match(html, /customer projects, including Retail POS, are excluded/i);
+  assert.match(html, /Agent runtime health is not verified/i);
+  assert.match(html, /safe\(item\.action\)/);
+});
+
 test("Agency HQ dashboard summary is admin-authenticated, fixed-scope and read-only", async () => {
   const source = readFileSync(new URL("../supabase/drafts/agency-dashboard-summary.ts", import.meta.url), "utf8");
   const summary = readFileSync(new URL("../supabase/functions/ai-orchestrator/agency-dashboard-summary.ts", import.meta.url), "utf8");
