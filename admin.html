@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>NexBit Admin Dashboard</title>
+  <title>NexBit | Secure Admin Access</title>
+  <link rel="icon" type="image/svg+xml" href="assets/nexbit-mark.svg">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     * { box-sizing: border-box; }
@@ -25,7 +26,7 @@
       border-radius: 16px;
       border: 1px solid #087f5b;
     }
-    h1 { color: #18bd8b; margin-top: 0; }
+    h1 { margin: 0 auto 14px; }\n    .brand-logo { display:block; width:230px; max-width:100%; height:auto; margin:0 auto 18px; }\n    .panel > p { color:#aab7bf; text-align:center; }
     input, button {
       width: 100%;
       padding: 14px;
@@ -45,7 +46,7 @@
 </head>
 <body>
   <div class="panel">
-    <h1>NexBit</h1>
+    <img class="brand-logo" src="assets/nexbit-logo.svg" alt="NexBit — Building Intelligent Technology">
     <p>Admin Dashboard Login</p>
 
     <form id="loginForm">
