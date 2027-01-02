@@ -40,6 +40,7 @@ button.secondary{background:#40515b}button:disabled{opacity:.55;cursor:wait}
 <label>Concept description *</label><textarea id="description" required maxlength="5000" placeholder="Explain the design direction, how it matches the client's brief, and what the preview demonstrates."></textarea>
 <div class="actions"><button id="saveDraft" type="submit">Save design draft</button></div>
 </form></div>
+<div class="panel"><h2>Design Quality Preflight</h2><p>Rule-based checks against the saved client brief and the current form. This does not inspect image quality or replace a designer’s review.</p><div class="actions"><button type="button" id="runQualityCheck">Run quality preflight</button></div><div id="qualityResults" class="muted" role="status" aria-live="polite">Select a project and enter a concept before running the checks.</div></div>
 <div class="panel"><h2>Design concepts</h2><div id="designList" class="muted">Loading…</div></div>
 </section></main><footer>NexBit AI Agency · Building Intelligent Technology</footer>
 <script>
@@ -144,6 +145,42 @@ el("copyPrompt").addEventListener("click",async()=>{
  try{await navigator.clipboard.writeText(v);el("promptStatus").textContent="Prompt copied.";}
  catch(e){el("generatedPrompt").focus();el("generatedPrompt").select();el("promptStatus").textContent="Select and copy the prompt manually.";}
 });
+function runDesignQualityPreflight(){
+ const p=projects.find(x=>x.id===el("projectId").value);
+ const name=el("optionName").value.trim();
+ const description=el("description").value.trim();
+ const preview=el("previewUrl").value.trim();
+ const palette=el("palette").value.split(",").map(x=>x.trim()).filter(Boolean);
+ const typography=el("typography").value.trim();
+ const d=p?.design_preferences&&typeof p.design_preferences==="object"?p.design_preferences:{};
+ const findings=[];
+ const add=(state,label,detail)=>findings.push({state,label,detail});
+ add(p?"pass":"missing","Project selection",p?"A project is selected.":"Select the client project first.");
+ add(name?"pass":"missing","Concept name",name?"A concept name is present.":"Enter a clear concept name.");
+ add(description.length>=120?"pass":description.length>=40?"review":"missing","Concept description",description.length>=120?"Description has useful detail ("+description.length+" characters).":description.length>=40?"Description is brief; add rationale and explain how it addresses the brief.":"Add a fuller description (at least 40 characters recommended).");
+ let previewValid=false;
+ try{const u=new URL(preview);previewValid=u.protocol==="https:"&&!!u.hostname;}catch(_){}
+ add(previewValid?"pass":preview?"missing":"review","Preview URL",previewValid?"A valid HTTPS preview URL is present.":preview?"Preview URL must be a valid HTTPS address.":"No preview supplied; visual review will be limited.");
+ const validPalette=palette.length>0&&palette.every(x=>/^#[0-9a-f]{6}$/i.test(x));
+ add(validPalette?"pass":palette.length?"missing":"review","Colour palette",validPalette?palette.length+" valid HEX colour(s) supplied.":palette.length?"One or more colours are not six-digit HEX values.":"No palette supplied.");
+ const preferred=String(d.preferred_colors||d.preferred_colours||"").toLowerCase();
+ const avoided=String(d.avoid_colors||d.avoided_colors||d.avoided_colours||"").toLowerCase();
+ const paletteText=palette.join(" ").toLowerCase();
+ if(preferred){const tokens=preferred.split(/[,;\n]+/).map(x=>x.trim()).filter(Boolean);const hit=tokens.some(x=>paletteText.includes(x));add(hit?"pass":"review","Preferred colours",hit?"At least one preferred-colour phrase appears in the palette field.":"Compare the palette with the client's preferred colours: "+preferred);}
+ else add("review","Preferred colours","The client did not specify preferred colours; confirm the proposed palette is appropriate.");
+ if(avoided){const tokens=avoided.split(/[,;\n]+/).map(x=>x.trim()).filter(Boolean);const hit=tokens.some(x=>paletteText.includes(x));add(hit?"review":"pass","Avoided colours",hit?"The palette text may include a colour the client asked to avoid. Check manually.":"No direct text match with the avoided-colour notes.");}
+ else add("pass","Avoided colours","No colours to avoid were recorded.");
+ add(typography?"pass":"review","Typography notes",typography?"Typography direction is documented.":"Add typography notes so the design direction is explicit.");
+ const brand=String(d.brand_name||d.product_name||"").trim();
+ const tagline=String(d.tagline||"").trim();
+ const conceptText=(name+" "+description).toLowerCase();
+ add(brand?(conceptText.includes(brand.toLowerCase())?"pass":"review"):"review","Brand name",brand?(conceptText.includes(brand.toLowerCase())?"Brand name appears in the concept text.":"Check that the concept clearly uses the client's brand name: "+brand):"No brand name was supplied in the brief.");
+ add(tagline?(conceptText.includes(tagline.toLowerCase())?"pass":"review"):"pass","Tagline",tagline?(conceptText.includes(tagline.toLowerCase())?"Tagline appears in the concept text.":"Confirm how the client tagline should appear: "+tagline):"No tagline was supplied.");
+ const counts={pass:findings.filter(x=>x.state==="pass").length,review:findings.filter(x=>x.state==="review").length,missing:findings.filter(x=>x.state==="missing").length};
+ const result=el("qualityResults");
+ result.innerHTML='<p><strong>Passed: '+counts.pass+' · Review: '+counts.review+' · Missing/invalid: '+counts.missing+'</strong></p>'+findings.map(f=>'<p><span class="status" style="background:'+(f.state==="pass"?"#294239":f.state==="review"?"#51452a":"#542f35")+';color:'+(f.state==="pass"?"#9ce8c7":f.state==="review"?"#f5c76b":"#ffb4b4")+'">'+f.state.toUpperCase()+'</span> <strong>'+safe(f.label)+'</strong><br>'+safe(f.detail)+'</p>').join("")+'<p class="muted">This preflight checks entered text and fields only. It cannot verify visual quality, originality, accessibility, logo geometry, or whether a preview accurately reflects the brief. A human review is required before sharing.</p>';
+}
+el("runQualityCheck").addEventListener("click",runDesignQualityPreflight);
 el("designForm").addEventListener("submit",async e=>{
  e.preventDefault();const button=el("saveDraft");button.disabled=true;say("Saving design draft…");
  const palette=el("palette").value.split(",").map(x=>x.trim()).filter(Boolean);
