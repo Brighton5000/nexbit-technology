@@ -68,26 +68,30 @@ create table public.crm_opportunities (
   expected_close_date date,
   probability smallint check (probability is null or probability between 0 and 100),
   created_at timestamptz not null default now(),
-  updated_at timestamptz not null default now()
+  updated_at timestamptz not null default now(),
+  constraint crm_opportunities_id_lead_unique unique (id, lead_id)
 );
 
 create table public.crm_activities (
   id uuid primary key default gen_random_uuid(),
   lead_id uuid not null references public.crm_leads(id) on delete restrict,
-  opportunity_id uuid references public.crm_opportunities(id) on delete set null,
+  opportunity_id uuid,
   activity_type text not null
     check (activity_type in ('note', 'call', 'meeting', 'email', 'status_change', 'task')),
   subject text not null check (char_length(btrim(subject)) between 1 and 200),
   body text check (body is null or char_length(body) <= 10000),
   occurred_at timestamptz not null default now(),
   created_by uuid references auth.users(id) on delete set null,
-  created_at timestamptz not null default now()
+  created_at timestamptz not null default now(),
+  constraint crm_activities_opportunity_lead_fk
+    foreign key (opportunity_id, lead_id)
+    references public.crm_opportunities(id, lead_id) on delete restrict
 );
 
 create table public.crm_followups (
   id uuid primary key default gen_random_uuid(),
   lead_id uuid not null references public.crm_leads(id) on delete restrict,
-  opportunity_id uuid references public.crm_opportunities(id) on delete set null,
+  opportunity_id uuid,
   assigned_to uuid references auth.users(id) on delete set null,
   title text not null check (char_length(btrim(title)) between 1 and 200),
   due_at timestamptz not null,
@@ -98,7 +102,10 @@ create table public.crm_followups (
   constraint crm_followups_completion_consistency check (
     (status = 'completed' and completed_at is not null)
     or (status <> 'completed' and completed_at is null)
-  )
+  ),
+  constraint crm_followups_opportunity_lead_fk
+    foreign key (opportunity_id, lead_id)
+    references public.crm_opportunities(id, lead_id) on delete restrict
 );
 
 create index crm_leads_stage_followup_idx
