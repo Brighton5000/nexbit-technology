@@ -23,5 +23,7 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Run Agency dashboard checks
+      - name: Check dashboard JavaScript syntax and integration markers
         run: python scripts/verify_dashboard.py
+      - name: Run Agency dashboard contract tests
+        run: node --test tests/agency-dashboard-contract.test.mjs
