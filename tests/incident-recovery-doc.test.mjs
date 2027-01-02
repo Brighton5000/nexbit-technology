@@ -20,7 +20,15 @@ test("runbook documents all dispatch outcomes and conflict handling", () => {
   assert.match(runbook, /HTTP 5xx/);
 });
 
+test("runbook records the verified active Edge Function versions", () => {
+  assert.match(runbook, /ai-orchestrator` v6/);
+  assert.match(runbook, /ai-task-dispatch` v3/);
+  assert.match(runbook, /ai-quality-gate` v3/);
+  assert.match(runbook, /ai-software-engineer` v9/);
+});
+
 test("runbook distinguishes static Quality Gate results from human approval", () => {
+  assert.match(runbook, /Quality Gate v3/);
   assert.match(runbook, /static_checks_passed_manual_review_required/);
   assert.match(runbook, /manual_review_required/);
   assert.match(runbook, /does not apply or approve the proposal/);
