@@ -26,6 +26,7 @@ button.secondary{background:#40515b}button:disabled{opacity:.55;cursor:wait}
 <section id="login" class="panel login"><h1>Secure admin access</h1><form id="loginForm"><label>Email</label><input id="email" type="email" required autocomplete="username"><label>Password</label><input id="password" type="password" required autocomplete="current-password"><button type="submit">Sign in</button></form><p id="loginMessage"></p></section>
 <section id="workspace" hidden>
 <div class="panel"><h1>Design approval workspace</h1><p>Create a design concept, save it as a draft, then share it with the client through the Client Portal. A concept is not approved until the client responds and NexBit reviews the result.</p><p id="message" role="status" aria-live="polite"></p></div>
+<div class="panel"><h2>AI Design Prompt Builder</h2><p>Convert the saved client brief into a structured prompt for an approved image or design-generation tool. This builds prompts only; image generation is not connected yet.</p><div class="actions"><button type="button" id="buildPrompt">Build design prompt</button><button type="button" class="secondary" id="copyPrompt" disabled>Copy prompt</button></div><label>Generated prompt</label><textarea id="generatedPrompt" rows="12" readonly placeholder="Select a project, then build its design prompt."></textarea><p id="promptStatus" class="muted" aria-live="polite"></p></div>
 <div class="panel"><h2>Create design concept</h2>
 <form id="designForm">
 <div class="grid">
@@ -56,7 +57,7 @@ async function boot(){
  await loadProjects();await loadDesigns();
 }
 async function loadProjects(){
- const {data,error}=await db.from("projects").select("id,project_name,service_type").order("project_name").limit(500);
+ const {data,error}=await db.from("projects").select("id,project_name,service_type,design_preferences").order("project_name").limit(500);
  if(error){say("Could not load projects: "+error.message);return;}
  projects=data||[];
  el("projectId").innerHTML='<option value="">Select a project</option>'+projects.map(p=>'<option value="'+safe(p.id)+'">'+safe(p.project_name)+' · '+safe(p.service_type)+'</option>').join("");
@@ -73,6 +74,40 @@ async function loadDesigns(){
 }
 el("loginForm").addEventListener("submit",async e=>{e.preventDefault();el("loginMessage").textContent="Signing in…";const {error}=await db.auth.signInWithPassword({email:el("email").value.trim(),password:el("password").value});if(error){el("loginMessage").textContent=error.message;return;}await boot();});
 el("logout").addEventListener("click",async()=>{await db.auth.signOut();location.reload();});
+el("buildPrompt").addEventListener("click",()=>{
+ const p=projects.find(x=>x.id===el("projectId").value);
+ if(!p){el("promptStatus").textContent="Select a project first.";return;}
+ const d=p.design_preferences&&typeof p.design_preferences==="object"?p.design_preferences:{};
+ const lines=[
+ "Create a professional, original, production-quality design concept for the following client project.",
+ "Project: "+(p.project_name||"Unnamed project"),
+ "Service: "+(p.service_type||"Not specified"),
+ "Brand/product name: "+(d.brand_name||d.product_name||"Use the name supplied in the project brief; do not invent one."),
+ "Tagline: "+(d.tagline||"Not supplied"),
+ "Logo requirement: "+(d.logo_need||"Follow the client brief"),
+ "Logo type: "+(d.logo_type||"Recommend a suitable type"),
+ "Visual style: "+(d.visual_style||"Modern, clear and distinctive"),
+ "Preferred colours: "+(d.preferred_colours||d.preferred_colors||"Recommend a coherent palette"),
+ "Colours to avoid: "+(d.avoided_colours||d.avoided_colors||"None specified"),
+ "UI theme: "+(d.ui_theme||"Recommend based on the product"),
+ "Typography: "+(d.typography_preference||"Readable, professional typography"),
+ "Animation: "+(d.animation_style||"Subtle and purposeful"),
+ "Reference: "+(d.reference_url||"No reference supplied"),
+ "Additional client notes: "+(d.notes||"None supplied"),
+ "Design quality: strong hierarchy, consistent spacing, accessible contrast, responsive composition, clear typography, realistic product context, and careful alignment.",
+ "Originality: do not copy reference designs or existing brand marks. Use references only to understand direction.",
+ "Deliverable: present a polished concept with rationale, colour palette (HEX), typography recommendations, and clear preview composition. Avoid mock text, distorted lettering, watermarks, and unnecessary decoration.",
+ "Important: preserve all explicit client constraints. Clearly flag missing information rather than inventing business facts."
+ ];
+ el("generatedPrompt").value=lines.join("\n");
+ el("copyPrompt").disabled=false;
+ el("promptStatus").textContent="Prompt built from the project's saved design brief. Review it before using an external generator.";
+});
+el("copyPrompt").addEventListener("click",async()=>{
+ const v=el("generatedPrompt").value;if(!v)return;
+ try{await navigator.clipboard.writeText(v);el("promptStatus").textContent="Prompt copied.";}
+ catch(e){el("generatedPrompt").focus();el("generatedPrompt").select();el("promptStatus").textContent="Select and copy the prompt manually.";}
+});
 el("designForm").addEventListener("submit",async e=>{
  e.preventDefault();const button=el("saveDraft");button.disabled=true;say("Saving design draft…");
  const palette=el("palette").value.split(",").map(x=>x.trim()).filter(Boolean);
