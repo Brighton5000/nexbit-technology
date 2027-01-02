@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NexBit | Client Design Studio</title>
+<link rel="icon" type="image/svg+xml" href="assets/nexbit-mark.svg">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{color-scheme:dark;--bg:#101820;--panel:#19252e;--line:#30414a;--green:#087f5b;--mint:#18bd8b;--muted:#aab7bf;--gold:#f5c76b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f7fafb;font:14px/1.55 Arial,sans-serif}
+header{padding:16px 22px;background:var(--panel);border-bottom:1px solid var(--green);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+main{max-width:1120px;margin:28px auto;padding:0 18px}.panel,.item{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:19px;margin-bottom:15px}
+h1,h2{color:var(--mint);margin:0 0 10px}h1{font-size:24px}h2{font-size:18px}
+p,.muted{color:var(--muted)}label{display:block;color:#c4d0d5;font-size:12px;margin:10px 0 5px}
+input,select,textarea{width:100%;background:#101820;color:white;border:1px solid var(--line);border-radius:7px;padding:11px;font:inherit}
+textarea{min-height:80px;resize:vertical}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+button,a{display:inline-block;border:0;border-radius:7px;padding:10px 14px;background:var(--green);color:white;text-decoration:none;font:inherit;cursor:pointer}
+button.secondary{background:#40515b}button:disabled{opacity:.55;cursor:wait}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.status{display:inline-block;background:#294239;color:#9ce8c7;padding:3px 9px;border-radius:20px;font-size:11px}
+#message{min-height:22px;color:var(--gold)}.palette{display:flex;gap:7px;flex-wrap:wrap;margin:8px 0}.swatch{width:35px;height:35px;border:1px solid #fff5;border-radius:7px}
+.login{max-width:440px;margin:60px auto}footer{text-align:center;color:var(--muted);font-size:12px;padding:25px}
+</style></head>
+<body>
+<header><strong>NexBit · Client Design Studio</strong><div class="actions"><a href="crm.html">CRM</a><a href="dashboard.html">Agency Dashboard</a><button id="logout" class="secondary">Sign out</button></div></header>
+<main>
+<section id="login" class="panel login"><h1>Secure admin access</h1><form id="loginForm"><label>Email</label><input id="email" type="email" required autocomplete="username"><label>Password</label><input id="password" type="password" required autocomplete="current-password"><button type="submit">Sign in</button></form><p id="loginMessage"></p></section>
+<section id="workspace" hidden>
+<div class="panel"><h1>Design approval workspace</h1><p>Create a design concept, save it as a draft, then share it with the client through the Client Portal. A concept is not approved until the client responds and NexBit reviews the result.</p><p id="message" role="status" aria-live="polite"></p></div>
+<div class="panel"><h2>Create design concept</h2>
+<form id="designForm">
+<div class="grid">
+<div><label>Project *</label><select id="projectId" required><option value="">Loading projects…</option></select></div>
+<div><label>Concept name *</label><input id="optionName" required maxlength="120" placeholder="e.g. Modern Emerald Identity"></div>
+<div><label>Concept type</label><select id="conceptType"><option value="brand_identity">Brand identity</option><option value="logo">Logo</option><option value="website_ui">Website UI</option><option value="mobile_ui">Mobile app UI</option><option value="dashboard_ui">Dashboard UI</option><option value="other">Other</option></select></div>
+<div><label>Preview URL (HTTPS only)</label><input id="previewUrl" type="url" maxlength="2000" placeholder="https://..."></div>
+<div><label>Colour palette (comma-separated hex values)</label><input id="palette" maxlength="300" placeholder="#087F5B, #101820, #FFFFFF"></div>
+<div><label>Typography notes</label><input id="typography" maxlength="1000" placeholder="e.g. clean geometric sans-serif"></div>
+</div>
+<label>Concept description *</label><textarea id="description" required maxlength="5000" placeholder="Explain the design direction, how it matches the client's brief, and what the preview demonstrates."></textarea>
+<div class="actions"><button id="saveDraft" type="submit">Save design draft</button></div>
+</form></div>
+<div class="panel"><h2>Design concepts</h2><div id="designList" class="muted">Loading…</div></div>
+</section></main><footer>NexBit AI Agency · Building Intelligent Technology</footer>
+<script>
+const db=window.supabase.createClient("https://wzstsslmnsghifyudsou.supabase.co","sb_publishable_w9b3Rf5348wK28txnr1MUQ_gSf09Mo0");
+const el=id=>document.getElementById(id);
+const safe=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const say=t=>el("message").textContent=t;
+let projects=[];
+async function boot(){
+ const {data:{session}}=await db.auth.getSession();
+ if(!session){el("login").hidden=false;el("workspace").hidden=true;return;}
+ const {data:userData}=await db.auth.getUser();
+ if((userData.user?.email||"").toLowerCase()!=="shamteally03@gmail.com"){await db.auth.signOut();el("loginMessage").textContent="Admin access only.";return;}
+ el("login").hidden=true;el("workspace").hidden=false;
+ await loadProjects();await loadDesigns();
+}
+async function loadProjects(){
+ const {data,error}=await db.from("projects").select("id,project_name,service_type").order("project_name").limit(500);
+ if(error){say("Could not load projects: "+error.message);return;}
+ projects=data||[];
+ el("projectId").innerHTML='<option value="">Select a project</option>'+projects.map(p=>'<option value="'+safe(p.id)+'">'+safe(p.project_name)+' · '+safe(p.service_type)+'</option>').join("");
+}
+async function loadDesigns(){
+ const {data,error}=await db.from("client_design_options").select("id,project_id,option_name,concept_type,description,preview_url,colour_palette,typography_notes,status,shared_at,created_at").order("created_at",{ascending:false}).limit(300);
+ if(error){el("designList").textContent="Could not load design concepts: "+error.message;return;}
+ if(!data?.length){el("designList").textContent="No design concepts created yet.";return;}
+ el("designList").innerHTML=data.map(d=>{
+ const p=projects.find(x=>x.id===d.project_id);
+ const colours=Array.isArray(d.colour_palette)?d.colour_palette:[];
+ return '<article class="item"><div class="actions"><strong>'+safe(d.option_name)+'</strong><span class="status">'+safe(d.status)+'</span></div><p>'+safe(p?.project_name||"Project")+' · '+safe(d.concept_type)+'</p><p>'+safe(d.description)+'</p><div class="palette">'+colours.map(c=>'<span class="swatch" title="'+safe(c)+'" style="background:'+(/^#[0-9a-f]{6}$/i.test(c)?c:"#777")+'"></span>').join("")+'</div>'+(d.preview_url?'<p><a href="'+safe(d.preview_url)+'" target="_blank" rel="noopener noreferrer">Open preview</a></p>':'')+(d.typography_notes?'<p>Typography: '+safe(d.typography_notes)+'</p>':'')+'<div class="actions">'+(d.status==="draft"?'<button class="share" data-id="'+safe(d.id)+'">Share with client</button>':'')+(d.status==="changes_requested"?'<span class="muted">Client requested changes</span>':'')+'</div></article>';
+ }).join("");
+}
+el("loginForm").addEventListener("submit",async e=>{e.preventDefault();el("loginMessage").textContent="Signing in…";const {error}=await db.auth.signInWithPassword({email:el("email").value.trim(),password:el("password").value});if(error){el("loginMessage").textContent=error.message;return;}await boot();});
+el("logout").addEventListener("click",async()=>{await db.auth.signOut();location.reload();});
+el("designForm").addEventListener("submit",async e=>{
+ e.preventDefault();const button=el("saveDraft");button.disabled=true;say("Saving design draft…");
+ const palette=el("palette").value.split(",").map(x=>x.trim()).filter(Boolean);
+ if(palette.some(x=>!/^#[0-9a-f]{6}$/i.test(x))){say("Use six-digit hex colours, for example #087F5B.");button.disabled=false;return;}
+ const {data:userData}=await db.auth.getUser();
+ const payload={project_id:el("projectId").value,option_name:el("optionName").value.trim(),concept_type:el("conceptType").value,description:el("description").value.trim(),preview_url:el("previewUrl").value.trim()||null,colour_palette:palette,typography_notes:el("typography").value.trim(),status:"draft",created_by:userData.user.id};
+ const {error}=await db.from("client_design_options").insert(payload);
+ button.disabled=false;if(error){say("Could not save draft: "+error.message);return;}
+ el("designForm").reset();say("Design draft saved. Review it, then share it with the client.");await loadDesigns();
+});
+el("designList").addEventListener("click",async e=>{
+ const b=e.target.closest(".share");if(!b)return;
+ if(!confirm("Share this design concept with the client now? The client will be able to approve it or request changes in the Client Portal."))return;
+ b.disabled=true;const {error}=await db.from("client_design_options").update({status:"shared",shared_at:new Date().toISOString()}).eq("id",b.dataset.id).eq("status","draft");
+ if(error){say("Could not share design: "+error.message);b.disabled=false;return;}
+ say("Design concept shared. Client response is pending.");await loadDesigns();
+});
+boot();
+</script></body></html>
