@@ -29,7 +29,7 @@ def main():
     catalog_sql = SECURITY_CHECKS.read_text(encoding="utf-8")
 
     required = {
-        "transaction begins": bool(re.search(r"^\\s*begin\\s*;", sql, re.I | re.M)),
+        "transaction begins": bool(re.search(r"^\s*begin\s*;", sql, re.I | re.M)),
         "transaction commits": sql.rstrip().lower().endswith("commit;"),
         "all six CRM tables declared": all(
             re.search(rf"create\s+table\s+public\.{name}\b", sql, re.I)
