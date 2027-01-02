@@ -102,3 +102,15 @@ test("Project Manager workspace exposes live planning metrics and approval state
   assert.match(html, /Founder approval required/);
   assert.match(html, /@media\(max-width:760px\)/);
 });
+
+
+test("Orchestrator control plane exposes responsive registry summaries without implying runtime health", () => {
+  for (const id of ["orchestratorVersion", "orchestratorAgentCount", "orchestratorProjectCount", "orchestratorAgents", "orchestratorProjects"]) {
+    assert.match(html, new RegExp('id="' + id + '"'));
+  }
+  assert.match(html, /class="orchestrator-metrics"/);
+  assert.match(html, /class="orchestrator-columns"/);
+  assert.match(html, /agent runtime health was not tested/i);
+  assert.match(html, /does not dispatch tasks, generate code, modify projects, commit files, or deploy software/i);
+  assert.match(html, /@media\(max-width:760px\)/);
+});
