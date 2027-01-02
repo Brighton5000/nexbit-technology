@@ -25,5 +25,17 @@ jobs:
           python-version: "3.12"
       - name: Check dashboard JavaScript syntax and integration markers
         run: python scripts/verify_dashboard.py
-      - name: Run Agency dashboard contract tests
-        run: node --test tests/agency-dashboard-contract.test.mjs
+      - name: Run Agency dashboard contract tests and save TAP evidence
+        shell: bash
+        run: |
+          mkdir -p test-evidence
+          set -o pipefail
+          node --test --test-reporter=tap tests/agency-dashboard-contract.test.mjs | tee test-evidence/agency-dashboard-contract.tap
+      - name: Upload test evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nexbit-agency-dashboard-test-evidence
+          path: test-evidence/agency-dashboard-contract.tap
+          if-no-files-found: warn
+          retention-days: 14
