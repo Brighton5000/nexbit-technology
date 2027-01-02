@@ -73,5 +73,5 @@ select
   p.with_check
 from pg_policies p
 where p.schemaname = 'public'
-  and p.tablename like 'crm\_%' escape '\'
+  and left(p.tablename, 4) = 'crm_'
 order by p.tablename, p.policyname;
