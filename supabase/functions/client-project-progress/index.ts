@@ -23,7 +23,9 @@ function configuredKey(modernEnv: string, legacyEnv: string): string | undefined
 }
 async function dbGet(path: string, secret: string) {
   const response = await fetch(Deno.env.get("SUPABASE_URL") + "/rest/v1/" + path, {
-    headers: { apikey: secret, Authorization: "Bearer " + secret },
+    headers: secret.startsWith("sb_secret_")
+      ? { apikey: secret }
+      : { apikey: secret, Authorization: "Bearer " + secret },
     signal: AbortSignal.timeout(12000),
   });
   if (!response.ok) throw new Error("Database read failed: " + response.status);
