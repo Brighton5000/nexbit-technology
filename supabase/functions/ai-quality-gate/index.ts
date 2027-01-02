@@ -82,7 +82,7 @@ Deno.serve(async (req: Request) => {
     const validPath = filePath.length > 0 &&
       !filePath.startsWith("/") &&
       !filePath.includes("\\") &&
-      !filePath.split("/").some(part => part === "" || part === "." || part === "..") &&
+      !filePath.split("/").some((part: string) => part === "" || part === "." || part === "..") &&
       allowedPaths.has(filePath);
     if (!validPath) findings.push({ severity: "blocker", code: "file_path_not_allowlisted", message: "Proposal file path is not on the selected engineer's exact allowlist." });
 
