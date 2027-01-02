@@ -62,6 +62,17 @@ def main():
         'status:"completed"',
         'No messages were sent.',
         'href="dashboard.html"',
+        'aria-label="CRM workspace sections"',
+        'id="pipeline"',
+        'id="organizations"',
+        'id="contacts"',
+        'id="leads"',
+        'id="opportunities"',
+        'id="followups"',
+        'id="activities"',
+        'role="status" aria-live="polite"',
+        '.crm-nav',
+        '@media(max-width:650px)',
     ]
     missing = [marker for marker in required if marker not in html]
     if missing:
@@ -72,6 +83,7 @@ def main():
         raise SystemExit("FAIL: forbidden browser-side credential/outreach marker: " + ", ".join(present))
     print("PASS: CRM JavaScript syntax and admin-session gate.")
     print("PASS: organization, contact, lead, opportunity, follow-up and append-only activity integration markers.")
+    print("PASS: responsive CRM navigation, seven section anchors and accessible status region.")
     print("PASS: no service-role credential or outbound messaging implementation.")
     print("LIMIT: Static checks only; browser and authenticated database behavior require runtime testing.")
 
