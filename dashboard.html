@@ -128,6 +128,30 @@ details summary{color:#a9f1d1;cursor:pointer;font-size:12px}
 .pm-plan-details .details{max-width:none;overflow-x:auto;border:1px solid var(--line);border-radius:9px;padding:12px;background:#0e1a21}
 @media(max-width:760px){.pm-workspace{padding:15px}.pm-heading,.pm-list-heading{flex-direction:column;align-items:flex-start;gap:10px}.pm-metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.pm-metric{padding:12px}.pm-metric strong{font-size:22px}}
 
+
+/* AI Orchestrator control-plane workspace */
+.orchestrator-workspace{padding:22px}
+.orchestrator-heading,.orchestrator-toolbar,.orchestrator-panel-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+.orchestrator-heading h2{margin:0 0 5px;font-size:20px}
+.orchestrator-heading .small,.orchestrator-toolbar .small{margin:0;max-width:720px}
+.orchestrator-toolbar{align-items:center;margin:18px 0 12px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:rgba(12,24,31,.42)}
+.orchestrator-status{min-height:18px;margin:10px 0;color:#c9d8dc}
+.orchestrator-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0}
+.orchestrator-metric{min-width:0;padding:15px;border:1px solid var(--line);border-radius:11px;background:rgba(12,24,31,.48)}
+.orchestrator-metric span,.orchestrator-metric small{display:block;color:var(--muted);font-size:11px}
+.orchestrator-metric strong{display:block;margin:8px 0 5px;color:var(--accent);font-size:24px;line-height:1.1;overflow-wrap:anywhere}
+.orchestrator-metric .orchestrator-state{font-size:18px;color:#e5ca8e}
+.orchestrator-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
+.orchestrator-panel{min-width:0;padding:16px;border:1px solid var(--line);border-radius:12px;background:rgba(12,24,31,.34)}
+.orchestrator-panel-heading{align-items:center;margin-bottom:12px}
+.orchestrator-panel-heading h3{margin:0 0 3px;color:#f1f6f4;font-size:14px}
+.orchestrator-panel-heading .small{margin:0}
+.orchestrator-list{display:grid;gap:8px}
+.orchestrator-item{padding:11px 12px;border:1px solid #30434d;border-radius:9px;background:#17262e}
+.orchestrator-item strong{display:block;color:#eaf3f0;font-size:12px}
+.orchestrator-item span{display:block;margin-top:4px;color:var(--muted);font-size:11px;overflow-wrap:anywhere}
+.orchestrator-footnote{margin:14px 0 0;padding:12px 14px;border-left:3px solid #8a6729;background:rgba(214,181,109,.06);color:#c9c4b6;font-size:11px;line-height:1.6}
+@media(max-width:760px){.orchestrator-workspace{padding:15px}.orchestrator-heading,.orchestrator-toolbar{flex-direction:column;align-items:flex-start}.orchestrator-metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.orchestrator-metric{padding:12px}.orchestrator-metric strong{font-size:21px}.orchestrator-columns{grid-template-columns:1fr}.orchestrator-panel{padding:13px}}
 </style>
 </head>
 <body>
@@ -193,15 +217,33 @@ details summary{color:#a9f1d1;cursor:pointer;font-size:12px}
 </table>
 </div>
 
-<div class="section" id="orchestrator">
-<h2>NexBit AI Agency Orchestrator</h2>
-<p class="small">Multi-project control plane. It reports the deployed capability registry and project records. Registry status is not a live health probe and does not mean an agent has executed a task.</p>
-<div class="form-actions">
-<button type="button" id="checkOrchestrator">Refresh Agency System Status</button>
+<div class="section orchestrator-workspace" id="orchestrator">
+<div class="orchestrator-heading">
+  <div><p class="pm-eyebrow">Multi-project control plane</p><h2>NexBit AI Agency Orchestrator</h2><p class="small">Review configured agent capabilities and registered project routing from one control surface.</p></div>
+  <span class="pm-readonly-label">Read-only system check</span>
 </div>
-<p id="orchestratorStatus" class="small">System status has not been checked yet.</p>
-<div id="orchestratorAgents" class="small"></div>
-<div id="orchestratorProjects" class="small"></div>
+<div class="orchestrator-toolbar">
+  <p class="small">Registry metadata only. Agent execution health is not verified by this check.</p>
+  <button type="button" id="checkOrchestrator">Refresh Agency System Status</button>
+</div>
+<p id="orchestratorStatus" class="small orchestrator-status" role="status" aria-live="polite">System status has not been checked yet.</p>
+<div class="orchestrator-metrics" aria-label="Orchestrator summary">
+  <article class="orchestrator-metric"><span>Orchestrator version</span><strong id="orchestratorVersion">—</strong><small>Configured control plane</small></article>
+  <article class="orchestrator-metric"><span>Agent capabilities</span><strong id="orchestratorAgentCount">—</strong><small>Registry entries returned</small></article>
+  <article class="orchestrator-metric"><span>Registered projects</span><strong id="orchestratorProjectCount">—</strong><small>Project registry records</small></article>
+  <article class="orchestrator-metric"><span>Execution state</span><strong class="orchestrator-state">Not verified</strong><small>No agent task is run by this check</small></article>
+</div>
+<div class="orchestrator-columns">
+  <section class="orchestrator-panel" aria-labelledby="orchestratorAgentsTitle">
+    <div class="orchestrator-panel-heading"><div><h3 id="orchestratorAgentsTitle">Agent capability registry</h3><p class="small">Configured roles and availability metadata</p></div><span class="pm-readonly-label">Registry</span></div>
+    <div id="orchestratorAgents" class="orchestrator-list"><p class="small">No registry data loaded.</p></div>
+  </section>
+  <section class="orchestrator-panel" aria-labelledby="orchestratorProjectsTitle">
+    <div class="orchestrator-panel-heading"><div><h3 id="orchestratorProjectsTitle">Registered projects</h3><p class="small">Projects known to the control plane</p></div><span class="pm-readonly-label">Projects</span></div>
+    <div id="orchestratorProjects" class="orchestrator-list"><p class="small">No project data loaded.</p></div>
+  </section>
+</div>
+<p class="orchestrator-footnote">Safety boundary: refreshing this panel performs read-only registry checks. It does not dispatch tasks, generate code, modify projects, commit files, or deploy software.</p>
 </div>
 
 <div class="section pm-workspace" id="project-manager">
@@ -778,15 +820,20 @@ document.getElementById("checkOrchestrator").addEventListener("click",async()=>{
   if(healthResult.error||!healthResult.data||!healthResult.data.success)throw new Error(healthResult.data?.error||healthResult.error?.message||"Health check failed");
   if(projectResult.error||!projectResult.data||!projectResult.data.success)throw new Error(projectResult.data?.error||projectResult.error?.message||"Project registry unavailable");
   const health=healthResult.data;
-  const agentRows=(health.agents||[]).map(agent=>
-   "<li><strong>"+safe(agent.name)+"</strong> — "+safe(agent.status)+" · "+safe(agent.role)+"</li>"
+  const agentRecords=Array.isArray(health.agents)?health.agents:[];
+  const projectRecords=Array.isArray(projectResult.data.projects)?projectResult.data.projects:[];
+  document.getElementById("orchestratorVersion").textContent="v"+safe(health.version);
+  document.getElementById("orchestratorAgentCount").textContent=agentRecords.length;
+  document.getElementById("orchestratorProjectCount").textContent=projectRecords.length;
+  const agentRows=agentRecords.map(agent=>
+   "<article class='orchestrator-item'><strong>"+safe(agent.name)+"</strong><span>"+safe(agent.role)+" · Registry status: "+safe(agent.status)+"</span></article>"
   ).join("");
-  const projectRows=(projectResult.data.projects||[]).map(project=>
-   "<li><strong>"+safe(project.project_name)+"</strong> — "+safe(project.service_type)+" · "+safe(project.status)+"</li>"
+  const projectRows=projectRecords.map(project=>
+   "<article class='orchestrator-item'><strong>"+safe(project.project_name)+"</strong><span>"+safe(project.service_type)+" · "+safe(project.status)+"</span></article>"
   ).join("");
-  agents.innerHTML="<strong>Agent capability registry</strong><ul>"+(agentRows||"<li>No agents returned.</li>")+"</ul>";
-  projects.innerHTML="<strong>Registered projects ("+safe(projectResult.data.count)+")</strong><ul>"+(projectRows||"<li>No projects registered.</li>")+"</ul>";
-  status.textContent="Orchestrator v"+safe(health.version)+" is responding. Production deployment remains disabled.";
+  agents.innerHTML=agentRows||"<p class='small'>No agent capabilities are registered.</p>";
+  projects.innerHTML=projectRows||"<p class='small'>No projects are registered.</p>";
+  status.textContent="Orchestrator v"+safe(health.version)+" responded successfully. Registry data refreshed; agent runtime health was not tested. Production deployment remains disabled.";
  }catch(error){
   status.textContent="Orchestrator check failed: "+safe(error&&error.message?error.message:"Unexpected error");
  }finally{
