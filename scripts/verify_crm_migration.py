@@ -26,7 +26,7 @@ def main():
         raise SystemExit("\n".join(failures))
 
     sql = MIGRATION.read_text(encoding="utf-8")
-    checks = SECURITY_CHECKS.read_text(encoding="utf-8")
+    catalog_sql = SECURITY_CHECKS.read_text(encoding="utf-8")
 
     required = {
         "transaction begins": sql.lstrip().lower().startswith("begin;"),
@@ -46,7 +46,7 @@ def main():
         "activity history is insert-only for authenticated users": bool(
             re.search(r"grant\s+select\s*,\s*insert\s+on\s+table\s+public\.crm_activities\s+to\s+authenticated", sql, re.I)
         ),
-        "read-only catalog security checks included": "relrowsecurity" in checks and "has_table_privilege" in checks,
+        "read-only catalog security checks included": "relrowsecurity" in catalog_sql and "has_table_privilege" in catalog_sql,
         "no destructive table operations": not re.search(
             r"\b(drop\s+table|truncate\s+table|delete\s+from\s+public\.crm_|disable\s+row\s+level\s+security)\b",
             sql,
@@ -54,7 +54,7 @@ def main():
         ),
     }
 
-    for name, passed in checks.items():
+    for name, passed in required.items():
         print(f"{'PASS' if passed else 'FAIL'}: {name}")
         if not passed:
             failures.append(name)
