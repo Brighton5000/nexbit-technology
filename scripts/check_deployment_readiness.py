@@ -3,7 +3,7 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-PUBLIC_FILES = ["index.html", "admin.html", "dashboard.html"]
+PUBLIC_FILES = ["index.html", "admin.html", "dashboard.html", "crm.html"]
 HOST_CONFIGS = ["vercel.json", "netlify.toml", "firebase.json"]
 WORKFLOWS = ROOT / ".github" / "workflows"
 
