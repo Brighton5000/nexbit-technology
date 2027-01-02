@@ -1,11 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title desc">
-<title id="title">NexBit symbol</title>
-<desc id="desc">Emerald geometric N mark with digital pixel accents on a deep graphite background.</desc>
-<defs><linearGradient id="emerald" x1="12" y1="12" x2="112" y2="116" gradientUnits="userSpaceOnUse"><stop stop-color="#16C784"/><stop offset="1" stop-color="#087F5B"/></linearGradient></defs>
-<rect width="128" height="128" rx="30" fill="#101820"/>
-<path d="M20 100V27L66 78V27L101 66V91L66 52V105L20 54V100Z" fill="url(#emerald)"/>
-<path d="M101 66L116 49V73L101 91V66Z" fill="#16C784"/>
-<rect x="99" y="20" width="11" height="11" rx="2" fill="#16C784"/>
-<rect x="113" y="9" width="8" height="8" rx="1.5" fill="#16C784" opacity=".85"/>
-<rect x="114" y="37" width="7" height="7" rx="1.5" fill="#087F5B"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-labelledby="title desc">
+<title id="title">NexBit</title><desc id="desc">Angular emerald N monogram on deep graphite.</desc>
+<defs><linearGradient id="emerald" x1="8" y1="8" x2="88" y2="88" gradientUnits="userSpaceOnUse"><stop stop-color="#16C784"/><stop offset="1" stop-color="#087F5B"/></linearGradient></defs>
+<rect width="96" height="96" rx="22" fill="#101820"/>
+<path d="M13 77V19H32L64 56V19H83V77H64L32 40V77H13Z" fill="url(#emerald)"/>
+<path d="M64 56L83 77V56L64 40V56Z" fill="#16C784" opacity=".9"/>
 </svg>
