@@ -24,6 +24,39 @@ table{width:100%;border-collapse:collapse;min-width:680px}th,td{text-align:left;
 .inline-select{min-width:160px;padding:7px}.pill{display:inline-block;padding:4px 7px;background:#263943;border-radius:20px;font-size:11px}
  .brand-logo{display:block;width:200px;max-width:46vw;height:auto}.brand-link{display:inline-flex;background:transparent;padding:0;border:0}
 @media(max-width:600px){main{padding:12px}.panel{padding:12px}header{padding:12px}}
+
+/* NexBit CRM workspace system */
+:root{color-scheme:dark;--bg:#0d151c;--panel:#15232c;--panel-2:#1b2c36;--line:#2b414b;--green:#087f5b;--mint:#18bd8b;--muted:#aab7bf;--gold:#d6b56d;--radius:14px}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 15% -15%,#0c4938 0,transparent 34%),var(--bg);color:#f4f8f6;font:14px/1.55 Inter,Arial,sans-serif}
+header{position:sticky;top:0;z-index:20;padding:13px clamp(14px,3vw,34px);background:#111e26ed;backdrop-filter:blur(14px);border-bottom:1px solid #18bd8b55;display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+h1,h2{color:var(--mint);margin:0 0 12px;letter-spacing:-.02em}h1{font-size:22px}h2{font-size:17px}
+a,button{background:linear-gradient(135deg,#087f5b,#096c51);color:#fff;border:1px solid #18bd8b55;border-radius:9px;padding:10px 14px;text-decoration:none;cursor:pointer;font:600 13px Inter,Arial,sans-serif;transition:transform .15s ease,border-color .15s ease,background .15s ease}
+a:hover,button:hover{border-color:var(--mint);transform:translateY(-1px)}
+button:disabled{opacity:.5;cursor:wait;transform:none}.secondary{background:#263943;border-color:#40515b}
+main{max-width:1380px;margin:auto;padding:22px clamp(12px,3vw,34px) 50px}
+#message{color:#e9c879;min-height:22px;padding:10px 13px;background:#d6b56d12;border:1px solid #d6b56d30;border-radius:9px}
+.muted,.small{color:var(--muted)}.small{font-size:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin:18px 0 24px}
+.card,.panel{background:linear-gradient(155deg,#1a2a34,#14212a);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:0 12px 28px #0002}
+.card{position:relative;overflow:hidden}.card:after{content:"";position:absolute;inset:auto -25px -38px auto;width:100px;height:100px;border:1px solid #18bd8b20;border-radius:50%}
+.card strong{font-size:30px;color:var(--mint);letter-spacing:-.04em}
+.panel{margin:16px 0;overflow-x:auto;scroll-margin-top:88px}
+.panel h2{display:flex;align-items:center;gap:9px}.panel h2:before{content:"";width:4px;height:18px;border-radius:9px;background:var(--mint)}
+.forms{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}
+label{display:block;font-size:12px;font-weight:600;letter-spacing:.02em;color:#c3d0d5;margin:8px 0 5px}
+input,select,textarea{width:100%;padding:11px 12px;border:1px solid #3a505b;border-radius:8px;background:#0f1c24;color:#f4f8f6;font:inherit;min-height:42px}
+input:focus,select:focus,textarea:focus{outline:2px solid #18bd8b;outline-offset:1px;border-color:transparent}
+textarea{min-height:88px;resize:vertical}.wide{grid-column:1/-1}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+table{width:100%;border-collapse:collapse;min-width:680px;margin-top:14px}th,td{text-align:left;padding:12px;border-bottom:1px solid #2b414b;font-size:12px;vertical-align:top}th{color:var(--mint);font-size:11px;text-transform:uppercase;letter-spacing:.07em;background:#0e1a21}tbody tr:hover{background:#ffffff06}
+.inline-select{min-width:145px;padding:8px}.pill{display:inline-block;padding:5px 9px;background:#263943;border:1px solid #40515b;border-radius:20px;font-size:10px;letter-spacing:.04em}
+.brand-logo{display:block;width:200px;max-width:46vw;height:auto}.brand-link{display:inline-flex;background:transparent;padding:0;border:0}
+.crm-nav{position:sticky;top:75px;z-index:15;display:flex;gap:7px;overflow-x:auto;padding:10px clamp(12px,3vw,34px);background:#0d151cf2;border-bottom:1px solid #ffffff12;scrollbar-width:thin}
+.crm-nav a{white-space:nowrap;background:#192a33;border-color:#344b55;padding:8px 11px;font-size:11px;color:#d8e5e0}
+.crm-nav a:hover{background:#087f5b;color:white}
+@media(max-width:650px){main{padding:14px 11px 36px}.panel{padding:13px;margin:12px 0}.card{padding:15px}header{padding:11px 13px}.crm-nav{top:67px;padding:8px 11px}th,td{padding:9px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important}}
+
 </style>
 </head>
 <body>
@@ -31,8 +64,11 @@ table{width:100%;border-collapse:collapse;min-width:680px}th,td{text-align:left;
 <div><a class="brand-link" href="index.html" aria-label="NexBit home"><img class="brand-logo" src="assets/nexbit-logo.svg" alt="NexBit — Building Intelligent Technology"></a><div class="small">Client Relationship Management · Tanzania and international markets</div></div>
 <div class="actions"><a href="dashboard.html">Agency Dashboard</a><button id="logout" class="secondary">Sign out</button></div>
 </header>
+<nav class="crm-nav" aria-label="CRM workspace sections">
+<a href="#pipeline">Sales pipeline</a><a href="#organizations">Organizations</a><a href="#contacts">Contacts</a><a href="#leads">New lead</a><a href="#opportunities">Opportunities</a><a href="#followups">Follow-ups</a><a href="#activities">Activity history</a>
+</nav>
 <main>
-<p id="message">Checking secure admin session…</p>
+<p id="message" role="status" aria-live="polite">Checking secure admin session…</p>
 <div class="grid">
 <div class="card"><div class="muted">Total leads</div><strong id="leadCount">—</strong></div>
 <div class="card"><div class="muted">Open opportunities</div><strong id="oppCount">—</strong></div>
@@ -40,7 +76,7 @@ table{width:100%;border-collapse:collapse;min-width:680px}th,td{text-align:left;
 <div class="card"><div class="muted">Overdue follow-ups</div><strong id="overdueCount">—</strong></div>
 </div>
 
-<section class="panel">
+<section class="panel" id="organizations">
 <h2>Organizations</h2>
 <form id="organizationForm" class="forms">
 <div><label for="orgName">Organization name *</label><input id="orgName" maxlength="200" required></div>
@@ -51,7 +87,7 @@ table{width:100%;border-collapse:collapse;min-width:680px}th,td{text-align:left;
 </form>
 <table><thead><tr><th>Organization</th><th>Website</th><th>Country</th><th>Industry</th></tr></thead><tbody id="organizationsTable"><tr><td colspan="4">Loading…</td></tr></tbody></table>
 </section>
-<section class="panel">
+<section class="panel" id="contacts">
 <h2>Contacts</h2>
 <form id="contactForm" class="forms">
 <div><label for="contactName">Full name *</label><input id="contactName" maxlength="200" required></div>
@@ -65,7 +101,7 @@ table{width:100%;border-collapse:collapse;min-width:680px}th,td{text-align:left;
 </form>
 <table><thead><tr><th>Contact</th><th>Organization</th><th>Email</th><th>Phone</th><th>Role</th></tr></thead><tbody id="contactsTable"><tr><td colspan="5">Loading…</td></tr></tbody></table>
 </section>
-<section class="panel">
+<section class="panel" id="leads">
 <h2>Add a lead</h2>
 <p class="small">Record a potential customer. This form saves internal CRM data only; it does not send emails, SMS, or WhatsApp messages.</p>
 <form id="leadForm" class="forms">
@@ -86,12 +122,12 @@ table{width:100%;border-collapse:collapse;min-width:680px}th,td{text-align:left;
 </form>
 </section>
 
-<section class="panel">
+<section class="panel" id="pipeline">
 <h2>Sales pipeline</h2>
 <table><thead><tr><th>Lead</th><th>Service</th><th>Country</th><th>Stage</th><th>Value</th><th>Created</th></tr></thead><tbody id="leadsTable"><tr><td colspan="6">Loading…</td></tr></tbody></table>
 </section>
 
-<section class="panel">
+<section class="panel" id="opportunities">
 <h2>Add an opportunity</h2>
 <form id="opportunityForm" class="forms">
 <div><label for="oppLead">Lead *</label><select id="oppLead" required><option value="">Select lead</option></select></div>
@@ -106,7 +142,7 @@ table{width:100%;border-collapse:collapse;min-width:680px}th,td{text-align:left;
 <table><thead><tr><th>Opportunity</th><th>Lead</th><th>Service</th><th>Stage</th><th>Amount</th><th>Action</th></tr></thead><tbody id="opportunitiesTable"><tr><td colspan="6">Loading…</td></tr></tbody></table>
 </section>
 
-<section class="panel">
+<section class="panel" id="followups">
 <h2>Schedule a follow-up</h2>
 <form id="followupForm" class="forms">
 <div><label for="followLead">Lead *</label><select id="followLead" required><option value="">Select lead</option></select></div>
@@ -118,7 +154,7 @@ table{width:100%;border-collapse:collapse;min-width:680px}th,td{text-align:left;
 <table><thead><tr><th>Reminder</th><th>Lead</th><th>Due</th><th>Status</th><th>Action</th></tr></thead><tbody id="followupsTable"><tr><td colspan="5">Loading…</td></tr></tbody></table>
 </section>
 
-<section class="panel">
+<section class="panel" id="activities">
 <h2>Log an activity</h2>
 <form id="activityForm" class="forms">
 <div><label for="activityLead">Lead *</label><select id="activityLead" required><option value="">Select lead</option></select></div>
