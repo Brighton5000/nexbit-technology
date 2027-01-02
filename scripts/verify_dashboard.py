@@ -79,6 +79,17 @@ def main():
         'id="projects"',
         'id="orchestrator"',
         'id="project-manager"',
+        'id="pmProjectsCount"',
+        'id="pmDraftsCount"',
+        'id="pmApprovedCount"',
+        'id="pmTasksCount"',
+        'class="pm-workspace"',
+        'class="pm-metrics"',
+        'class="pm-safety-pill"',
+        'class="pm-table"',
+        'function renderAiProjectManager(projects,plans,tasks)',
+        'class="pm-status-approved"',
+        'class="pm-status-draft"',
         'id="engineering"',
         'id="services"',
         'aria-live="polite"',
@@ -94,6 +105,7 @@ def main():
 
     print(f"PASS: {len(scripts)} inline JavaScript block(s) passed Node syntax checks.")
     print("PASS: Agency task allowlist, dispatch, unique request ID and Quality Gate hooks found.")
+    print("PASS: Project Manager summary metrics, plan queue and approval-state presentation found.")
     print("LIMIT: Static checks only; no authenticated Supabase runtime test or deployment.")
 
 
