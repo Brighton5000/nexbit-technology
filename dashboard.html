@@ -3,13 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>NexBit Admin Dashboard</title>
+<title>NexBit | Agency Operations</title>
+<link rel="icon" type="image/svg+xml" href="assets/nexbit-mark.svg">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#101820;color:#fff;font-family:Arial,sans-serif}
 header{padding:18px;background:#19252e;border-bottom:1px solid #087f5b;display:flex;justify-content:space-between;align-items:center}
-h1{color:#18bd8b;font-size:22px;margin:0}
+h1{color:#18bd8b;font-size:22px;margin:0}.brand-logo{display:block;width:210px;max-width:48vw;height:auto}
 h2{color:#18bd8b;font-size:18px}
 button,input,textarea,select{padding:11px;border:0;border-radius:6px;font:inherit}
 button{background:#087f5b;color:white;cursor:pointer}
@@ -40,7 +41,7 @@ th{color:#18bd8b}
 <body>
 
 <header>
-<h1>NexBit Admin</h1>
+<a href="index.html" aria-label="NexBit home"><img class="brand-logo" src="assets/nexbit-logo.svg" alt="NexBit — Building Intelligent Technology"></a>
 <div class="form-actions"><a href="crm.html" style="display:inline-block;padding:11px 14px;background:#087f5b;color:#fff;text-decoration:none;border-radius:6px;margin-right:8px">Open CRM</a><button id="logout">Sign Out</button></div>
 </header>
 
