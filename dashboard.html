@@ -189,6 +189,7 @@ details summary{color:#a9f1d1;cursor:pointer;font-size:12px}
     <a href="#overview"><span class="nav-dot"></span>Overview</a>
     <a href="#requests"><span class="nav-dot"></span>Client requests</a>
     <a href="#projects"><span class="nav-dot"></span>Projects</a>
+    <a href="#agency-operations"><span class="nav-dot"></span>Agency HQ Summary</a>
     <a href="#orchestrator"><span class="nav-dot"></span>AI Orchestrator</a>
     <a href="#project-manager"><span class="nav-dot"></span>Project Manager</a>
     <a href="#engineering"><span class="nav-dot"></span>AI Engineering</a>
@@ -434,7 +435,7 @@ async function loadAgencyHqSummary(){
   const taskStatuses=data.tasks?.statuses||{};
   document.getElementById("agencySummaryBreakdown").textContent=
    "Plans: "+Object.entries(planStatuses).map(([key,value])=>key+" "+value).join(" · ")+
-   "\\nTasks: "+Object.entries(taskStatuses).map(([key,value])=>key+" "+value).join(" · ");
+   "\nTasks: "+Object.entries(taskStatuses).map(([key,value])=>key+" "+value).join(" · ");
   const audit=Array.isArray(data.recent_audit)?data.recent_audit:[];
   document.getElementById("agencyRecentAudit").innerHTML=audit.length?audit.map(item=>
    "<article class='agency-audit-item'><strong>"+safe(item.action)+"</strong><span>"+
