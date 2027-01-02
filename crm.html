@@ -65,7 +65,7 @@ table{width:100%;border-collapse:collapse;min-width:680px;margin-top:14px}th,td{
 <div class="actions"><a href="dashboard.html">Agency Dashboard</a><button id="logout" class="secondary">Sign out</button></div>
 </header>
 <nav class="crm-nav" aria-label="CRM workspace sections">
-<a href="#pipeline">Sales pipeline</a><a href="#organizations">Organizations</a><a href="#contacts">Contacts</a><a href="#leads">New lead</a><a href="#opportunities">Opportunities</a><a href="#followups">Follow-ups</a><a href="#activities">Activity history</a>
+<a href="#clientOnboarding">Proposal Studio</a><a href="#pipeline">Sales pipeline</a><a href="#organizations">Organizations</a><a href="#contacts">Contacts</a><a href="#leads">New lead</a><a href="#opportunities">Opportunities</a><a href="#followups">Follow-ups</a><a href="#activities">Activity history</a>
 </nav>
 <main>
 <p id="message" role="status" aria-live="polite">Checking secure admin session…</p>
@@ -80,6 +80,28 @@ table{width:100%;border-collapse:collapse;min-width:680px;margin-top:14px}th,td{
 <h2>Website project requests</h2>
 <p class="muted">Requests submitted through the NexBit website. Convert a request once to create its linked CRM lead.</p>
 <table><thead><tr><th>Client / details</th><th>Service</th><th>Country / currency</th><th>Budget</th><th>Status</th><th>Submitted</th><th>Action</th></tr></thead><tbody id="requestsTable"><tr><td colspan="7">Loading…</td></tr></tbody></table>
+</section>
+
+<section class="panel" id="clientOnboarding">
+<h2>Client onboarding · Proposal Studio</h2>
+<p class="small">Prepare a project proposal from a CRM lead. This tool creates a local draft for review; it does not send an email, issue an invoice, accept a contract or collect payment.</p>
+<div class="forms">
+<div><label for="proposalLead">Client / CRM lead *</label><select id="proposalLead" required><option value="">Select a lead</option></select></div>
+<div><label for="proposalRef">Proposal reference</label><input id="proposalRef" maxlength="40" placeholder="NB-PROP-001"></div>
+<div><label for="proposalTitle">Project title *</label><input id="proposalTitle" maxlength="180" required placeholder="e.g. Customer service AI agent"></div>
+<div><label for="proposalCurrency">Quote currency *</label><input id="proposalCurrency" maxlength="3" required placeholder="USD / TZS / GBP"></div>
+<div><label for="proposalAmount">Proposed project fee *</label><input id="proposalAmount" type="number" min="0" step="0.01" required></div>
+<div><label for="proposalValidity">Offer validity (days)</label><input id="proposalValidity" type="number" min="1" max="90" value="14"></div>
+<div><label for="proposalTimeline">Estimated delivery timeline</label><input id="proposalTimeline" maxlength="120" placeholder="e.g. 4–6 weeks after kickoff"></div>
+<div><label for="proposalPayment">Payment milestones</label><input id="proposalPayment" maxlength="300" placeholder="e.g. 40% kickoff, 40% staging, 20% handover"></div>
+<div class="wide"><label for="proposalSummary">Client objectives / project summary *</label><textarea id="proposalSummary" maxlength="5000" required placeholder="Describe the problem and intended outcome."></textarea></div>
+<div class="wide"><label for="proposalDeliverables">Deliverables and scope *</label><textarea id="proposalDeliverables" maxlength="6000" required placeholder="List features, integrations, platforms and deliverables included."></textarea></div>
+<div class="wide"><label for="proposalAssumptions">Assumptions, exclusions and client responsibilities</label><textarea id="proposalAssumptions" maxlength="4000" placeholder="List third-party costs, content/access the client must provide, and exclusions."></textarea></div>
+</div>
+<div class="actions"><button id="generateProposal" type="button">Generate proposal draft</button><button id="copyProposal" class="secondary" type="button" disabled>Copy proposal</button><button id="downloadProposal" class="secondary" type="button" disabled>Download .txt</button></div>
+<p id="proposalStatus" class="small" role="status" aria-live="polite">Drafts are not stored in the CRM database.</p>
+<label for="proposalOutput">Generated proposal — review before sharing</label>
+<textarea id="proposalOutput" class="wide" maxlength="20000" style="min-height:420px" placeholder="Your proposal draft will appear here." readonly></textarea>
 </section>
 <section class="panel" id="organizations">
 <h2>Organizations</h2>
@@ -228,6 +250,10 @@ async function loadCRM(){
  el("requestsTable").innerHTML=websiteRequests.length?websiteRequests.map(r=>'<tr><td><strong>'+safe(r.client_name)+'</strong><div class="small">'+safe(r.client_email)+'</div><div class="small">'+safe(r.client_phone)+'</div><details><summary>Project details</summary><div>'+safe(r.project_details)+'</div></details></td><td>'+safe(r.service_type)+'</td><td>'+safe(r.country_code)+' · '+safe(r.currency_code)+'<div class="small">'+safe(r.preferred_language)+' · '+safe(r.timezone)+'</div></td><td>'+safe(r.estimated_budget)+'</td><td>'+safe(r.status)+'</td><td>'+safe(date(r.created_at))+'</td><td>'+(r.status==="converted"?'<span class="pill">Lead created</span>':r.status==="rejected"?'—':'<button class="convert-request" data-id="'+safe(r.id)+'">Convert to lead</button>')+'</td></tr>').join(""):'<tr><td colspan="7">No website requests yet.</td></tr>';
  organizations=orgResult.data||[];contacts=contactResult.data||[];leads=leadResult.data||[];opportunities=oppResult.data||[];
  fillOrganizationSelectors();
+ const proposalSelect=el("proposalLead");
+ const proposalCurrent=proposalSelect.value;
+ proposalSelect.innerHTML='<option value="">Select a lead</option>'+leads.map(l=>'<option value="'+safe(l.id)+'">'+safe(l.lead_name)+' · '+safe(l.country_code||"")+'</option>').join("");
+ if(leads.some(l=>l.id===proposalCurrent))proposalSelect.value=proposalCurrent;
  const orgById=new Map(organizations.map(o=>[o.id,o]));
  el("organizationsTable").innerHTML=organizations.length?organizations.map(o=>'<tr><td>'+safe(o.name)+'</td><td>'+safe(o.website)+'</td><td>'+safe(o.country_code)+'</td><td>'+safe(o.industry)+'</td></tr>').join(""):'<tr><td colspan="4">No organizations recorded yet.</td></tr>';
  el("contactsTable").innerHTML=contacts.length?contacts.map(c=>'<tr><td>'+safe(c.full_name)+'</td><td>'+safe(orgById.get(c.organization_id)?.name||"Independent")+'</td><td>'+safe(c.email)+'</td><td>'+safe(c.phone)+'</td><td>'+safe(c.job_title)+'</td></tr>').join(""):'<tr><td colspan="5">No contacts recorded yet.</td></tr>';
@@ -245,6 +271,64 @@ async function loadCRM(){
  el("activitiesTable").innerHTML=activities.length?activities.map(a=>'<tr><td>'+safe(date(a.occurred_at))+'</td><td>'+safe(leadById.get(a.lead_id)?.lead_name||"Lead")+'</td><td>'+safe(a.activity_type)+'</td><td>'+safe(a.subject)+'</td><td>'+safe(a.body)+'</td></tr>').join(""):'<tr><td colspan="5">No activity recorded yet.</td></tr>';
  say("CRM connected. "+leads.length+" leads loaded. No messages were sent.");
 }
+
+let latestProposal="";
+function proposalText(value){return String(value||"").trim();}
+function generateProposalDraft(){
+ const lead=leads.find(item=>item.id===el("proposalLead").value);
+ const title=proposalText(el("proposalTitle").value),currency=proposalText(el("proposalCurrency").value).toUpperCase();
+ const amount=el("proposalAmount").value,summary=proposalText(el("proposalSummary").value),deliverables=proposalText(el("proposalDeliverables").value);
+ if(!lead||!title||!currency||!amount||!summary||!deliverables){el("proposalStatus").textContent="Select a lead and complete all required proposal fields.";return;}
+ if(!/^[A-Z]{3}$/.test(currency)){el("proposalStatus").textContent="Currency must be a three-letter code, for example USD, TZS or GBP.";return;}
+ const validity=Math.min(90,Math.max(1,Number(el("proposalValidity").value)||14));
+ const ref=proposalText(el("proposalRef").value)||"NB-PROP-DRAFT";
+ const today=new Date();
+ const expiry=new Date(today.getTime()+validity*86400000);
+ const fmt=d=>d.toISOString().slice(0,10);
+ const money=new Intl.NumberFormat(undefined,{style:"currency",currency,maximumFractionDigits:2}).format(Number(amount));
+ latestProposal=[
+ "NEXBIT AI AGENCY","BUILDING INTELLIGENT TECHNOLOGY","PROJECT PROPOSAL — DRAFT",
+ "", "Reference: "+ref,"Prepared: "+fmt(today),"Valid until: "+fmt(expiry),
+ "Prepared for: "+lead.lead_name,
+ "Client email: "+(lead.email||"Not provided"),
+ "Country: "+(lead.country_code||"Not specified"),
+ "Service: "+(lead.service_interest||"Not specified"),
+ "", "1. PROJECT TITLE",title,
+ "", "2. CLIENT OBJECTIVES",summary,
+ "", "3. PROPOSED SCOPE AND DELIVERABLES",deliverables,
+ "", "4. DELIVERY TIMELINE",proposalText(el("proposalTimeline").value)||"To be agreed in the final project plan.",
+ "", "5. PROJECT FEE",money,
+ "Billing currency: "+currency,
+ "Taxes, third-party subscriptions, hosting, payment-provider fees and other external costs: to be itemized and agreed in writing before commitment.",
+ "", "6. PAYMENT MILESTONES",proposalText(el("proposalPayment").value)||"To be agreed in the final signed project agreement.",
+ "", "7. ASSUMPTIONS, EXCLUSIONS AND CLIENT RESPONSIBILITIES",proposalText(el("proposalAssumptions").value)||"To be confirmed in writing before project kickoff.",
+ "", "8. ACCEPTANCE AND NEXT STEPS",
+ "This document is a non-binding draft for discussion. No work begins and no payment is due solely because this draft has been generated. The parties must approve a final scope, schedule, payment terms, intellectual-property terms, cancellation/refund terms and applicable legal agreement in writing.",
+ "", "Prepared by NexBit AI Agency",
+ "Contact: [Insert verified NexBit business email and contact details]",
+ "", "CONFIDENTIAL — prepared for the named prospective client."
+ ].join("\n");
+ el("proposalOutput").value=latestProposal;
+ el("copyProposal").disabled=false;el("downloadProposal").disabled=false;
+ el("proposalStatus").textContent="Proposal draft generated. Review all details and obtain approval before sharing.";
+}
+el("generateProposal").addEventListener("click",generateProposalDraft);
+el("copyProposal").addEventListener("click",async()=>{
+ if(!latestProposal)return;
+ try{await navigator.clipboard.writeText(latestProposal);el("proposalStatus").textContent="Proposal copied to clipboard.";}
+ catch{el("proposalOutput").focus();el("proposalOutput").select();el("proposalStatus").textContent="Clipboard access unavailable. Select and copy the text manually.";}
+});
+el("downloadProposal").addEventListener("click",()=>{
+ if(!latestProposal)return;
+ const blob=new Blob([latestProposal],{type:"text/plain;charset=utf-8"});
+ const url=URL.createObjectURL(blob),a=document.createElement("a");
+ a.href=url;a.download="NexBit-Proposal-Draft.txt";a.click();URL.revokeObjectURL(url);
+});
+el("proposalLead").addEventListener("change",()=>{
+ const lead=leads.find(item=>item.id===el("proposalLead").value);if(!lead)return;
+ if(!el("proposalTitle").value)el("proposalTitle").value=lead.service_interest||"Proposed project";
+ if(!el("proposalSummary").value)el("proposalSummary").value=lead.notes||"Project objectives to be confirmed with the client.";
+});
 el("organizationForm").addEventListener("submit",async event=>{
  event.preventDefault();const country=el("orgCountry").value.trim().toUpperCase();if(country&&!/^[A-Z]{2}$/.test(country)){say("Country code must contain two letters.");return;}
  const payload={name:el("orgName").value.trim(),website:el("orgWebsite").value.trim()||null,country_code:country||null,industry:el("orgIndustry").value.trim()||null};
