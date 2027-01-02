@@ -71,7 +71,7 @@ def main():
         'id="aiTasksCount"',
         'id="aiTasksCompletedCount"',
         'id="aiTasksAttentionCount"',
-        'db.from("ai_project_tasks").select("id, plan_id, status")',
+        'db.from("ai_project_tasks").select("id,plan_id,status")',
     ]
     missing = [marker for marker in required if marker not in html]
     if missing:
