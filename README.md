@@ -64,7 +64,7 @@ The internal Agency HQ is tracked as a separate NexBit-owned project. It is not 
 - `ai-mobile-engineer`: separate restricted mobile-engineering workflow for the retail app repository.
 - `ai-orchestrator` v6: admin-authenticated multi-project health, project listing and read-only plan preview.
 - `ai-task-dispatch` v3: admin-authenticated, allowlisted Agency HQ proposal dispatch with an idempotency record; currently enabled for the Agency operations dashboard task and never applies or deploys code.
-- `ai-quality-gate` v2: admin-authenticated static pre-review of stored software/mobile proposals for scope, expiry, content integrity and selected secret/risky-code patterns.
+- `ai-quality-gate` v5: admin-authenticated static pre-review of stored software/mobile proposals for scope, expiry, content integrity and selected secret/risky-code patterns; supports modern Supabase publishable/secret keys with legacy fallback.
 
 ### Agency task dispatch — limited pilot
 
@@ -164,7 +164,10 @@ The client portal now has a project-progress section backed by three read-only d
 - Dispatch history is read through the admin-only Edge Function because `ai_task_dispatches` has RLS enabled and no browser-role policies; service-role access is used only server-side.
 - Dispatch request IDs are unique. Replays return the existing result and do not send a second engineer request. An uncertain dispatch remains locked for manual reconciliation.
 - The AI engineer creates a stored proposal. It does not change task status, apply code, merge to `main`, or deploy. Applying a proposal remains a separate administrator action.
-- The new `agent-dispatch.html` page is linked from Agency HQ navigation. Dispatch requires a deliberate administrator click and confirmation because provider usage may consume credits.
+- The new `agent-dispatch.html` page is linked from Agency HQ navigation.
+- The Agent Dispatch Center dispatch-history cards now expose **Run static Quality Gate** for generated software proposals. Results include blockers/warnings, SHA-256 integrity status, and explicit limitations. This review does not generate AI code, approve, apply, merge, or deploy a proposal.
+- The dispatch page calls `ai-quality-gate` directly using the proposal ID stored by the server. It does not accept proposal content from the browser.
+ Dispatch requires a deliberate administrator click and confirmation because provider usage may consume credits.
 
 ### API key compatibility
 - `ai-task-dispatch` and `client-project-progress` read modern `SUPABASE_SECRET_KEYS` / `SUPABASE_PUBLISHABLE_KEYS` first, with legacy environment variables as temporary fallback.
