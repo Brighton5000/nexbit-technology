@@ -449,6 +449,47 @@ button:disabled {
       <input id="clientPhone" name="client_phone" type="tel" autocomplete="tel" required minlength="7" maxlength="25" pattern="[+0-9() -]{7,25}" placeholder="+255 7XX XXX XXX">
     </label>
 
+    <div class="grid" style="margin-top:0;">
+      <label>Country code (ISO 3166-1 alpha-2)
+        <input id="clientCountry" name="country_code" required minlength="2" maxlength="2" pattern="[A-Za-z]{2}" autocomplete="country" placeholder="TZ">
+      </label>
+      <label>Currency
+        <select id="clientCurrency" name="currency_code" required>
+          <option value="USD">USD — US Dollar</option>
+          <option value="TZS">TZS — Tanzanian Shilling</option>
+          <option value="KES">KES — Kenyan Shilling</option>
+          <option value="UGX">UGX — Ugandan Shilling</option>
+          <option value="RWF">RWF — Rwandan Franc</option>
+          <option value="NGN">NGN — Nigerian Naira</option>
+          <option value="GHS">GHS — Ghanaian Cedi</option>
+          <option value="ZAR">ZAR — South African Rand</option>
+          <option value="GBP">GBP — British Pound</option>
+          <option value="EUR">EUR — Euro</option>
+          <option value="CAD">CAD — Canadian Dollar</option>
+          <option value="AUD">AUD — Australian Dollar</option>
+          <option value="INR">INR — Indian Rupee</option>
+          <option value="JPY">JPY — Japanese Yen</option>
+          <option value="SGD">SGD — Singapore Dollar</option>
+          <option value="AED">AED — UAE Dirham</option>
+          <option value="CHF">CHF — Swiss Franc</option>
+          <option value="Other">Other / Not listed</option>
+        </select>
+      </label>
+      <label>Preferred language
+        <select id="clientLanguage" name="preferred_language">
+          <option value="en">English</option>
+          <option value="sw">Kiswahili</option>
+          <option value="fr">Français</option>
+          <option value="es">Español</option>
+          <option value="de">Deutsch</option>
+          <option value="pt">Português</option>
+          <option value="ar">العربية</option>
+          <option value="zh">中文</option>
+          <option value="ja">日本語</option>
+        </select>
+      </label>
+    </div>
+
     <label>What do you want us to build?
       <select id="projectType" required>
         <option value="">Choose a service</option>
@@ -464,17 +505,9 @@ button:disabled {
       <textarea id="projectDetails" required minlength="5" maxlength="5000" rows="5" placeholder="Explain your idea and what the system should do..."></textarea>
     </label>
 
-    <label>Estimated Budget
-      <select id="projectBudget" required>
-        <option value="">Choose your budget</option>
-        <option>TSh 250,000 – 500,000</option>
-        <option>TSh 500,000 – 1,000,000</option>
-        <option>TSh 1,000,000 – 3,000,000</option>
-        <option>TSh 3,000,000 – 5,000,000</option>
-        <option>TSh 5,000,000+</option>
-        <option>Not decided yet</option>
-      </select>
-      <small style="display:block;color:#aab5b1;font-weight:400;line-height:1.5;">NexBit project budgets start at TSh 250,000. The final quotation depends on project scope, features, integrations, security requirements and delivery complexity. Selecting a budget is an estimate, not a fixed price.</small>
+    <label>Estimated Budget (optional)
+      <input id="projectBudget" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Enter an amount in your selected currency">
+      <small style="display:block;color:#aab5b1;font-weight:400;line-height:1.5;">Enter your approximate budget in the currency selected above. You may leave this blank if undecided. The final quotation is based on project scope, features, integrations, security requirements, delivery complexity and the applicable market. This is an estimate, not a fixed price.</small>
     </label>
 
     <button id="submitRequestButton" type="submit" class="btn primary" style="border:0;cursor:pointer;">
@@ -558,7 +591,17 @@ requestForm.addEventListener("submit", async function(event) {
   const phone = document.getElementById("clientPhone").value.trim();
   const type = document.getElementById("projectType").value;
   const details = document.getElementById("projectDetails").value.trim();
-  const budget = document.getElementById("projectBudget").value;
+  const budget = document.getElementById("projectBudget").value.trim();
+  const country = document.getElementById("clientCountry").value.trim().toUpperCase();
+  const currency = document.getElementById("clientCurrency").value;
+  const language = document.getElementById("clientLanguage").value;
+  const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+
+  if (!/^[A-Z]{2}$/.test(country)) {
+    message.textContent = "Enter a valid two-letter country code, for example TZ or US.";
+    message.style.color = "#ff6b6b";
+    return;
+  }
 
   button.disabled = true;
   button.textContent = "Submitting...";
@@ -574,7 +617,11 @@ requestForm.addEventListener("submit", async function(event) {
         client_phone: phone,
         service_type: type,
         project_details: details,
-        estimated_budget: budget,
+        estimated_budget: budget ? Number(budget).toString() + " " + currency : "Not decided yet",
+        country_code: country,
+        currency_code: currency,
+        preferred_language: language,
+        timezone: timezone,
         status: "new"
       }]);
 
@@ -593,6 +640,39 @@ requestForm.addEventListener("submit", async function(event) {
   button.disabled = false;
   button.textContent = "Submit Project Request ↗";
 });
+
+// International defaults: browser locale and timezone are hints; customers can change them.
+(function () {
+  const country = document.getElementById("clientCountry");
+  const currency = document.getElementById("clientCurrency");
+  const language = document.getElementById("clientLanguage");
+  const region = (new Intl.Locale(navigator.language || "en").region || "").toUpperCase();
+  const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
+  const timezoneCountry = {
+    "Africa/Dar_es_Salaam":"TZ","Africa/Nairobi":"KE","Africa/Kampala":"UG",
+    "Africa/Kigali":"RW","Africa/Lagos":"NG","Africa/Accra":"GH",
+    "Africa/Johannesburg":"ZA","Europe/London":"GB","Europe/Paris":"FR",
+    "Europe/Berlin":"DE","Europe/Madrid":"ES","Europe/Rome":"IT",
+    "America/New_York":"US","America/Chicago":"US","America/Los_Angeles":"US",
+    "America/Toronto":"CA","Australia/Sydney":"AU","Asia/Kolkata":"IN",
+    "Asia/Tokyo":"JP","Asia/Singapore":"SG","Asia/Dubai":"AE","Europe/Zurich":"CH"
+  };
+  const detectedCountry = region || timezoneCountry[timezone] || "";
+  const countryCurrency = {
+    TZ:"TZS",KE:"KES",UG:"UGX",RW:"RWF",NG:"NGN",GH:"GHS",ZA:"ZAR",
+    GB:"GBP",US:"USD",CA:"CAD",AU:"AUD",IN:"INR",JP:"JPY",SG:"SGD",
+    AE:"AED",CH:"CHF",FR:"EUR",DE:"EUR",ES:"EUR",IT:"EUR",NL:"EUR",
+    PT:"EUR",IE:"EUR",BE:"EUR",AT:"EUR",FI:"EUR"
+  };
+  country.value = detectedCountry;
+  if (countryCurrency[detectedCountry]) currency.value = countryCurrency[detectedCountry];
+  const languageCode = (navigator.language || "en").split("-")[0].toLowerCase();
+  if ([...language.options].some(option => option.value === languageCode)) language.value = languageCode;
+  country.addEventListener("change", () => {
+    country.value = country.value.trim().toUpperCase();
+    if (countryCurrency[country.value]) currency.value = countryCurrency[country.value];
+  });
+})();
 
 // NEXBIT AI CHATBOT
 
