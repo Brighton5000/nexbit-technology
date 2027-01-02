@@ -3,13 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>NexBit Admin Dashboard</title>
+<title>NexBit | Agency Operations</title>
+<link rel="icon" type="image/svg+xml" href="assets/nexbit-mark.svg">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#101820;color:#fff;font-family:Arial,sans-serif}
 header{padding:18px;background:#19252e;border-bottom:1px solid #087f5b;display:flex;justify-content:space-between;align-items:center}
-h1{color:#18bd8b;font-size:22px;margin:0}
+h1{color:#18bd8b;font-size:22px;margin:0}.brand-logo{display:block;width:250px;max-width:48vw;height:auto}
 h2{color:#18bd8b;font-size:18px}
 button,input,textarea,select{padding:11px;border:0;border-radius:6px;font:inherit}
 button{background:#087f5b;color:white;cursor:pointer}
@@ -35,29 +36,215 @@ th{color:#18bd8b}
 .secondary{background:#40515b}
 .form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
 .form-actions{display:flex;gap:8px;flex-wrap:wrap}
+
+:root{color-scheme:dark;--bg:#101820;--surface:#19252e;--line:#2d414c;--green:#087f5b;--accent:#16c784;--text:#f4f7f8;--muted:#aab7bf}
+*{box-sizing:border-box}
+body{background:radial-gradient(ellipse at 72% -15%,rgba(22,199,132,.09),transparent 42%),var(--bg);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;line-height:1.5}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+header{position:sticky;top:0;z-index:20;min-height:78px;padding:14px 26px;background:rgba(16,24,32,.95);backdrop-filter:blur(14px);border-bottom:1px solid var(--line);gap:18px}
+.header-actions{display:flex;align-items:center;gap:10px}
+.header-link{display:inline-flex;align-items:center;padding:10px 15px;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--text);text-decoration:none;font-size:13px;font-weight:650}
+.header-link:hover{border-color:var(--accent);background:#20372f}
+.workspace{display:grid;grid-template-columns:238px minmax(0,1fr);min-height:calc(100vh - 78px)}
+.sidebar{position:sticky;top:78px;align-self:start;height:calc(100vh - 78px);padding:24px 14px;border-right:1px solid var(--line);background:rgba(16,24,32,.55);display:flex;flex-direction:column;gap:22px}
+.sidebar-label{padding:0 12px;color:#71838d;font-size:10px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase}
+.sidebar-nav{display:grid;gap:5px}
+.sidebar-nav a{display:flex;align-items:center;gap:11px;padding:11px 12px;border-radius:9px;color:#c0cbd0;text-decoration:none;font-size:13px;font-weight:600}
+.sidebar-nav a:hover,.sidebar-nav a:focus-visible{background:#20372f;color:#fff}
+.nav-dot{width:7px;height:7px;border-radius:50%;background:#60727b;flex:0 0 auto}
+.sidebar-nav a:hover .nav-dot{background:var(--accent)}
+.sidebar-note{margin-top:auto;padding:14px;border:1px solid var(--line);border-radius:12px;background:linear-gradient(145deg,#192d2a,#19252e)}
+.sidebar-note strong{display:block;font-size:12px;color:#e8f5ef}
+.sidebar-note span{display:block;margin-top:5px;color:var(--muted);font-size:11px;line-height:1.5}
+main{width:100%;max-width:1500px;padding:30px clamp(18px,3vw,46px) 60px;margin:0 auto}
+.page-heading{display:flex;justify-content:space-between;align-items:flex-end;gap:18px;margin-bottom:22px}
+.page-eyebrow{margin:0 0 7px;color:var(--accent);font-size:11px;font-weight:800;letter-spacing:1.8px;text-transform:uppercase}
+.page-heading h1{color:#fff;font-size:clamp(25px,3vw,34px);letter-spacing:-1.1px;line-height:1.15}
+.page-subtitle{margin:8px 0 0;color:var(--muted);font-size:13px}
+.live-pill{display:inline-flex;align-items:center;gap:8px;padding:8px 11px;border:1px solid rgba(22,199,132,.24);border-radius:99px;background:rgba(22,199,132,.08);color:#a9f1d1;font-size:11px;font-weight:700;white-space:nowrap}
+.live-pill:before{content:"";width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px rgba(22,199,132,.12)}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:22px 0 28px}
+.card,.section{background:linear-gradient(145deg,rgba(31,47,57,.96),rgba(25,37,46,.98));border:1px solid var(--line);border-radius:15px;padding:19px;box-shadow:0 10px 30px rgba(0,0,0,.12)}
+.card{position:relative;min-height:118px;overflow:hidden;transition:transform .18s,border-color .18s}
+.card:hover{transform:translateY(-2px);border-color:#426455}
+.card:after{content:"";position:absolute;right:-25px;top:-35px;width:95px;height:95px;border-radius:50%;background:rgba(22,199,132,.055)}
+.card p{margin:0 0 13px;color:var(--muted);font-size:12px;font-weight:650}
+.card strong{font-size:30px;line-height:1;color:var(--accent);font-weight:750;letter-spacing:-.7px}
+.section{margin-top:20px;overflow-x:auto;scroll-margin-top:100px}
+.section h2{margin:0 0 8px;font-size:17px;letter-spacing:-.2px}
+.section>p.small{line-height:1.6}
+button,input,textarea,select{padding:11px 13px;border:1px solid transparent;border-radius:9px;font:inherit}
+button{font-size:12px;font-weight:700;transition:filter .18s,transform .18s,border-color .18s}
+button:hover:not(:disabled){filter:brightness(1.12);transform:translateY(-1px)}
+input,textarea,select{border-color:#334752;border-radius:9px}
+label{display:block;margin-top:8px;color:#dce5e9;font-size:12px;font-weight:650}
+#message{color:#f5c76b;padding:10px 13px;border:1px solid rgba(214,168,79,.2);border-radius:9px;background:rgba(214,168,79,.06);font-size:12px}
+table{border-spacing:0}
+th{font-size:10px;text-transform:uppercase;letter-spacing:.8px}
+td{color:#dce5e9}
+tr:hover td{background:rgba(255,255,255,.018)}
+details summary{color:#a9f1d1;cursor:pointer;font-size:12px}
+.form-actions{align-items:center}
+.gold{background:#8a6729;color:#fff}
+.secondary{background:#344852;color:#e7eff2;border:1px solid #425965}
+.red{background:#883838}
+@media(max-width:1050px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.workspace{grid-template-columns:205px minmax(0,1fr)}}
+@media(max-width:760px){header{padding:12px 15px}.brand-logo{width:190px}.workspace{display:block}.sidebar{position:static;height:auto;padding:10px 12px;border-right:0;border-bottom:1px solid var(--line);overflow-x:auto}.sidebar-label,.sidebar-note{display:none}.sidebar-nav{display:flex;gap:5px;min-width:max-content}.sidebar-nav a{padding:9px 11px;font-size:11px}main{padding:22px 14px 44px}.page-heading{align-items:flex-start;flex-direction:column}.cards{gap:9px}.card{min-height:105px;padding:14px}.card strong{font-size:25px}.section{padding:14px;margin-top:14px}}
+@media(max-width:420px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.header-link{padding:9px 10px;font-size:11px}header{gap:8px}.brand-logo{width:165px}}
+
+/* AI Project Manager workspace */
+
+.pm-status{display:inline-flex;padding:5px 9px;border:1px solid #40515b;border-radius:99px;font-size:10px;font-weight:750;letter-spacing:.04em;white-space:nowrap}
+.pm-status-approved{color:#a9f1d1;border-color:#237b5a;background:#0d392b}
+.pm-status-draft{color:#efd69a;border-color:#80652e;background:#3a2e18}
+.pm-status-empty{color:#c2cbd0;background:#263943}
+
+.pm-workspace{padding:22px}
+.pm-heading,.pm-list-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:18px}
+.pm-heading h2{font-size:20px;margin:0 0 5px}
+.pm-heading .small{max-width:720px;margin:0}
+.pm-eyebrow{margin:0 0 7px;color:var(--accent);font-size:10px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase}
+.pm-safety-pill,.pm-readonly-label{display:inline-flex;align-items:center;white-space:nowrap;border:1px solid rgba(214,181,109,.3);border-radius:99px;padding:7px 10px;background:rgba(214,181,109,.08);color:#e5ca8e;font-size:10px;font-weight:750}
+.pm-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:20px 0 24px}
+.pm-metric{min-width:0;padding:14px 15px;border:1px solid var(--line);border-radius:11px;background:rgba(12,24,31,.45)}
+.pm-metric span{display:block;color:var(--muted);font-size:11px;font-weight:650}
+.pm-metric strong{display:block;margin-top:7px;color:var(--accent);font-size:25px;line-height:1.1;letter-spacing:-.5px}
+.pm-list-heading{align-items:flex-end;margin-bottom:10px}
+.pm-list-heading h3{margin:0 0 3px;color:#f1f6f4;font-size:15px}
+.pm-list-heading p{margin:0}
+.pm-readonly-label{border-color:#3a555f;background:#1b3039;color:#c8d8dc}
+.pm-table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
+.pm-table{min-width:620px;margin:0}
+.pm-table th{padding:13px;background:#12212a}
+.pm-table td{padding:14px 13px}
+.pm-table tbody tr:last-child td{border-bottom:0}
+.pm-table .small{margin-top:3px}
+.pm-table .viewAiPlan,.pm-table .generateAiPlan{min-width:124px}
+.pm-plan-details{background:rgba(11,22,29,.58);border-color:#38515a}
+.pm-plan-details h2{font-size:18px}
+.pm-plan-details h3{margin-top:22px;color:#b9e9d5;font-size:14px}
+.pm-plan-details ul,.pm-plan-details ol{padding-left:22px;color:#dce5e9}
+.pm-plan-details li{margin:7px 0}
+.pm-plan-details .details{max-width:none;overflow-x:auto;border:1px solid var(--line);border-radius:9px;padding:12px;background:#0e1a21}
+@media(max-width:760px){.pm-workspace{padding:15px}.pm-heading,.pm-list-heading{flex-direction:column;align-items:flex-start;gap:10px}.pm-metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.pm-metric{padding:12px}.pm-metric strong{font-size:22px}}
+
+
+/* AI Orchestrator control-plane workspace */
+.orchestrator-workspace{padding:22px}
+.orchestrator-heading,.orchestrator-toolbar,.orchestrator-panel-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+.orchestrator-heading h2{margin:0 0 5px;font-size:20px}
+.orchestrator-heading .small,.orchestrator-toolbar .small{margin:0;max-width:720px}
+.orchestrator-toolbar{align-items:center;margin:18px 0 12px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:rgba(12,24,31,.42)}
+.orchestrator-status{min-height:18px;margin:10px 0;color:#c9d8dc}
+.orchestrator-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0}
+.orchestrator-metric{min-width:0;padding:15px;border:1px solid var(--line);border-radius:11px;background:rgba(12,24,31,.48)}
+.orchestrator-metric span,.orchestrator-metric small{display:block;color:var(--muted);font-size:11px}
+.orchestrator-metric strong{display:block;margin:8px 0 5px;color:var(--accent);font-size:24px;line-height:1.1;overflow-wrap:anywhere}
+.orchestrator-metric .orchestrator-state{font-size:18px;color:#e5ca8e}
+.orchestrator-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
+.orchestrator-panel{min-width:0;padding:16px;border:1px solid var(--line);border-radius:12px;background:rgba(12,24,31,.34)}
+.orchestrator-panel-heading{align-items:center;margin-bottom:12px}
+.orchestrator-panel-heading h3{margin:0 0 3px;color:#f1f6f4;font-size:14px}
+.orchestrator-panel-heading .small{margin:0}
+.orchestrator-list{display:grid;gap:8px}
+.orchestrator-item{padding:11px 12px;border:1px solid #30434d;border-radius:9px;background:#17262e}
+.orchestrator-item strong{display:block;color:#eaf3f0;font-size:12px}
+.orchestrator-item span{display:block;margin-top:4px;color:var(--muted);font-size:11px;overflow-wrap:anywhere}
+.orchestrator-footnote{margin:14px 0 0;padding:12px 14px;border-left:3px solid #8a6729;background:rgba(214,181,109,.06);color:#c9c4b6;font-size:11px;line-height:1.6}
+@media(max-width:760px){.orchestrator-workspace{padding:15px}.orchestrator-heading,.orchestrator-toolbar{flex-direction:column;align-items:flex-start}.orchestrator-metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.orchestrator-metric{padding:12px}.orchestrator-metric strong{font-size:21px}.orchestrator-columns{grid-template-columns:1fr}.orchestrator-panel{padding:13px}}
+
+/* Agency HQ server-side operations summary */
+.agency-summary-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+.agency-summary-heading h2{margin:0 0 5px;font-size:20px}
+.agency-summary-heading .small{margin:0;max-width:720px}
+.agency-summary-status{min-height:18px;margin:12px 0;color:#c9d8dc}
+.agency-summary-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0}
+.agency-summary-card{min-width:0;padding:15px;border:1px solid var(--line);border-radius:11px;background:rgba(12,24,31,.48)}
+.agency-summary-card span{display:block;color:var(--muted);font-size:11px}
+.agency-summary-card strong{display:block;margin:8px 0 5px;color:var(--accent);font-size:24px;line-height:1.1}
+.agency-summary-card small{color:var(--muted);font-size:10px}
+.agency-summary-lower{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
+.agency-summary-panel{min-width:0;padding:15px;border:1px solid var(--line);border-radius:11px;background:rgba(12,24,31,.34)}
+.agency-summary-panel h3{margin:0 0 10px;color:#f1f6f4;font-size:14px}
+.agency-summary-breakdown{color:#c9d8dc;font-size:12px;line-height:1.8;overflow-wrap:anywhere}
+.agency-audit-list{display:grid;gap:8px}
+.agency-audit-item{padding:10px 11px;border:1px solid #30434d;border-radius:9px;background:#17262e}
+.agency-audit-item strong{display:block;color:#eaf3f0;font-size:12px}
+.agency-audit-item span{display:block;margin-top:4px;color:var(--muted);font-size:10px;overflow-wrap:anywhere}
+@media(max-width:760px){.agency-summary-heading{flex-direction:column;align-items:flex-start}.agency-summary-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.agency-summary-card{padding:12px}.agency-summary-card strong{font-size:21px}.agency-summary-lower{grid-template-columns:1fr}}
+
 </style>
 </head>
 <body>
 
 <header>
-<h1>NexBit Admin</h1>
-<button id="logout">Sign Out</button>
+<a href="index.html" aria-label="NexBit home"><img class="brand-logo" src="assets/nexbit-logo.svg" alt="NexBit — Building Intelligent Technology"></a>
+<div class="header-actions"><a class="header-link" href="crm.html">Open CRM</a><a class="header-link" href="payments.html">Global Payments</a><button id="logout">Sign Out</button></div>
 </header>
 
-<main>
-<h2>Overview</h2>
-<p class="muted">Agency management dashboard</p>
-<p id="message">Loading dashboard...</p>
+<div class="workspace">
+<aside class="sidebar" aria-label="Agency HQ navigation">
+  <div class="sidebar-label">Workspace</div>
+  <nav class="sidebar-nav">
+    <a href="#overview"><span class="nav-dot"></span>Overview</a>
+    <a href="#requests"><span class="nav-dot"></span>Client requests</a>
+    <a href="#projects"><span class="nav-dot"></span>Projects</a>
+    <a href="project-execution.html"><span class="nav-dot"></span>Project Execution</a>
+    <a href="agent-dispatch.html"><span class="nav-dot"></span>AI Agent Dispatch</a>
+    <a href="#agency-operations"><span class="nav-dot"></span>Agency HQ Summary</a>
+    <a href="#orchestrator"><span class="nav-dot"></span>AI Orchestrator</a>
+    <a href="#project-manager"><span class="nav-dot"></span>Project Manager</a>
+    <a href="#engineering"><span class="nav-dot"></span>AI Engineering</a>
+    <a href="#services"><span class="nav-dot"></span>Services</a>
+    <a href="global-pricing.html"><span class="nav-dot"></span>Global Pricing</a>
+  </nav>
+  <div class="sidebar-note"><strong>NexBit AI Agency</strong><span>Internal operations workspace<br>Building Intelligent Technology</span></div>
+</aside>
+<main id="overview">
+<div class="page-heading">
+  <div><p class="page-eyebrow">NexBit AI Agency · Internal workspace</p><h1>Agency Overview</h1><p class="page-subtitle">Monitor projects, AI operations and client activity from one workspace.</p></div>
+  <span class="live-pill">Admin workspace</span>
+</div>
+<p id="message" role="status" aria-live="polite">Loading dashboard...</p>
 
 <div class="cards">
 <div class="card"><p>Client Requests</p><strong id="requestsCount">—</strong></div>
 <div class="card"><p>Clients</p><strong id="clientsCount">—</strong></div>
 <div class="card"><p>Projects</p><strong id="projectsCount">—</strong></div>
 <div class="card"><p>Services</p><strong id="servicesCount">—</strong></div>
+<div class="card"><p>AI Plans</p><strong id="aiPlansCount">—</strong></div>
+<div class="card"><p>Engineering Tasks</p><strong id="aiTasksCount">—</strong></div>
+<div class="card"><p>Completed Tasks</p><strong id="aiTasksCompletedCount">—</strong></div>
+<div class="card"><p>Blocked / Review</p><strong id="aiTasksAttentionCount">—</strong></div>
 </div>
 
-<div class="section">
-<h2>Client Requests Management</h2>
+<div class="section" id="agency-operations">
+<div class="agency-summary-heading">
+  <div><p class="pm-eyebrow">Internal operations · Server-side data</p><h2>Agency HQ Live Summary</h2><p class="small">A read-only view of NexBit AI Agency activity. Customer projects, including Retail POS, are excluded.</p></div>
+  <button type="button" id="refreshAgencySummary">Refresh HQ Summary</button>
+</div>
+<p id="agencySummaryStatus" class="small agency-summary-status" role="status" aria-live="polite">Agency HQ summary has not been loaded.</p>
+<div class="agency-summary-grid" aria-label="Agency HQ summary metrics">
+  <article class="agency-summary-card"><span>Project Plans</span><strong id="agencyPlansTotal">—</strong><small>Agency HQ only</small></article>
+  <article class="agency-summary-card"><span>Engineering Tasks</span><strong id="agencyTasksTotal">—</strong><small>Agency HQ only</small></article>
+  <article class="agency-summary-card"><span>Engineering Proposals</span><strong id="agencyProposalsTotal">—</strong><small>Scoped through Agency HQ dispatches</small></article>
+  <article class="agency-summary-card"><span>Task Dispatches</span><strong id="agencyDispatchesTotal">—</strong><small>Agency HQ only</small></article>
+</div>
+<div class="agency-summary-lower">
+  <section class="agency-summary-panel" aria-labelledby="agencySummaryBreakdownTitle">
+    <h3 id="agencySummaryBreakdownTitle">Plan and task status</h3>
+    <div id="agencySummaryBreakdown" class="agency-summary-breakdown">No summary data loaded.</div>
+  </section>
+  <section class="agency-summary-panel" aria-labelledby="agencyRecentAuditTitle">
+    <h3 id="agencyRecentAuditTitle">Recent engineering activity</h3>
+    <div id="agencyRecentAudit" class="agency-audit-list"><p class="small">No activity data loaded.</p></div>
+  </section>
+</div>
+<p class="orchestrator-footnote">Security boundary: this panel reads only the fixed Agency HQ project scope. It does not change plans, dispatch tasks, apply code, or deploy software. Agent runtime health is not verified by these counts.</p>
+</div>
+
+<div class="section" id="requests">
+<h2>Client Requests</h2>
 <table>
 <thead>
 <tr><th>Client</th><th>Service</th><th>Details</th><th>Status</th><th>Action</th></tr>
@@ -68,7 +255,7 @@ th{color:#18bd8b}
 </table>
 </div>
 
-<div class="section">
+<div class="section" id="projects">
 <h2>Project Management</h2>
 <table>
 <thead>
@@ -80,26 +267,101 @@ th{color:#18bd8b}
 </table>
 </div>
 
-<div class="section">
-<h2>AI Project Manager</h2>
-<p class="small">NexBit AI can analyze an existing project and prepare an engineering plan. The plan remains a draft until you approve it.</p>
-<table>
-<thead><tr><th>Project</th><th>AI Plan Status</th><th>Action</th></tr></thead>
-<tbody id="aiProjectsTable"><tr><td colspan="3">Loading AI project plans...</td></tr></tbody>
-</table>
-<div id="aiPlanDetails" class="section" style="display:none;margin-top:16px"></div>
+<div class="section orchestrator-workspace" id="orchestrator">
+<div class="orchestrator-heading">
+  <div><p class="pm-eyebrow">Multi-project control plane</p><h2>NexBit AI Agency Orchestrator</h2><p class="small">Review configured agent capabilities and registered project routing from one control surface.</p></div>
+  <span class="pm-readonly-label">Read-only system check</span>
+</div>
+<div class="orchestrator-toolbar">
+  <p class="small">Registry metadata only. Agent execution health is not verified by this check.</p>
+  <button type="button" id="checkOrchestrator">Refresh Agency System Status</button>
+</div>
+<p id="orchestratorStatus" class="small orchestrator-status" role="status" aria-live="polite">System status has not been checked yet.</p>
+<div class="orchestrator-metrics" aria-label="Orchestrator summary">
+  <article class="orchestrator-metric"><span>Orchestrator version</span><strong id="orchestratorVersion">—</strong><small>Configured control plane</small></article>
+  <article class="orchestrator-metric"><span>Agent capabilities</span><strong id="orchestratorAgentCount">—</strong><small>Registry entries returned</small></article>
+  <article class="orchestrator-metric"><span>Registered projects</span><strong id="orchestratorProjectCount">—</strong><small>Project registry records</small></article>
+  <article class="orchestrator-metric"><span>Execution state</span><strong class="orchestrator-state">Not verified</strong><small>No agent task is run by this check</small></article>
+</div>
+<div class="orchestrator-columns">
+  <section class="orchestrator-panel" aria-labelledby="orchestratorAgentsTitle">
+    <div class="orchestrator-panel-heading"><div><h3 id="orchestratorAgentsTitle">Agent capability registry</h3><p class="small">Configured roles and availability metadata</p></div><span class="pm-readonly-label">Registry</span></div>
+    <div id="orchestratorAgents" class="orchestrator-list"><p class="small">No registry data loaded.</p></div>
+  </section>
+  <section class="orchestrator-panel" aria-labelledby="orchestratorProjectsTitle">
+    <div class="orchestrator-panel-heading"><div><h3 id="orchestratorProjectsTitle">Registered projects</h3><p class="small">Projects known to the control plane</p></div><span class="pm-readonly-label">Projects</span></div>
+    <div id="orchestratorProjects" class="orchestrator-list"><p class="small">No project data loaded.</p></div>
+  </section>
+</div>
+<p class="orchestrator-footnote">Safety boundary: refreshing this panel performs read-only registry checks. It does not dispatch tasks, generate code, modify projects, commit files, or deploy software.</p>
 </div>
 
-<div class="section">
-<h2>AI Software Engineer</h2>
+<div class="section pm-workspace" id="project-manager">
+<div class="pm-heading">
+  <div><p class="pm-eyebrow">Planning &amp; delivery control</p><h2>AI Project Manager</h2><p class="small">Review project scope, generate structured engineering plans and track delivery readiness. Plans remain drafts until you approve them.</p></div>
+  <span class="pm-safety-pill">Founder approval required</span>
+</div>
+<div class="pm-metrics" aria-label="Project planning summary">
+  <div class="pm-metric"><span>Projects in workspace</span><strong id="pmProjectsCount">—</strong></div>
+  <div class="pm-metric"><span>Draft plans</span><strong id="pmDraftsCount">—</strong></div>
+  <div class="pm-metric"><span>Approved plans</span><strong id="pmApprovedCount">—</strong></div>
+  <div class="pm-metric"><span>Engineering tasks</span><strong id="pmTasksCount">—</strong></div>
+</div>
+<div class="pm-list-heading"><div><h3>Project planning queue</h3><p class="small">Generate a plan for projects without one, or open an existing plan for review.</p></div><span class="pm-readonly-label">Planning view</span></div>
+<div class="pm-table-wrap">
+<table class="pm-table">
+<thead><tr><th>Project</th><th>Service</th><th>Plan status</th><th>Next action</th></tr></thead>
+<tbody id="aiProjectsTable"><tr><td colspan="4">Loading AI project plans...</td></tr></tbody>
+</table>
+</div>
+<div id="aiPlanDetails" class="section pm-plan-details" style="display:none;margin-top:18px"></div>
+</div>
+
+<div class="section" id="engineering">
+<h2>AI Engineering Workspace</h2>
 <p class="small">Check the secure connection to NexBit AI Engineering. This test does not write code or change repository files.</p>
 <div class="form-actions">
 <button type="button" id="checkEngineer">Test AI Engineer Connection</button>
 </div>
 <p id="engineerStatus" class="small">Connection not tested yet.</p>
+
+<h3>Generate a Code Proposal</h3>
+<p class="small">NexBit AI reads one file from the development branch and prepares a complete replacement proposal. It does not write to GitHub or run tests.</p>
+<form id="engineerProposalForm">
+<label for="engineerTaskTitle">Task title</label>
+<input id="engineerTaskTitle" maxlength="200" placeholder="e.g. Improve the project README" required>
+<label for="engineerTaskDescription">Task description</label>
+<textarea id="engineerTaskDescription" maxlength="5000" placeholder="Describe exactly what should change and what must remain unchanged." required></textarea>
+<label for="engineerFilePath">Repository file path</label>
+<input id="engineerFilePath" maxlength="240" value="README.md" required>
+<div class="form-actions">
+<button type="submit" id="generateEngineerProposal">Generate Code Proposal</button>
+</div>
+</form>
+<div id="engineerProposalResult" style="display:none;margin-top:16px">
+<h3>Proposal Review</h3>
+<p id="engineerProposalSummary"></p>
+<p id="engineerProposalRisks" class="small"></p>
+<p id="engineerProposalChecks" class="small"></p>
+<label>Proposed complete file content</label>
+<pre id="engineerProposalContent" class="details" style="max-width:none;overflow:auto;white-space:pre-wrap"></pre>
+<p id="engineerProposalNotice" class="small"></p>
+<button type="button" id="applyEngineerProposal" class="gold" style="display:none;margin-top:10px">Approve &amp; Apply to Development Branch</button>
+<button type="button" id="rejectEngineerProposal" class="red" style="display:none;margin:10px 0 0 8px">Reject Proposal</button>
+</div>
 </div>
 
+
 <div class="section">
+<h2>AI Mobile Engineer</h2>
+<p class="small">Read-only connection check for the separate retail mobile app repository. This uses your existing signed-in admin session and the server-side GitHub token. It does not write files, create branches, or change the main branch.</p>
+<div class="form-actions">
+<button type="button" id="checkMobileEngineer">Test Mobile Engineer Connection</button>
+</div>
+<p id="mobileEngineerStatus" class="small">Connection not tested yet.</p>
+</div>
+
+<div class="section" id="services">
 <h2>Services Management</h2>
 <p class="small">Add and manage services offered by NexBit.</p>
 
@@ -137,6 +399,7 @@ th{color:#18bd8b}
 </table>
 </div>
 </main>
+</div>
 
 <script>
 const SUPABASE_URL = "https://wzstsslmnsghifyudsou.supabase.co";
@@ -157,6 +420,35 @@ function resetServiceForm(){
  document.getElementById("serviceId").value="";
  document.getElementById("serviceSubmit").textContent="Add Service";
  document.getElementById("cancelEdit").hidden=true;
+}
+
+async function loadAgencyHqSummary(){
+ const status=document.getElementById("agencySummaryStatus");
+ status.textContent="Loading the read-only Agency HQ summary...";
+ try{
+  const {data,error}=await db.functions.invoke("ai-orchestrator",{body:{action:"dashboard_summary"}});
+  if(error||!data||!data.success){
+   throw new Error(data&&data.error?data.error:error&&error.message?error.message:"Summary request failed");
+  }
+  document.getElementById("agencyPlansTotal").textContent=data.plan?.total??0;
+  document.getElementById("agencyTasksTotal").textContent=data.tasks?.total??0;
+  document.getElementById("agencyProposalsTotal").textContent=data.proposals?.total??0;
+  document.getElementById("agencyDispatchesTotal").textContent=data.dispatches?.total??0;
+  const planStatuses=data.plan?.statuses||{};
+  const taskStatuses=data.tasks?.statuses||{};
+  document.getElementById("agencySummaryBreakdown").textContent=
+   "Plans: "+Object.entries(planStatuses).map(([key,value])=>key+" "+value).join(" · ")+
+   " · Tasks: "+Object.entries(taskStatuses).map(([key,value])=>key+" "+value).join(" · ");
+  const audit=Array.isArray(data.recent_audit)?data.recent_audit:[];
+  document.getElementById("agencyRecentAudit").innerHTML=audit.length?audit.map(item=>
+   "<article class='agency-audit-item'><strong>"+safe(item.action)+"</strong><span>"+
+   safe(item.repository)+" · "+safe(item.target_branch)+" · "+safe(item.file_path)+" · "+safe(item.created_at)+
+   "</span></article>"
+  ).join(""):"<p class='small'>No Agency HQ engineering activity recorded yet.</p>";
+  status.textContent="Updated successfully. Scope: Agency HQ only · Read-only · Agent runtime health not verified.";
+ }catch(error){
+  status.textContent="Agency HQ summary unavailable: "+safe(error&&error.message?error.message:"Unexpected error");
+ }
 }
 
 async function loadDashboard(){
@@ -206,6 +498,16 @@ async function loadDashboard(){
  <summary>View details</summary>
  <div class="details">${safe(r.project_details)}</div>
  <div class="details">Budget: ${safe(r.estimated_budget)}</div>
+ <div class="details"><strong>Brand &amp; design preferences</strong></div>
+ <div class="details">Logo: ${safe(r.design_preferences?.logo_need || "Not specified")}</div>
+ <div class="details">Logo type: ${safe(r.design_preferences?.logo_type || "Not specified")}</div>
+ <div class="details">Visual style: ${safe(r.design_preferences?.visual_style || "Not specified")}</div>
+ <div class="details">Preferred colours: ${safe(r.design_preferences?.preferred_colors || "Not specified")}</div>
+ <div class="details">Avoid colours: ${safe(r.design_preferences?.avoid_colors || "Not specified")}</div>
+ <div class="details">Brand name: ${safe(r.design_preferences?.brand_name || "Not specified")}</div>
+ <div class="details">Tagline: ${safe(r.design_preferences?.tagline || "Not specified")}</div>
+ <div class="details">Reference: ${safe(r.design_preferences?.reference_url || "Not provided")}</div>
+ <div class="details">Design notes: ${safe(r.design_preferences?.design_notes || "None")}</div>
  </details>
  </td>
  <td>
@@ -236,6 +538,15 @@ async function loadDashboard(){
  <div class="small">Project ID: ${safe(p.id)}</div>
  </td>
  <td>${safe(p.service_type)}</td>
+ <td><details><summary>View design brief</summary>
+ <div class="details">Logo: ${safe((p.design_preferences||{}).logo_need||"Not specified")}</div>
+ <div class="details">Logo type: ${safe((p.design_preferences||{}).logo_type||"Not specified")}</div>
+ <div class="details">Style: ${safe((p.design_preferences||{}).visual_style||"Not specified")}</div>
+ <div class="details">Colours: ${safe((p.design_preferences||{}).preferred_colors||"Not specified")}</div>
+ <div class="details">Brand: ${safe((p.design_preferences||{}).brand_name||"Not specified")}</div>
+ <div class="details">Tagline: ${safe((p.design_preferences||{}).tagline||"Not specified")}</div>
+ <div class="details">Notes: ${safe((p.design_preferences||{}).design_notes||"None")}</div>
+ </details></td>
  <td>
  <select class="projectStatus">
  ${projectStatuses.map(s=>`
@@ -269,19 +580,39 @@ async function loadDashboard(){
  '<tr><td colspan="5">No services added yet.</td></tr>';
 
 
- const {data:aiPlans,error:aiPlansError}=await db.from("ai_project_plans").select("*");
+ const [
+  {data:aiPlans,error:aiPlansError},
+  {data:aiTasks,error:aiTasksError}
+ ]=await Promise.all([
+  db.from("ai_project_plans").select("id,project_id,status"),
+  db.from("ai_project_tasks").select("id,plan_id,status")
+ ]);
  if(aiPlansError){message.textContent="Could not load AI project plans: "+aiPlansError.message;return;}
- renderAiProjectManager(projects,aiPlans||[]);
+ if(aiTasksError){message.textContent="Could not load AI engineering tasks: "+aiTasksError.message;return;}
+ const planRows=aiPlans||[];
+ const taskRows=aiTasks||[];
+ document.getElementById("aiPlansCount").textContent=planRows.length;
+ document.getElementById("aiTasksCount").textContent=taskRows.length;
+ document.getElementById("aiTasksCompletedCount").textContent=taskRows.filter(task=>task.status==="completed").length;
+ document.getElementById("aiTasksAttentionCount").textContent=taskRows.filter(task=>task.status==="blocked"||task.status==="review").length;
+ renderAiProjectManager(projects,planRows,taskRows);
+ await loadAgencyHqSummary();
  message.textContent="Dashboard connected successfully.";
 }
 
-function renderAiProjectManager(projects,plans){
+function renderAiProjectManager(projects,plans,tasks){
  const planByProject=new Map(plans.map(plan=>[plan.project_id,plan]));
+ document.getElementById("pmProjectsCount").textContent=projects.length;
+ document.getElementById("pmDraftsCount").textContent=plans.filter(plan=>plan.status==="draft").length;
+ document.getElementById("pmApprovedCount").textContent=plans.filter(plan=>plan.status==="approved").length;
+ document.getElementById("pmTasksCount").textContent=tasks.length;
  document.getElementById("aiProjectsTable").innerHTML=projects.length?projects.map(project=>{
   const plan=planByProject.get(project.id);
-  const action=plan?'<button class="viewAiPlan" data-id="'+safe(project.id)+'">View AI Plan</button>':'<button class="generateAiPlan gold" data-id="'+safe(project.id)+'">Generate AI Plan</button>';
-  return '<tr><td><strong>'+safe(project.project_name)+'</strong><div class="small">'+safe(project.service_type)+'</div></td><td>'+safe(plan?plan.status.toUpperCase():"NOT PLANNED")+'</td><td>'+action+'</td></tr>';
- }).join(""):'<tr><td colspan="3">No projects available. Create or convert a project first.</td></tr>';
+  const status=plan?plan.status.toUpperCase():"NOT PLANNED";
+  const statusClass=plan&&plan.status==="approved"?"pm-status-approved":plan&&plan.status==="draft"?"pm-status-draft":"pm-status-empty";
+  const action=plan?'<button class="viewAiPlan" data-id="'+safe(project.id)+'">Review plan</button>':'<button class="generateAiPlan gold" data-id="'+safe(project.id)+'">Generate plan</button>';
+  return '<tr><td><strong>'+safe(project.project_name)+'</strong><div class="small">Project workspace</div></td><td>'+safe(project.service_type)+'</td><td><span class="pm-status '+statusClass+'">'+safe(status)+'</span></td><td>'+action+'</td></tr>';
+ }).join(""):'<tr><td colspan="4">No projects available. Create or convert a project first.</td></tr>';
 }
 
 function renderAiPlanDetails(plan,tasks){
@@ -291,9 +622,9 @@ function renderAiPlanDetails(plan,tasks){
  const milestones=list(plan.milestones,item=>"<li><strong>"+safe(item.title)+"</strong> — "+safe(item.description)+" <span class='small'>("+safe(item.estimated_days)+" estimated days)</span><br><span class='small'>Deliverables: "+safe((item.deliverables||[]).join(", "))+"</span></li>");
  const risks=list(plan.risks,item=>"<li><strong>"+safe(item.title)+"</strong> — "+safe(item.severity)+": "+safe(item.mitigation)+"</li>");
  const criteria=list(plan.acceptance_criteria,item=>"<li>"+safe(item)+"</li>");
- const taskRows=tasks.length?tasks.map(task=>"<tr><td>"+safe(task.sequence)+"</td><td><strong>"+safe(task.title)+"</strong><div class='small'>"+safe(task.description)+"</div></td><td>"+safe(task.phase)+"</td><td>"+safe(task.priority)+"</td><td>"+safe(task.status)+"</td></tr>").join(""):"<tr><td colspan='5'>No tasks saved.</td></tr>";
+ const taskRows=tasks.length?tasks.map(task=>"<tr><td>"+safe(task.sequence)+"</td><td><strong>"+safe(task.title)+"</strong><div class='small'>"+safe(task.description)+"</div></td><td>"+safe(task.phase)+"</td><td>"+safe(task.priority)+"</td><td>"+safe(task.status)+"</td><td>"+(task.id==="30511efb-84d2-45f2-ad0a-e2ff48d63366"?"<button class='dispatchAgencyTask gold' data-id='"+safe(task.id)+"'>Generate Agency Proposal</button>":"—")+"</td></tr>").join(""):"<tr><td colspan='6'>No tasks saved.</td></tr>";
  details.style.display="block";
- details.innerHTML="<h2>AI Engineering Plan</h2><p class='small'>Status: <strong>"+safe(plan.status.toUpperCase())+"</strong> · Generated by "+safe(plan.generated_by)+"</p><h3>Project Summary</h3><p>"+safe(plan.project_summary)+"</p><h3>Functional Requirements</h3><ul>"+requirements+"</ul><h3>Technical Architecture</h3><pre class='details'>"+safe(JSON.stringify(plan.technical_architecture,null,2))+"</pre><h3>Milestones</h3><ol>"+milestones+"</ol><h3>Risks &amp; Mitigation</h3><ul>"+risks+"</ul><h3>Acceptance Criteria</h3><ul>"+criteria+"</ul><h3>Engineering Tasks</h3><table><thead><tr><th>#</th><th>Task</th><th>Phase</th><th>Priority</th><th>Status</th></tr></thead><tbody>"+taskRows+"</tbody></table>"+(plan.status==="draft"?"<p><button id='approveAiPlan' class='gold' data-id='"+safe(plan.id)+"'>Approve AI Plan</button></p>":"")+"<p><button id='closeAiPlan' class='secondary'>Close Plan</button></p>";
+ details.innerHTML="<h2>AI Engineering Plan</h2><p class='small'>Status: <strong>"+safe(plan.status.toUpperCase())+"</strong> · Generated by "+safe(plan.generated_by)+"</p><p><button id='previewAiRouting' class='secondary' data-id='"+safe(plan.id)+"'>Preview Orchestrator Task Routing</button></p><div id='aiRoutingPreview' class='small'></div><h3>Project Summary</h3><p>"+safe(plan.project_summary)+"</p><h3>Functional Requirements</h3><ul>"+requirements+"</ul><h3>Technical Architecture</h3><pre class='details'>"+safe(JSON.stringify(plan.technical_architecture,null,2))+"</pre><h3>Milestones</h3><ol>"+milestones+"</ol><h3>Risks &amp; Mitigation</h3><ul>"+risks+"</ul><h3>Acceptance Criteria</h3><ul>"+criteria+"</ul><h3>Engineering Tasks</h3><table><thead><tr><th>#</th><th>Task</th><th>Phase</th><th>Priority</th><th>Status</th><th>Action</th></tr></thead><tbody>"+taskRows+"</tbody></table>"+(plan.status==="draft"?"<p><button id='approveAiPlan' class='gold' data-id='"+safe(plan.id)+"'>Approve AI Plan</button></p>":"")+"<p><button id='closeAiPlan' class='secondary'>Close Plan</button></p>";
  details.scrollIntoView({behavior:"smooth",block:"start"});
 }
 
@@ -326,6 +657,75 @@ document.getElementById("aiProjectsTable").addEventListener("click",async event=
 });
 
 document.getElementById("aiPlanDetails").addEventListener("click",async event=>{
+ const preview=event.target.closest("#previewAiRouting");
+ if(preview){
+  const output=document.getElementById("aiRoutingPreview");
+  preview.disabled=true;preview.textContent="Checking routes...";
+  output.textContent="Loading read-only task routing from NexBit AI Orchestrator...";
+  try{
+   const {data,error}=await db.functions.invoke("ai-orchestrator",{body:{action:"preview_plan",plan_id:preview.dataset.id}});
+   if(error||!data||!data.success){
+    output.textContent="Routing preview unavailable: "+safe(data&&data.error?data.error:error?error.message:"Unknown error");
+   }else{
+    const groups=(data.projects||[]).flatMap(item=>item.tasks||[]);
+    output.innerHTML="<p><strong>Read-only preview:</strong> "+safe(groups.length)+" tasks. No tasks were dispatched or changed.</p><table><thead><tr><th>Task</th><th>Phase</th><th>Assigned agent</th><th>Availability</th><th>Execution mode</th></tr></thead><tbody>"+(groups.length?groups.map(task=>"<tr><td>"+safe(task.title)+"</td><td>"+safe(task.phase)+"</td><td>"+safe(task.agent)+"</td><td>"+safe(task.availability)+"</td><td>"+safe(task.execution)+"</td></tr>").join(""):"<tr><td colspan='5'>No tasks returned.</td></tr>")+"</tbody></table>";
+   }
+  }catch(error){output.textContent="Routing preview failed: "+safe(error&&error.message?error.message:"Unexpected error");}
+  finally{preview.disabled=false;preview.textContent="Preview Orchestrator Task Routing";}
+  return;
+ }
+ const dispatch=event.target.closest(".dispatchAgencyTask");
+ if(dispatch){
+  if(!confirm("Generate a code proposal for this Agency HQ task? This creates a reviewable proposal only; it does not commit code, change task status, or deploy."))return;
+  dispatch.disabled=true;dispatch.textContent="Generating proposal...";
+  message.textContent="Agency task is being routed to the scoped AI Software Engineer...";
+  const result=document.getElementById("engineerProposalResult");
+  const summary=document.getElementById("engineerProposalSummary");
+  const risks=document.getElementById("engineerProposalRisks");
+  const checks=document.getElementById("engineerProposalChecks");
+  const code=document.getElementById("engineerProposalContent");
+  const notice=document.getElementById("engineerProposalNotice");
+  try{
+   const {data,error}=await db.functions.invoke("ai-task-dispatch",{
+    body:{action:"dispatch_proposal",task_id:dispatch.dataset.id,request_id:crypto.randomUUID()}
+   });
+   if(error||!data||!data.success){
+    message.textContent="Agency task dispatch did not complete: "+safe(data&&data.error?data.error:error?error.message:"Unknown error");
+    dispatch.disabled=false;dispatch.textContent="Generate Agency Proposal";
+    return;
+   }
+   summary.textContent=data.summary||"Proposal response received.";
+   risks.textContent="Risks: "+(Array.isArray(data.risks)&&data.risks.length?data.risks.join(" | "):"None reported.");
+   checks.textContent="Checks to run later: "+(Array.isArray(data.checks_to_run)&&data.checks_to_run.length?data.checks_to_run.join(" | "):"No checks specified.");
+   code.textContent=data.proposed_file_content||"No implementable code was returned.";
+   notice.textContent=(data.message||"Proposal generated.")+" Dispatch ID: "+safe(data.dispatch_id)+". No tests were run.";
+   latestEngineerProposal=data.proposal_ready&&data.proposal_id?{proposal_id:data.proposal_id,expires_at:data.expires_at}:null;
+   if(latestEngineerProposal){
+    notice.textContent+=" Static QA pre-review is running...";
+    try{
+     const {data:qa,error:qaError}=await db.functions.invoke("ai-quality-gate",{
+      body:{action:"review_proposal",proposal_type:"software",proposal_id:latestEngineerProposal.proposal_id}
+     });
+     if(qaError||!qa||!qa.success){
+      notice.textContent+=" Quality Gate unavailable; manual review is required before applying.";
+     }else{
+      const findingSummary=Array.isArray(qa.findings)&&qa.findings.length?qa.findings.map(item=>item.severity+": "+item.message).join(" | "):"No static pattern findings.";
+      notice.textContent+=" Quality Gate: "+safe(qa.result)+". "+safe(findingSummary)+" This is a static pre-review, not approval or test evidence.";
+     }
+    }catch(qaError){notice.textContent+=" Quality Gate check failed; do not treat this proposal as reviewed.";}
+   }
+   document.getElementById("applyEngineerProposal").style.display=latestEngineerProposal?"inline-block":"none";
+   document.getElementById("rejectEngineerProposal").style.display=latestEngineerProposal?"inline-block":"none";
+   result.style.display="block";
+   message.textContent=data.proposal_ready?"Agency task proposal generated and stored for review.":"Agent needs more context; no code was proposed.";
+   dispatch.textContent="Proposal generated";dispatch.disabled=true;
+   result.scrollIntoView({behavior:"smooth",block:"start"});
+  }catch(error){
+   message.textContent="Agency task dispatch failed: "+safe(error&&error.message?error.message:"Unexpected error");
+   dispatch.disabled=false;dispatch.textContent="Generate Agency Proposal";
+  }
+  return;
+ }
  if(event.target.closest("#closeAiPlan")){document.getElementById("aiPlanDetails").style.display="none";return;}
  const approve=event.target.closest("#approveAiPlan");
  if(!approve)return;
@@ -339,6 +739,40 @@ document.getElementById("aiPlanDetails").addEventListener("click",async event=>{
  if(projectPlan.data){
   const planButton=document.querySelector('.viewAiPlan[data-id="'+projectPlan.data.project_id+'"]');
   if(planButton)planButton.click();
+ }
+});
+
+
+document.getElementById("checkMobileEngineer").addEventListener("click",async()=>{
+ const button=document.getElementById("checkMobileEngineer");
+ const status=document.getElementById("mobileEngineerStatus");
+ button.disabled=true;
+ button.textContent="Checking...";
+ status.textContent="Checking your signed-in admin session...";
+ try{
+  const {data:sessionData,error:sessionError}=await db.auth.getSession();
+  const session=sessionData&&sessionData.session;
+  if(sessionError||!session){
+   status.textContent="Admin session missing or expired. Sign in again, then retry.";
+   return;
+  }
+  status.textContent="Verifying admin permission and private GitHub repository access...";
+  const {data,error}=await db.functions.invoke("ai-mobile-engineer",{body:{}});
+  if(error||!data||!data.success){
+   const detail=data&&data.error?data.error:error&&error.message?error.message:"Unknown error";
+   status.textContent="Connection check failed: "+safe(detail)+". No repository files were changed.";
+   return;
+  }
+  if(data.repository_access!==true){
+   status.textContent="GitHub account verified, but repository access was not confirmed. Repository: "+safe(data.repository||"nexbit-retail-management")+". No files were changed.";
+   return;
+  }
+  status.textContent="Connected. Admin verified. GitHub account: "+safe(data.github_account)+". Repository: "+safe(data.repository)+". Visibility: "+safe(data.visibility)+". Default branch: "+safe(data.default_branch)+". Read-only check; no files changed.";
+ }catch(error){
+  status.textContent="Connection check failed: "+safe(error&&error.message?error.message:"Unexpected error")+". No repository files were changed.";
+ }finally{
+  button.disabled=false;
+  button.textContent="Test Mobile Engineer Connection";
  }
 });
 
@@ -360,6 +794,160 @@ document.getElementById("checkEngineer").addEventListener("click",async()=>{
  }
  button.disabled=false;
  button.textContent="Test AI Engineer Connection";
+});
+
+let latestEngineerProposal=null;
+
+ document.getElementById("engineerProposalForm").addEventListener("submit",async event=>{
+ event.preventDefault();
+ const button=document.getElementById("generateEngineerProposal");
+ const result=document.getElementById("engineerProposalResult");
+ const summary=document.getElementById("engineerProposalSummary");
+ const risks=document.getElementById("engineerProposalRisks");
+ const checks=document.getElementById("engineerProposalChecks");
+ const content=document.getElementById("engineerProposalContent");
+ const notice=document.getElementById("engineerProposalNotice");
+ const taskTitle=document.getElementById("engineerTaskTitle").value.trim();
+ const taskDescription=document.getElementById("engineerTaskDescription").value.trim();
+ const filePath=document.getElementById("engineerFilePath").value.trim();
+ if(!taskTitle||!taskDescription||!filePath){message.textContent="Complete all AI Engineer proposal fields.";return;}
+ button.disabled=true;
+ button.textContent="Generating proposal...";
+ message.textContent="NexBit AI is reading the selected file and preparing a proposal...";
+ result.style.display="none";
+ try{
+  const {data,error}=await db.functions.invoke("ai-software-engineer",{
+   body:{action:"generate_proposal",task_title:taskTitle,task_description:taskDescription,file_path:filePath}
+  });
+  if(error||!data||!data.success){
+   message.textContent="Proposal generation failed: "+safe(data&&data.error?data.error:error?error.message:"Unknown error");
+   return;
+  }
+  summary.textContent=data.summary||"Proposal generated.";
+  risks.textContent="Risks: "+(Array.isArray(data.risks)&&data.risks.length?data.risks.join(" | "):"None reported.");
+  checks.textContent="Checks to run later: "+(Array.isArray(data.checks_to_run)&&data.checks_to_run.length?data.checks_to_run.join(" | "):"No checks specified.");
+  content.textContent=data.proposed_file_content||"No code proposal. The AI needs more context before implementation.";
+  notice.textContent=data.message||"Proposal only. No repository files were changed.";
+  latestEngineerProposal=data.can_implement&&data.proposal_id?{proposal_id:data.proposal_id,expires_at:data.expires_at}:null;
+  if(latestEngineerProposal){
+   notice.textContent+=" Static QA pre-review is running...";
+   try{
+    const {data:qa,error:qaError}=await db.functions.invoke("ai-quality-gate",{
+     body:{action:"review_proposal",proposal_type:"software",proposal_id:latestEngineerProposal.proposal_id}
+    });
+    if(qaError||!qa||!qa.success){
+     notice.textContent+=" Quality Gate unavailable; manual review is required before applying.";
+    }else{
+     const findingSummary=Array.isArray(qa.findings)&&qa.findings.length?
+      qa.findings.map(item=>item.severity+": "+item.message).join(" | "):"No static pattern findings.";
+     notice.textContent+=" Quality Gate: "+safe(qa.result)+". "+safe(findingSummary)+" This is a static pre-review, not approval or test evidence.";
+    }
+   }catch(qaError){
+    notice.textContent+=" Quality Gate check failed; do not treat this proposal as reviewed.";
+   }
+  }
+  document.getElementById("applyEngineerProposal").style.display=latestEngineerProposal?"inline-block":"none";
+  document.getElementById("rejectEngineerProposal").style.display=latestEngineerProposal?"inline-block":"none";
+  result.style.display="block";
+  message.textContent=data.can_implement?"Code proposal generated for review.":"AI needs more context before proposing code.";
+  result.scrollIntoView({behavior:"smooth",block:"start"});
+ }catch(error){
+  message.textContent="Proposal generation failed: "+safe(error&&error.message?error.message:"Unexpected error");
+ }finally{
+  button.disabled=false;
+  button.textContent="Generate Code Proposal";
+ }
+});
+
+
+document.getElementById("applyEngineerProposal").addEventListener("click",async()=>{
+ const button=document.getElementById("applyEngineerProposal");
+ if(!latestEngineerProposal){message.textContent="There is no implementable proposal awaiting approval.";return;}
+ if(!confirm("Approve this exact AI-generated file replacement and commit it to the ai-engineer-v2 development branch? The main branch will not be changed."))return;
+ button.disabled=true;
+ button.textContent="Applying approved change...";
+ message.textContent="Applying the approved proposal to the development branch...";
+ try{
+  const {data,error}=await db.functions.invoke("ai-software-engineer",{
+   body:{action:"apply_proposal",proposal_id:latestEngineerProposal.proposal_id}
+  });
+  if(error||!data||!data.success){
+   message.textContent="Change was not applied: "+safe(data&&data.error?data.error:error?error.message:"Unknown error");
+   return;
+  }
+  message.textContent="Approved change committed to "+safe(data.branch)+". Commit: "+safe(data.commit_sha||"created")+". Main branch was not changed.";
+  document.getElementById("engineerProposalNotice").textContent=data.message;
+  button.style.display="none";
+  latestEngineerProposal=null;
+ }catch(error){
+  message.textContent="Change was not applied: "+safe(error&&error.message?error.message:"Unexpected error");
+ }finally{
+  button.disabled=false;
+  button.textContent="Approve & Apply to Development Branch";
+ }
+});
+
+document.getElementById("rejectEngineerProposal").addEventListener("click",async()=>{
+ const button=document.getElementById("rejectEngineerProposal");
+ if(!latestEngineerProposal){message.textContent="There is no pending proposal to reject.";return;}
+ if(!confirm("Reject this server-stored proposal? It will not be applied to GitHub."))return;
+ button.disabled=true;button.textContent="Rejecting...";
+ try{
+  const {data,error}=await db.functions.invoke("ai-software-engineer",{body:{action:"reject_proposal",proposal_id:latestEngineerProposal.proposal_id}});
+  if(error||!data||!data.success){message.textContent="Proposal rejection failed: "+safe(data&&data.error?data.error:error?error.message:"Unknown error");return;}
+  latestEngineerProposal=null;
+  document.getElementById("applyEngineerProposal").style.display="none";
+  button.style.display="none";
+  message.textContent=data.message||"Proposal rejected.";
+ }catch(error){message.textContent="Proposal rejection failed: "+safe(error&&error.message?error.message:"Unexpected error");}
+ finally{button.disabled=false;button.textContent="Reject Proposal";}
+});
+
+document.getElementById("refreshAgencySummary").addEventListener("click",async()=>{
+ const button=document.getElementById("refreshAgencySummary");
+ button.disabled=true;
+ button.textContent="Refreshing...";
+ await loadAgencyHqSummary();
+ button.disabled=false;
+ button.textContent="Refresh HQ Summary";
+});
+
+document.getElementById("checkOrchestrator").addEventListener("click",async()=>{
+ const button=document.getElementById("checkOrchestrator");
+ const status=document.getElementById("orchestratorStatus");
+ const agents=document.getElementById("orchestratorAgents");
+ const projects=document.getElementById("orchestratorProjects");
+ button.disabled=true;
+ button.textContent="Checking...";
+ status.textContent="Checking authenticated Orchestrator and project registry...";
+ try{
+  const [healthResult,projectResult]=await Promise.all([
+   db.functions.invoke("ai-orchestrator",{body:{action:"health_check"}}),
+   db.functions.invoke("ai-orchestrator",{body:{action:"list_projects"}})
+  ]);
+  if(healthResult.error||!healthResult.data||!healthResult.data.success)throw new Error(healthResult.data?.error||healthResult.error?.message||"Health check failed");
+  if(projectResult.error||!projectResult.data||!projectResult.data.success)throw new Error(projectResult.data?.error||projectResult.error?.message||"Project registry unavailable");
+  const health=healthResult.data;
+  const agentRecords=Array.isArray(health.agents)?health.agents:[];
+  const projectRecords=Array.isArray(projectResult.data.projects)?projectResult.data.projects:[];
+  document.getElementById("orchestratorVersion").textContent="v"+safe(health.version);
+  document.getElementById("orchestratorAgentCount").textContent=agentRecords.length;
+  document.getElementById("orchestratorProjectCount").textContent=projectRecords.length;
+  const agentRows=agentRecords.map(agent=>
+   "<article class='orchestrator-item'><strong>"+safe(agent.name)+"</strong><span>"+safe(agent.role)+" · Registry status: "+safe(agent.status)+"</span></article>"
+  ).join("");
+  const projectRows=projectRecords.map(project=>
+   "<article class='orchestrator-item'><strong>"+safe(project.project_name)+"</strong><span>"+safe(project.service_type)+" · "+safe(project.status)+"</span></article>"
+  ).join("");
+  agents.innerHTML=agentRows||"<p class='small'>No agent capabilities are registered.</p>";
+  projects.innerHTML=projectRows||"<p class='small'>No projects are registered.</p>";
+  status.textContent="Orchestrator v"+safe(health.version)+" responded successfully. Registry data refreshed; agent runtime health was not tested. Production deployment remains disabled.";
+ }catch(error){
+  status.textContent="Orchestrator check failed: "+safe(error&&error.message?error.message:"Unexpected error");
+ }finally{
+  button.disabled=false;
+  button.textContent="Refresh Agency System Status";
+ }
 });
 
 serviceForm.addEventListener("submit",async event=>{

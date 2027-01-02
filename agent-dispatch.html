@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NexBit | AI Agent Dispatch Center</title>
+<link rel="icon" type="image/svg+xml" href="assets/nexbit-mark.svg">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{color-scheme:dark;--bg:#101820;--panel:#19252e;--line:#30414a;--green:#087f5b;--mint:#18bd8b;--muted:#aab7bf;--gold:#f5c76b;--red:#b84a52}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 75% -15%,rgba(22,199,132,.09),transparent 42%),var(--bg);color:#f7fafb;font:15px Arial,sans-serif;line-height:1.55}
+header{padding:16px 22px;background:rgba(25,37,46,.96);border-bottom:1px solid var(--green);display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+.brand img{width:180px;max-width:48vw;height:auto;vertical-align:middle}.brand span{margin-left:12px;color:var(--muted);font-size:11px;letter-spacing:1px}
+a,button{border:1px solid transparent;border-radius:8px;padding:10px 14px;background:var(--green);color:white;text-decoration:none;font:inherit;cursor:pointer}
+button.secondary,a.secondary{background:#344852;border-color:#425965}button:disabled{opacity:.55;cursor:wait}
+main{max-width:1180px;margin:28px auto;padding:0 18px}
+h1{font-size:27px;margin:0 0 6px;color:var(--mint)}h2{font-size:18px;margin:0 0 12px;color:var(--mint)}h3{font-size:15px;margin:0 0 8px}
+p{margin:8px 0}.muted,.small{color:var(--muted)}.small{font-size:12px}
+.panel,.task,.dispatch{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:18px;margin-bottom:14px}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap}.actions{display:flex;gap:8px;flex-wrap:wrap}
+.notice{border:1px solid rgba(245,199,107,.35);background:rgba(245,199,107,.07);border-radius:10px;padding:13px;color:#f7dfad;font-size:13px;margin-top:14px}
+#message{min-height:22px;color:var(--gold);margin-top:10px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:15px 0}
+.stat{background:#142029;border:1px solid var(--line);border-radius:10px;padding:12px}.stat strong{display:block;color:var(--mint);font-size:24px}
+.meta{display:flex;gap:8px;flex-wrap:wrap;align-items:center;color:var(--muted);font-size:12px;margin:7px 0}
+.pill{padding:3px 8px;border-radius:30px;background:#294239;color:#9ce8c7;font-size:11px}.pill.gold{background:#5b4827;color:#f7dfad}.pill.red{background:#512d33;color:#ffc3c7}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#101820;border:1px solid var(--line);border-radius:8px;padding:12px;font-size:12px;color:#dce5e9}
+.empty{padding:18px;border:1px dashed #40535d;border-radius:9px;color:var(--muted)}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:26px}
+@media(max-width:600px){main{margin:18px auto}.panel,.task,.dispatch{padding:14px}.brand span{display:none}}
+</style>
+</head>
+<body>
+<header><div class="brand"><img src="assets/nexbit-logo.svg" alt="NexBit — Building Intelligent Technology"><span>AI AGENT DISPATCH CENTER</span></div><div class="actions"><a class="secondary" href="dashboard.html">Agency Dashboard</a><button id="signOut" class="secondary">Sign out</button></div></header>
+<main>
+<section class="panel">
+<div class="top"><div><h1>AI Agent Dispatch Center</h1><p class="muted">Review Agency HQ tasks, see which capabilities are enabled, and request a controlled engineering proposal.</p></div><button id="refresh">Refresh data</button></div>
+<div class="notice"><strong>Execution boundary:</strong> Dispatch requests can use AI provider credits. The current allowlist permits one Agency HQ task and one development-branch file. A successful response creates a proposal only; it does not apply code, change task status, merge to main, or deploy.</div>
+<p id="message" role="status" aria-live="polite"></p>
+<div class="stats">
+<div class="stat"><span class="small">Agency tasks</span><strong id="taskCount">—</strong></div>
+<div class="stat"><span class="small">Dispatch records</span><strong id="dispatchCount">—</strong></div>
+<div class="stat"><span class="small">Proposals ready</span><strong id="proposalCount">—</strong></div>
+<div class="stat"><span class="small">Plan status</span><strong id="planStatus" style="font-size:16px">—</strong></div>
+</div>
+</section>
+<section><h2>Agency HQ task backlog</h2><p class="small">Only tasks explicitly listed by the server-side allowlist can request automated engineering. Other tasks remain visible for planning and future agent configuration.</p><div id="taskList" class="empty">Loading tasks…</div></section>
+<section class="panel"><h2>Dispatch history</h2><p class="small">Idempotent dispatch records are retained to prevent duplicate proposal requests.</p><div id="dispatchList" class="empty">Loading dispatch history…</div></section>
+</main>
+<footer>NexBit AI Agency · Building Intelligent Technology</footer>
+<script>
+const db=window.supabase.createClient("https://wzstsslmnsghifyudsou.supabase.co","sb_publishable_w9b3Rf5348wK28txnr1MUQ_gSf09Mo0");
+const el=id=>document.getElementById(id);
+const safe=v=>String(v??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+let allowlist=new Set(),dispatchData=null;
+function message(v){el("message").textContent=v;}
+function statusPill(v){const s=String(v||"unknown");const cls=["failed","not_implementable"].includes(s)?"red":["dispatching"].includes(s)?"gold":"";return '<span class="pill '+cls+'">'+safe(s.replaceAll("_"," "))+'</span>';}
+async function invoke(action,extra={}){const {data,error}=await db.functions.invoke("ai-task-dispatch",{body:{action,...extra}});if(error)throw new Error(error.message);if(!data?.success)throw new Error(data?.error||"Request failed");return data;}
+async function load(){
+ el("taskList").textContent="Loading tasks…";el("dispatchList").textContent="Loading dispatch history…";message("Refreshing dispatch data…");
+ try{
+  const data=await invoke("list_agency_dispatch_data");dispatchData=data;
+  allowlist=new Set((data.automated_allowlist||[]).map(x=>x.task_id));
+  const tasks=data.tasks||[],dispatches=data.dispatches||[];
+  el("taskCount").textContent=tasks.length;el("dispatchCount").textContent=dispatches.length;
+  el("proposalCount").textContent=dispatches.filter(x=>x.status==="proposal_ready").length;
+  el("planStatus").textContent=data.plan?.status||"Unknown";
+  el("taskList").innerHTML=tasks.length?tasks.map(t=>{
+   const enabled=allowlist.has(t.id);
+   const related=dispatches.find(d=>d.task_id===t.id);
+   return '<article class="task"><div class="top"><div><h3>'+safe(t.sequence)+'. '+safe(t.title)+'</h3><div class="meta"><span>'+safe(t.phase)+'</span><span>Priority: '+safe(t.priority)+'</span><span>Status: '+safe(t.status)+'</span><span>Assigned: '+safe(t.assigned_to)+'</span></div></div>'+(enabled?'<span class="pill">Allowlisted</span>':'<span class="pill gold">Planning only</span>')+'</div><p>'+safe(t.description||"No task description.")+'</p>'+(enabled?'<p class="small">Agent: AI Software Engineer · Repository: Brighton5000/nexbit-technology · Branch: ai-engineer-v2 · File: dashboard.html</p><div class="actions"><button class="dispatchBtn" data-id="'+safe(t.id)+'" '+(related&&["dispatching","proposal_ready"].includes(related.status)?"disabled":"")+'>'+(related?.status==="proposal_ready"?"Proposal already generated":related?.status==="dispatching"?"Dispatch in progress":"Generate engineering proposal")+'</button></div>'+(related?'<p class="small">Latest status: '+statusPill(related.status)+'</p>':''):'<p class="small">No automated dispatch route is enabled for this task. No provider call is available from this page.</p>')+'</article>';
+  }).join(""):'<div class="empty">No Agency HQ tasks found.</div>';
+  el("dispatchList").innerHTML=dispatches.length?dispatches.map(d=>'<article class="dispatch"><div class="top"><div><strong>'+safe(d.agent_slug)+'</strong><div class="meta"><span>Task: '+safe(d.task_id)+'</span><span>File: '+safe(d.file_path)+'</span></div></div>'+statusPill(d.status)+'</div><p class="small">Created: '+safe(new Date(d.created_at).toLocaleString())+' · Updated: '+safe(new Date(d.updated_at).toLocaleString())+'</p>'+(d.proposal_id?'<p class="small">Proposal ID: '+safe(d.proposal_id)+'</p>':'')+(d.summary?'<p>'+safe(d.summary)+'</p>':'')+(d.message?'<p class="small">'+safe(d.message)+'</p>':'')+(d.failure_code?'<p class="small">Failure: '+safe(d.failure_code)+'</p>':'')+(d.proposal_id?'<div class="actions"><button class="qualityBtn secondary" data-id="'+safe(d.proposal_id)+'" data-result="qa-'+safe(d.id)+'">Run static Quality Gate</button></div><div id="qa-'+safe(d.id)+'" class="small" aria-live="polite"></div>':'')+'</article>').join(""):'<div class="empty">No dispatch requests have been recorded. No agent has been invoked from this workspace yet.</div>';
+  message("Dispatch data refreshed. No tasks were dispatched.");
+ }catch(e){message("Unable to load dispatch data: "+e.message);el("taskList").textContent="Task data unavailable.";el("dispatchList").textContent="Dispatch history unavailable.";}
+}
+document.addEventListener("click",async event=>{
+ const button=event.target.closest(".qualityBtn");if(!button)return;
+ const proposalId=button.dataset.id,resultBox=el(button.dataset.result);
+ if(!proposalId||!resultBox)return;
+ button.disabled=true;button.textContent="Reviewing…";resultBox.textContent="Checking proposal scope, expiry, stored-content integrity and static risk patterns. No AI generation or code changes are performed.";
+ try{
+  const {data,error}=await db.functions.invoke("ai-quality-gate",{body:{action:"review_proposal",proposal_type:"software",proposal_id:proposalId}});
+  if(error)throw new Error(error.message);
+  if(!data?.success)throw new Error(data?.error||"Quality Gate review failed.");
+  const findings=Array.isArray(data.findings)?data.findings:[];
+  const summary=findings.length?findings.map(x=>safe(x.severity)+": "+safe(x.message)).join(" · "):"No configured static findings.";
+  resultBox.innerHTML='<p><strong>Quality Gate: '+safe(data.result)+'</strong></p><p>'+summary+'</p><p>Integrity verified: '+(data.integrity_verified?"Yes":"No")+' · Content size: '+safe(data.content_bytes)+' bytes</p><p class="small">Static pre-review only. This is not approval, test evidence, code application or deployment.</p>';
+ }catch(error){resultBox.textContent="Quality Gate unavailable: "+error.message+". Treat the proposal as not reviewed.";}
+ finally{button.disabled=false;button.textContent="Run static Quality Gate";}
+});
+el("refresh").addEventListener("click",load);
+el("signOut").addEventListener("click",async()=>{await db.auth.signOut();location.href="admin.html";});
+document.addEventListener("click",async event=>{
+ const button=event.target.closest(".dispatchBtn");if(!button)return;
+ const taskId=button.dataset.id;
+ if(!allowlist.has(taskId)){message("This task is not enabled for automated dispatch.");return;}
+ if(!confirm("Generate an AI engineering proposal for this task? This may consume AI provider credits. The result will be a proposal only; no code will be applied or deployed."))return;
+ button.disabled=true;button.textContent="Generating proposal…";message("Submitting controlled dispatch request…");
+ try{
+  const result=await invoke("dispatch_proposal",{task_id:taskId,request_id:crypto.randomUUID()});
+  message((result.message||"Proposal request completed.")+" Dispatch ID: "+result.dispatch_id+". No task status change or deployment was performed.");
+  await load();
+ }catch(e){message("Dispatch did not complete: "+e.message);button.disabled=false;button.textContent="Retry proposal request";}
+});
+(async()=>{
+ const {data,error}=await db.auth.getSession();const user=data?.session?.user;
+ if(error||!user){location.href="admin.html";return;}
+ const {data:verified,error:authError}=await db.auth.getUser();
+ if(authError||verified?.user?.email?.toLowerCase()!=="shamteally03@gmail.com"){await db.auth.signOut();location.href="admin.html";return;}
+ await load();
+})();
+</script>
+</body>
+</html>

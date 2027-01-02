@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101820">
+<title>NexBit | Global Payments</title>
+<link rel="icon" type="image/svg+xml" href="assets/nexbit-mark.svg">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{color-scheme:dark;--bg:#101820;--panel:#19252e;--line:#2d414c;--green:#16c784;--muted:#aab7bf}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 70% -15%,#087f5b30,transparent 40%),var(--bg);color:#f4f7f8;font:14px/1.55 Inter,Arial,sans-serif}
+header{display:flex;justify-content:space-between;align-items:center;gap:15px;padding:15px 24px;border-bottom:1px solid var(--line);background:#101820ed;position:sticky;top:0}
+.logo{width:220px;max-width:45vw}.links{display:flex;gap:8px;flex-wrap:wrap}a.link{padding:9px 12px;border:1px solid var(--line);border-radius:8px;color:#e7eff2;text-decoration:none;font-size:12px}
+main{max-width:1300px;margin:auto;padding:28px 20px 55px}.eyebrow{color:var(--green);font-size:10px;letter-spacing:1.6px;font-weight:800}
+h1{font-size:clamp(25px,4vw,36px);margin:6px 0}.sub{color:var(--muted);max-width:760px}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:22px 0}
+.card,.panel{background:linear-gradient(145deg,#1e3039,#19252e);border:1px solid var(--line);border-radius:13px;padding:17px}
+.card span{display:block;color:var(--muted);font-size:11px}.card strong{display:block;margin-top:7px;color:var(--green);font-size:26px}
+.panel{margin-top:16px;overflow:hidden}.panel h2{font-size:16px;margin:0 0 5px}.muted{color:var(--muted);font-size:12px}
+.table-wrap{overflow-x:auto;margin-top:13px}table{width:100%;min-width:850px;border-collapse:collapse}th,td{text-align:left;padding:12px 10px;border-bottom:1px solid #30424b;vertical-align:top;font-size:12px}th{color:#a9f1d1;font-size:10px;text-transform:uppercase;letter-spacing:.6px}
+.pill{display:inline-block;border:1px solid #3a5962;border-radius:20px;padding:4px 8px;font-size:10px}.status-paid{color:#a9f1d1;border-color:#237b5a}.status-failed,.status-disputed{color:#ffb4a9;border-color:#874747}
+button{border:0;border-radius:8px;padding:10px 14px;background:#087f5b;color:#fff;font-weight:700;cursor:pointer}button:disabled{opacity:.5}#status{margin-top:12px;color:#f0d49b;font-size:12px}
+.empty{padding:24px;text-align:center;color:var(--muted);border:1px dashed #3b515c;border-radius:10px;margin-top:12px}
+@media(max-width:760px){header{padding:12px 14px;align-items:flex-start;flex-direction:column}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}main{padding:20px 13px 40px}.card{padding:13px}.card strong{font-size:22px}}
+</style>
+</head>
+<body>
+<header>
+<a href="dashboard.html"><img class="logo" src="assets/nexbit-logo.svg" alt="NexBit"></a>
+<div class="links"><a class="link" href="dashboard.html">Agency HQ</a><a class="link" href="global-pricing.html">Global Pricing</a><a class="link" href="crm.html">CRM</a></div>
+</header>
+<main>
+<p class="eyebrow">FINANCE CONTROL CENTER</p>
+<h1>Global Payments</h1>
+<p class="sub">Read-only payment ledger for NexBit administrators. Customer charges and settlement amounts are displayed separately by currency; amounts in different currencies are never added together.</p>
+<div class="cards">
+<div class="card"><span>Recorded transactions</span><strong id="total">—</strong></div>
+<div class="card"><span>Paid transactions</span><strong id="paid">—</strong></div>
+<div class="card"><span>Pending transactions</span><strong id="pending">—</strong></div>
+<div class="card"><span>Failed / disputed</span><strong id="issues">—</strong></div>
+</div>
+<section class="panel">
+<h2>Currency totals</h2>
+<p class="muted">Totals are grouped by the customer's original charge currency and exclude unsettled or unpaid transactions.</p>
+<div id="currencyTotals" class="muted">Loading…</div>
+</section>
+<section class="panel">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+<div><h2>Latest transactions</h2><p class="muted">Showing up to 100 newest records.</p></div>
+<button id="refresh">Refresh</button>
+</div>
+<div id="status">Checking administrator access…</div>
+<div id="tableWrap" class="table-wrap"></div>
+</section>
+<section class="panel">
+<h2>Gateway candidates for Tanzania-based settlement</h2>
+<p class="muted">Preliminary review of official provider information. These are candidates, not active integrations; final eligibility, fees, settlement currency and payout bank support must be confirmed directly with each provider.</p>
+<ul>
+<li><strong>DPO Pay by Network:</strong> lists TZS, USD, GBP, KES, UGX and GHS as common currencies, and says settlement currency depends on merchant setup and region. Its merchant onboarding checklist asks for registered business details, company registration documents, bank settlement details and owner/authorized-signatory ID. <a class="link" href="https://docs.dpopay.com/dpo-pay-by-network/docs/payment-methods-currencies" target="_blank" rel="noopener">Currencies and methods</a> · <a class="link" href="https://docs.dpopay.com/dpo-pay-by-network/docs/get-a-merchant-account" target="_blank" rel="noopener">Merchant account requirements</a>.</li>
+<li><strong>Flutterwave Tanzania:</strong> its published Tanzania pricing currently lists 4.8% for local and international card collections and 2.5% for local wallets/mobile money, excluding VAT and applicable taxes. It says international cards are charged and settled in local currency by default. Account eligibility and settlement options still require confirmation. <a class="link" href="https://flutterwave.com/tz/pricing" target="_blank" rel="noopener">Tanzania fees</a> · <a class="link" href="https://flutterwave.com/tz/support/payments/settlement-in-different-currencies" target="_blank" rel="noopener">Tanzania settlement guidance</a> · <a class="link" href="https://flutterwave.com/tz/support/my-account/selecting-the-correct-flutterwave-business-account" target="_blank" rel="noopener">Account types</a>.</li>
+<li><strong>Pesapal Tanzania:</strong> advertises local and international payments and says businesses may onboard as a company, sole proprietorship or partnership. Its Tanzania FAQ says settlement is made to a bank account in the merchant's country of registration; confirm currency, fees and exact settlement time in the merchant agreement. <a class="link" href="https://www.pesapal.com/tz/business" target="_blank" rel="noopener">Tanzania business solutions</a> · <a class="link" href="https://www.pesapal.com/tz/business/faqs" target="_blank" rel="noopener">Tanzania merchant FAQs</a>.</li>
+</ul>
+<p class="muted">Preliminary finding: Flutterwave currently publishes the clearest Tanzania-specific fee schedule and local-currency settlement description. This is not yet a recommendation to connect it; NexBit must first confirm the account type available to its legal/business status, KYC documents, payout bank, cross-border customer currencies, refunds and chargeback terms directly with the provider.</p>
+</section>
+<section class="panel">
+<h2>Visa & Mastercard acceptance</h2>
+<p class="muted">Card acceptance is a required NexBit capability. The following comparison is based on provider-published Tanzania information; ease of approval must be confirmed for NexBit's exact legal status before integration.</p>
+<div class="table-wrap">
+<table style="min-width:720px">
+<thead><tr><th>Provider</th><th>Visa / Mastercard</th><th>Entry requirements indicated publicly</th><th>Assessment for NexBit</th></tr></thead>
+<tbody>
+<tr><td><strong>Flutterwave Tanzania</strong></td><td>Yes — local and international cards</td><td>Tanzania guidance lists an Individual account route with ID/passport, bank reference letter, website/social profile, business profile and physical address. Business account routes require additional registration/tax documents.</td><td><span class="pill">First provider to contact</span><div class="muted">Potentially the most accessible route if the Individual account is currently available and approved for NexBit's services in Tanzania. Confirm card acceptance and payout to the intended Tanzanian bank.</div></td></tr>
+<tr><td><strong>Pesapal Tanzania</strong></td><td>Yes — Visa, Mastercard and AMEX</td><td>Business onboarding; its FAQ describes company, sole proprietorship or partnership and requires a merchant agreement and supporting documents.</td><td><span class="pill">Strong alternative</span><div class="muted">Good local option with card and mobile-money coverage. Confirm minimum registration documents and fees.</div></td></tr>
+<tr><td><strong>DPO Pay by Network</strong></td><td>Yes — Visa, Mastercard and other major cards</td><td>Published merchant onboarding asks for registered business details, company registration documents, bank settlement details and owner/signatory ID.</td><td><span class="pill">Second-line option</span><div class="muted">Useful international and Tanzania coverage, but the published document list appears more demanding for an unregistered startup.</div></td></tr>
+</tbody>
+</table>
+</div>
+<p class="muted">Published Tanzania card pricing: Flutterwave lists 4.8% for local and international card collections, excluding VAT and other applicable taxes. Its page says international cards are charged and settled in local currency by default; verify the actual payout currency and bank route for NexBit's account before relying on this.</p>
+<p class="muted">Official references: <a class="link" href="https://flutterwave.com/tz/pricing" target="_blank" rel="noopener">Flutterwave Tanzania fees</a> · <a class="link" href="https://flutterwave.com/tz/support/onboarding/onboarding-requirements-for-using-flutterwave-in-tanzania" target="_blank" rel="noopener">Flutterwave Tanzania onboarding</a> · <a class="link" href="https://www.pesapal.com/tz/business/faqs" target="_blank" rel="noopener">Pesapal merchant FAQs</a> · <a class="link" href="https://dpogroup.com/online-payments/tanzania/" target="_blank" rel="noopener">DPO Tanzania cards and payment methods</a>.</p>
+</section>
+<section class="panel">
+<h2>Merchant onboarding readiness</h2>
+<p class="muted">Internal preparation checklist only. Do not upload identity documents or bank details to this website or GitHub. Submit KYC documents only through the payment provider's verified onboarding channel.</p>
+<div class="table-wrap">
+<table style="min-width:650px">
+<thead><tr><th>Item</th><th>Why it is needed</th><th>NexBit status</th></tr></thead>
+<tbody>
+<tr><td>Legal business form</td><td>Confirm whether NexBit applies as a registered sole proprietor, partnership or limited company. Provider eligibility differs by account type.</td><td><span class="pill">Not confirmed</span></td></tr>
+<tr><td>Registration and tax documents</td><td>Business registration certificate and relevant tax certificate, if required for the selected account type.</td><td><span class="pill">Not verified</span></td></tr>
+<tr><td>Owner / director identity</td><td>Valid national ID or passport and any additional beneficial-owner/director verification requested by the provider.</td><td><span class="pill">Not verified</span></td></tr>
+<tr><td>Business bank account</td><td>Bank letter, cancelled cheque or statement showing the account name, number and currency accepted for settlement.</td><td><span class="pill">Not verified</span></td></tr>
+<tr><td>Public business presence</td><td>Live website or permitted social profile, business description, physical address, contact details and service catalogue.</td><td><span class="pill">Partially available</span></td></tr>
+<tr><td>Customer policies</td><td>Terms of service, privacy notice, cancellation/refund policy, delivery scope and customer support contact.</td><td><span class="pill">Needs review</span></td></tr>
+<tr><td>Written provider confirmation</td><td>Confirm Tanzania merchant acceptance, international card collection, currencies charged, payout currency, fees, reserve/chargeback rules and settlement schedule.</td><td><span class="pill">Not requested</span></td></tr>
+</tbody>
+</table>
+</div>
+<p class="muted">Important account-type check: Flutterwave's guidance describes a Starter account for unregistered businesses but explicitly says it is not available in every country. Its Tanzania onboarding guidance lists different requirements for individual, sole-proprietor and limited-entity accounts. NexBit must get written confirmation that an appropriate account type is currently available in Tanzania before relying on it. <a class="link" href="https://www.flutterwave.com/tz/support/my-account/selecting-the-correct-flutterwave-business-account" target="_blank" rel="noopener">Account types</a> · <a class="link" href="https://flutterwave-website-v3-pilot.f4b-flutterwave.com/us/support/onboarding/onboarding-requirements-for-using-flutterwave-in-tanzania" target="_blank" rel="noopener">Tanzania onboarding documents</a>.</p>
+<p class="muted">Pesapal's Tanzania FAQ says merchants sign a merchant agreement and provide documents showing whether they are a company, sole proprietorship or partnership; settlements are made to a bank account in the country of registration and may take up to 72 working hours. <a class="link" href="https://www.pesapal.com/tz/business/faqs" target="_blank" rel="noopener">Pesapal merchant FAQs</a>.</p>
+<p class="muted">DPO's onboarding form requests a business category, KYC documents, bank settlement details and acceptance of its merchant terms. Its public Tanzania page advertises multi-currency collections and local payment methods. <a class="link" href="https://dpo-pay-network.odoo.com/form" target="_blank" rel="noopener">DPO onboarding form</a> · <a class="link" href="https://dpogroup.com/online-payments/tanzania/" target="_blank" rel="noopener">DPO Tanzania services</a>.</p>
+</section>
+<section class="panel">
+<h2>Payment gateway status</h2>
+<p class="muted">The ledger is ready, but no live payment provider has been connected. No customer can be charged through this page. Gateway credentials must be stored as server-side secrets, and provider webhook signatures must be verified before a transaction can be marked paid.</p>
+</section>
+</main>
+<script>
+const db=window.supabase.createClient("https://wzstsslmnsghifyudsou.supabase.co","sb_publishable_w9b3Rf5348wK28txnr1MUQ_gSf09Mo0");
+const $=id=>document.getElementById(id);
+function safe(v){return String(v??"—").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function money(amount,currency){if(amount==null||!currency)return "—";try{return new Intl.NumberFormat(undefined,{style:"currency",currency,maximumFractionDigits:2}).format(Number(amount));}catch{return Number(amount).toFixed(2)+" "+currency;}}
+function render(rows){
+ $("total").textContent=rows.length;
+ $("paid").textContent=rows.filter(x=>x.status==="paid").length;
+ $("pending").textContent=rows.filter(x=>["created","pending","authorized"].includes(x.status)).length;
+ $("issues").textContent=rows.filter(x=>["failed","disputed"].includes(x.status)).length;
+ const totals={};
+ rows.filter(x=>x.status==="paid").forEach(x=>{const c=x.customer_currency;totals[c]=(totals[c]||0)+Number(x.customer_amount||0);});
+ const currencies=Object.entries(totals).sort((a,b)=>a[0].localeCompare(b[0]));
+ $("currencyTotals").innerHTML=currencies.length?currencies.map(([c,a])=>"<p><strong>"+safe(money(a,c))+"</strong> <span class='muted'>paid customer charges</span></p>").join(""):"No paid transactions recorded.";
+ $("tableWrap").innerHTML=rows.length?'<table><thead><tr><th>Invoice / Date</th><th>Customer charge</th><th>Settlement</th><th>Country</th><th>Provider</th><th>Status</th><th>Settlement status</th></tr></thead><tbody>'+rows.map(x=>'<tr><td><strong>'+safe(x.invoice_reference)+'</strong><div class="muted">'+safe(new Date(x.created_at).toLocaleString())+'</div></td><td>'+safe(money(x.customer_amount,x.customer_currency))+'</td><td>'+safe(money(x.settlement_amount,x.settlement_currency))+(x.exchange_rate?'<div class="muted">Rate: '+safe(x.exchange_rate)+'</div>':'')+'</td><td>'+safe(x.country_code)+'</td><td>'+safe(x.provider)+'</td><td><span class="pill status-'+safe(x.status)+'">'+safe(x.status)+'</span></td><td>'+safe(x.settlement_status)+'</td></tr>').join("")+'</tbody></table>':'<div class="empty">No payment transactions have been recorded yet.</div>';
+}
+async function load(){
+ $("refresh").disabled=true;$("status").textContent="Loading payment ledger…";
+ try{
+  const {data:{session},error:authError}=await db.auth.getSession();
+  if(authError||!session||session.user.email!=="shamteally03@gmail.com"){location.href="admin.html";return;}
+  const {data,error}=await db.from("billing_payments").select("id,invoice_reference,country_code,customer_currency,customer_amount,settlement_currency,settlement_amount,exchange_rate,provider,status,settlement_status,created_at").order("created_at",{ascending:false}).limit(100);
+  if(error)throw error;
+  render(data||[]);$("status").textContent="Ledger loaded. Read-only administrator view.";
+ }catch(e){$("status").textContent="Could not load payments: "+safe(e.message||"Unexpected error");}
+ finally{$("refresh").disabled=false;}
+}
+$("refresh").addEventListener("click",load);load();
+</script>
+</body></html>

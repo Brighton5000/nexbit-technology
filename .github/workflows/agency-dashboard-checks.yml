@@ -1,0 +1,66 @@
+name: NexBit Agency Dashboard Checks
+
+on:
+  push:
+    branches: [ai-engineer-v2]
+  pull_request:
+    branches: [ai-engineer-v2]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: agency-dashboard-checks-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  dashboard-static-checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out development branch
+        uses: actions/checkout@v4
+      - name: Set up Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Type-check integrated Orchestrator Edge Function
+        run: deno check supabase/functions/ai-orchestrator/index.ts
+      - name: Type-check AI Quality Gate Edge Function
+        run: deno check supabase/functions/ai-quality-gate/index.ts
+      - name: Run Agency HQ Edge Function handler integration tests
+        run: deno test --allow-env tests/supabase/agency-dashboard-summary.test.ts
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Verify NexBit brand assets and page identity
+        run: python scripts/verify_brand_identity.py
+      - name: Check dashboard JavaScript syntax and integration markers
+        run: python scripts/verify_dashboard.py
+      - name: Verify CRM migration security contract (static only)
+        run: python scripts/verify_crm_migration.py
+      - name: Verify CRM dashboard syntax and safety markers
+        run: python scripts/verify_crm_dashboard.py
+      - name: Verify AI Agent Dispatch and Quality Gate page
+        run: python scripts/verify_agent_dispatch.py
+      - name: Run Agency dashboard contract tests and save TAP evidence
+        shell: bash
+        run: |
+          mkdir -p test-evidence
+          set -o pipefail
+          node --test --test-reporter=tap tests/*.test.mjs | tee test-evidence/agency-dashboard-contract.tap
+      - name: Run deployment readiness preflight
+        run: python scripts/check_deployment_readiness.py
+      - name: Upload test evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nexbit-agency-dashboard-test-evidence
+          path: test-evidence/
+          if-no-files-found: warn
+          retention-days: 14

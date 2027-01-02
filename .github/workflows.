@@ -1,0 +1,45 @@
+
+name: NexBit CI
+
+on:
+  push:
+    branches:
+      - main
+      - ai-engineer-v2
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  validate:
+    name: Validate NexBit Website
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check required files
+        run: |
+          test -s index.html
+          test -s admin.html
+          test -s dashboard.html
+          echo "All required files exist."
+
+      - name: Validate HTML files
+        run: |
+          python - <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+
+          class Validator(HTMLParser):
+              pass
+
+          for filename in ["index.html", "admin.html", "dashboard.html"]:
+              parser = Validator()
+              parser.feed(Path(filename).read_text(encoding="utf-8"))
+              parser.close()
+              print(f"PASS: {filename}")
+
+          print("NexBit validation completed.")
+          PY

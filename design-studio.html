@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NexBit | Client Design Studio</title>
+<link rel="icon" type="image/svg+xml" href="assets/nexbit-mark.svg">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{color-scheme:dark;--bg:#101820;--panel:#19252e;--line:#30414a;--green:#087f5b;--mint:#18bd8b;--muted:#aab7bf;--gold:#f5c76b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f7fafb;font:14px/1.55 Arial,sans-serif}
+header{padding:16px 22px;background:var(--panel);border-bottom:1px solid var(--green);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+main{max-width:1120px;margin:28px auto;padding:0 18px}.panel,.item{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:19px;margin-bottom:15px}
+h1,h2{color:var(--mint);margin:0 0 10px}h1{font-size:24px}h2{font-size:18px}
+p,.muted{color:var(--muted)}label{display:block;color:#c4d0d5;font-size:12px;margin:10px 0 5px}
+input,select,textarea{width:100%;background:#101820;color:white;border:1px solid var(--line);border-radius:7px;padding:11px;font:inherit}
+textarea{min-height:80px;resize:vertical}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+button,a{display:inline-block;border:0;border-radius:7px;padding:10px 14px;background:var(--green);color:white;text-decoration:none;font:inherit;cursor:pointer}
+button.secondary{background:#40515b}button:disabled{opacity:.55;cursor:wait}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.status{display:inline-block;background:#294239;color:#9ce8c7;padding:3px 9px;border-radius:20px;font-size:11px}
+#message{min-height:22px;color:var(--gold)}.palette{display:flex;gap:7px;flex-wrap:wrap;margin:8px 0}.swatch{width:35px;height:35px;border:1px solid #fff5;border-radius:7px}
+.login{max-width:440px;margin:60px auto}.audit-trail{border-top:1px solid var(--line);margin-top:14px;padding-top:10px}.audit-list{padding-left:20px;margin:8px 0}.audit-list li{margin:8px 0}footer{text-align:center;color:var(--muted);font-size:12px;padding:25px}
+</style></head>
+<body>
+<header><strong>NexBit · Client Design Studio</strong><div class="actions"><a href="crm.html">CRM</a><a href="dashboard.html">Agency Dashboard</a><button id="logout" class="secondary">Sign out</button></div></header>
+<main>
+<section id="login" class="panel login"><h1>Secure admin access</h1><form id="loginForm"><label>Email</label><input id="email" type="email" required autocomplete="username"><label>Password</label><input id="password" type="password" required autocomplete="current-password"><button type="submit">Sign in</button></form><p id="loginMessage"></p></section>
+<section id="workspace" hidden>
+<div class="panel"><h1>Design approval workspace</h1><p>Create a design concept, save it as a draft, then share it with the client through the Client Portal. A concept is not approved until the client responds and NexBit reviews the result.</p><p id="message" role="status" aria-live="polite"></p></div>
+<div class="panel"><h2>AI Design Prompt Builder</h2><p>Convert the saved client brief into a structured prompt and, when Runway API access and credits are available, generate a design image securely through the NexBit server. Generation may incur Runway usage charges.</p><div class="actions"><button type="button" id="buildPrompt">Build design prompt</button><button type="button" class="secondary" id="copyPrompt" disabled>Copy prompt</button></div><label>Generated prompt</label><textarea id="generatedPrompt" rows="12" readonly placeholder="Select a project, then build its design prompt."></textarea><p id="promptStatus" class="muted" aria-live="polite"></p><div class="grid"><div><label>Image ratio</label><select id="imageRatio"><option value="1920:1080">Landscape 16:9</option><option value="1080:1920">Portrait 9:16</option><option value="1024:1024">Square 1:1</option><option value="1280:720">Wide 16:9</option><option value="720:1280">Portrait 9:16 (HD)</option></select></div></div><div class="actions"><button type="button" id="generateImage" disabled>Generate design image with Runway</button><button type="button" id="checkImage" class="secondary" disabled>Check generation status</button></div><label style="display:flex;align-items:flex-start;gap:9px;margin-top:12px"><input id="runwayCostApproval" type="checkbox" style="width:auto;margin-top:4px">I confirm that Runway credits are available and I approve a generation request that may consume paid credits.</label><p id="generationStatus" class="muted" role="status" aria-live="polite">Runway generation uses a server-side API secret. It also requires available Runway credits; no secret is stored in this page. Prompt building does not spend credits.</p><div id="generatedPreview"></div></div>
+<div class="panel"><h2>Create design concept</h2>
+<form id="designForm">
+<div class="grid">
+<div><label>Project *</label><select id="projectId" required><option value="">Loading projects…</option></select></div>
+<div><label>Concept name *</label><input id="optionName" required maxlength="120" placeholder="e.g. Modern Emerald Identity"></div>
+<div><label>Concept type</label><select id="conceptType"><option value="brand_identity">Brand identity</option><option value="logo">Logo</option><option value="website_ui">Website UI</option><option value="mobile_ui">Mobile app UI</option><option value="dashboard_ui">Dashboard UI</option><option value="other">Other</option></select></div>
+<div><label>Preview URL (HTTPS only)</label><input id="previewUrl" type="url" maxlength="2000" placeholder="https://..."></div>
+<div><label>Colour palette (comma-separated hex values)</label><input id="palette" maxlength="300" placeholder="#087F5B, #101820, #FFFFFF"></div>
+<div><label>Typography notes</label><input id="typography" maxlength="1000" placeholder="e.g. clean geometric sans-serif"></div>
+</div>
+<label>Concept description *</label><textarea id="description" required maxlength="5000" placeholder="Explain the design direction, how it matches the client's brief, and what the preview demonstrates."></textarea>
+<div class="actions"><button id="saveDraft" type="submit">Save design draft</button></div>
+</form></div>
+<div class="panel"><h2>Design Quality Preflight</h2><p>Rule-based checks against the saved client brief and the current form. This does not inspect image quality or replace a designer’s review.</p><div class="actions"><button type="button" id="runQualityCheck">Run quality preflight</button></div><div id="qualityResults" class="muted" role="status" aria-live="polite">Select a project and enter a concept before running the checks.</div></div>
+<div class="panel"><h2>Design concepts</h2><div id="designList" class="muted">Loading…</div></div>
+</section></main><footer>NexBit AI Agency · Building Intelligent Technology</footer>
+<script>
+const db=window.supabase.createClient("https://wzstsslmnsghifyudsou.supabase.co","sb_publishable_w9b3Rf5348wK28txnr1MUQ_gSf09Mo0");
+const el=id=>document.getElementById(id);
+const safe=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const say=t=>el("message").textContent=t;
+let projects=[];let designOptions=[];let auditEvents=[];let activeGenerationJob=null;
+async function boot(){
+ const {data:{session}}=await db.auth.getSession();
+ if(!session){el("login").hidden=false;el("workspace").hidden=true;return;}
+ const {data:userData}=await db.auth.getUser();
+ if((userData.user?.email||"").toLowerCase()!=="shamteally03@gmail.com"){await db.auth.signOut();el("loginMessage").textContent="Admin access only.";return;}
+ el("login").hidden=true;el("workspace").hidden=false;
+ await loadProjects();await loadDesigns();
+}
+async function loadProjects(){
+ const {data,error}=await db.from("projects").select("id,project_name,service_type,design_preferences").order("project_name").limit(500);
+ if(error){say("Could not load projects: "+error.message);return;}
+ projects=data||[];
+ el("projectId").innerHTML='<option value="">Select a project</option>'+projects.map(p=>'<option value="'+safe(p.id)+'">'+safe(p.project_name)+' · '+safe(p.service_type)+'</option>').join("");
+}
+function renderAuditTrail(optionId){
+ const events=auditEvents.filter(x=>x.design_option_id===optionId);
+ if(!events.length)return '<p class="muted">No history events recorded yet.</p>';
+ return '<ol class="audit-list">'+events.map(x=>'<li><strong>'+safe(x.event_type.replaceAll("_"," "))+'</strong><span class="muted"> · '+safe(new Date(x.created_at).toLocaleString())+'</span>'+(x.from_status||x.to_status?'<div class="muted">'+safe(x.from_status||"new")+' → '+safe(x.to_status||"")+'</div>':'')+(x.feedback?'<p>'+safe(x.feedback)+'</p>':'')+'</li>').join("")+'</ol>';
+}
+async function loadDesigns(){
+ const {data,error}=await db.from("client_design_options").select("id,project_id,option_name,concept_type,description,preview_url,colour_palette,typography_notes,status,shared_at,created_at").order("created_at",{ascending:false}).limit(300);
+ if(error){el("designList").textContent="Could not load design concepts: "+error.message;return;}
+ designOptions=data||[];
+ const auditResult=await db.from("client_design_audit_events").select("id,design_option_id,event_type,from_status,to_status,feedback,actor_user_id,created_at").order("created_at",{ascending:false}).limit(1000);
+ auditEvents=auditResult.error?[]:(auditResult.data||[]);
+ if(!designOptions.length){el("designList").textContent="No design concepts created yet.";return;}
+ el("designList").innerHTML=designOptions.map(d=>{
+ const p=projects.find(x=>x.id===d.project_id);
+ const colours=Array.isArray(d.colour_palette)?d.colour_palette:[];
+ return '<article class="item"><div class="actions"><strong>'+safe(d.option_name)+'</strong><span class="status">'+safe(d.status)+'</span></div><p>'+safe(p?.project_name||"Project")+' · '+safe(d.concept_type)+'</p><p>'+safe(d.description)+'</p><div class="palette">'+colours.map(c=>'<span class="swatch" title="'+safe(c)+'" style="background:'+(/^#[0-9a-f]{6}$/i.test(c)?c:"#777")+'"></span>').join("")+'</div>'+(d.preview_url?'<p><a href="'+safe(d.preview_url)+'" target="_blank" rel="noopener noreferrer">Open preview</a></p>':'')+(d.typography_notes?'<p>Typography: '+safe(d.typography_notes)+'</p>':'')+'<div class="actions">'+(d.status==="draft"?'<button class="share" data-id="'+safe(d.id)+'">Run preflight &amp; share</button>':'')+(d.status==="changes_requested"?'<span class="muted">Client requested changes</span>':'')+'</div><div class="audit-trail"><strong>Decision history</strong>'+renderAuditTrail(d.id)+'</div></article>';
+ }).join("");
+}
+el("loginForm").addEventListener("submit",async e=>{e.preventDefault();el("loginMessage").textContent="Signing in…";const {error}=await db.auth.signInWithPassword({email:el("email").value.trim(),password:el("password").value});if(error){el("loginMessage").textContent=error.message;return;}await boot();});
+el("logout").addEventListener("click",async()=>{await db.auth.signOut();location.reload();});
+el("buildPrompt").addEventListener("click",()=>{
+ const p=projects.find(x=>x.id===el("projectId").value);
+ if(!p){el("promptStatus").textContent="Select a project first.";return;}
+ const d=p.design_preferences&&typeof p.design_preferences==="object"?p.design_preferences:{};
+ const lines=[
+ "Create a professional, original, production-quality design concept for the following client project.",
+ "Project: "+(p.project_name||"Unnamed project"),
+ "Service: "+(p.service_type||"Not specified"),
+ "Brand/product name: "+(d.brand_name||d.product_name||"Use the name supplied in the project brief; do not invent one."),
+ "Tagline: "+(d.tagline||"Not supplied"),
+ "Logo requirement: "+(d.logo_need||"Follow the client brief"),
+ "Logo type: "+(d.logo_type||"Recommend a suitable type"),
+ "Visual style: "+(d.visual_style||"Modern, clear and distinctive"),
+ "Preferred colours: "+(d.preferred_colours||d.preferred_colors||"Recommend a coherent palette"),
+ "Colours to avoid: "+(d.avoid_colors||d.avoided_colours||d.avoided_colors||"None specified"),
+ "UI theme: "+(d.ui_theme||"Recommend based on the product"),
+ "Typography: "+(d.typography_preference||"Readable, professional typography"),
+ "Animation: "+(d.animation_style||"Subtle and purposeful"),
+ "Reference: "+(d.reference_url||"No reference supplied"),
+ "Additional client notes: "+(d.design_notes||d.notes||"None supplied"),
+ "Design quality: strong hierarchy, consistent spacing, accessible contrast, responsive composition, clear typography, realistic product context, and careful alignment.",
+ "Originality: do not copy reference designs or existing brand marks. Use references only to understand direction.",
+ "Deliverable: present a polished concept with rationale, colour palette (HEX), typography recommendations, and clear preview composition. Avoid mock text, distorted lettering, watermarks, and unnecessary decoration.",
+ "Important: preserve all explicit client constraints. Clearly flag missing information rather than inventing business facts."
+ ];
+ el("generatedPrompt").value=lines.join("\n");
+ el("copyPrompt").disabled=false;
+ syncRunwayApproval();
+ el("promptStatus").textContent="Prompt built from the project's saved design brief. Review it before using an external generator.";
+});
+function syncRunwayApproval(){
+ const approved=el("runwayCostApproval").checked;
+ const ready=!!el("projectId").value&&el("generatedPrompt").value.trim().length>=20;
+ el("generateImage").disabled=!(approved&&ready);
+}
+el("runwayCostApproval").addEventListener("change",syncRunwayApproval);
+el("projectId").addEventListener("change",()=>{el("runwayCostApproval").checked=false;syncRunwayApproval();});
+el("generateImage").addEventListener("click",async()=>{
+ const p=projects.find(x=>x.id===el("projectId").value);
+ const prompt=el("generatedPrompt").value.trim();
+ if(!p||prompt.length<20){el("generationStatus").textContent="Select a project and build its prompt first.";return;}
+ if(!el("runwayCostApproval").checked){el("generationStatus").textContent="Confirm available credits and possible usage charges before generating.";return;}
+ if(!confirm("Submit this image-generation request to Runway? It may consume paid credits.")){return;}
+ const b=el("generateImage");b.disabled=true;el("generationStatus").textContent="Submitting secure generation request…";
+ const {data,error}=await db.functions.invoke("generate-design-image",{body:{action:"generate",project_id:p.id,prompt,ratio:el("imageRatio").value}});
+ el("runwayCostApproval").checked=false;
+ syncRunwayApproval();
+ if(error||!data?.success){el("generationStatus").textContent=data?.error||error?.message||"Generation request failed.";return;}
+ activeGenerationJob=data.job.id;el("checkImage").disabled=false;
+ el("generationStatus").textContent="Generation submitted. Use Check generation status after a short wait.";
+});
+el("checkImage").addEventListener("click",async()=>{
+ if(!activeGenerationJob)return;
+ const b=el("checkImage");b.disabled=true;el("generationStatus").textContent="Checking Runway task…";
+ const {data,error}=await db.functions.invoke("generate-design-image",{body:{action:"poll",job_id:activeGenerationJob}});
+ b.disabled=false;
+ if(error||!data?.success){el("generationStatus").textContent=data?.error||error?.message||"Could not check generation.";return;}
+ const j=data.job;
+ if(j.status==="succeeded"&&j.output_url){
+  el("generationStatus").textContent="Image generated. Preview URL copied into the design concept form; save it as a draft after review.";
+  el("previewUrl").value=j.output_url;
+  el("generatedPreview").innerHTML='<p><a href="'+safe(j.output_url)+'" target="_blank" rel="noopener noreferrer">Open generated image</a></p><img alt="Generated design concept preview" src="'+safe(j.output_url)+'" style="max-width:100%;max-height:520px;border-radius:10px;border:1px solid var(--line)">';
+ } else if(j.status==="failed"){el("generationStatus").textContent="Runway generation failed. Please review the prompt and try again later.";el("checkImage").disabled=true;}
+ else {el("generationStatus").textContent="Generation is still processing ("+safe(j.status)+"). Check again in a little while.";}
+});
+el("copyPrompt").addEventListener("click",async()=>{
+ const v=el("generatedPrompt").value;if(!v)return;
+ try{await navigator.clipboard.writeText(v);el("promptStatus").textContent="Prompt copied.";}
+ catch(e){el("generatedPrompt").focus();el("generatedPrompt").select();el("promptStatus").textContent="Select and copy the prompt manually.";}
+});
+function runDesignQualityPreflight(){
+ const p=projects.find(x=>x.id===el("projectId").value);
+ const name=el("optionName").value.trim();
+ const description=el("description").value.trim();
+ const preview=el("previewUrl").value.trim();
+ const palette=el("palette").value.split(",").map(x=>x.trim()).filter(Boolean);
+ const typography=el("typography").value.trim();
+ const d=p?.design_preferences&&typeof p.design_preferences==="object"?p.design_preferences:{};
+ const findings=[];
+ const add=(state,label,detail)=>findings.push({state,label,detail});
+ add(p?"pass":"missing","Project selection",p?"A project is selected.":"Select the client project first.");
+ add(name?"pass":"missing","Concept name",name?"A concept name is present.":"Enter a clear concept name.");
+ add(description.length>=120?"pass":description.length>=40?"review":"missing","Concept description",description.length>=120?"Description has useful detail ("+description.length+" characters).":description.length>=40?"Description is brief; add rationale and explain how it addresses the brief.":"Add a fuller description (at least 40 characters recommended).");
+ let previewValid=false;
+ try{const u=new URL(preview);previewValid=u.protocol==="https:"&&!!u.hostname;}catch(_){}
+ add(previewValid?"pass":preview?"missing":"review","Preview URL",previewValid?"A valid HTTPS preview URL is present.":preview?"Preview URL must be a valid HTTPS address.":"No preview supplied; visual review will be limited.");
+ const validPalette=palette.length>0&&palette.every(x=>/^#[0-9a-f]{6}$/i.test(x));
+ add(validPalette?"pass":palette.length?"missing":"review","Colour palette",validPalette?palette.length+" valid HEX colour(s) supplied.":palette.length?"One or more colours are not six-digit HEX values.":"No palette supplied.");
+ const preferred=String(d.preferred_colors||d.preferred_colours||"").toLowerCase();
+ const avoided=String(d.avoid_colors||d.avoided_colors||d.avoided_colours||"").toLowerCase();
+ const paletteText=palette.join(" ").toLowerCase();
+ if(preferred){const tokens=preferred.split(/[,;\n]+/).map(x=>x.trim()).filter(Boolean);const hit=tokens.some(x=>paletteText.includes(x));add(hit?"pass":"review","Preferred colours",hit?"At least one preferred-colour phrase appears in the palette field.":"Compare the palette with the client's preferred colours: "+preferred);}
+ else add("review","Preferred colours","The client did not specify preferred colours; confirm the proposed palette is appropriate.");
+ if(avoided){const tokens=avoided.split(/[,;\n]+/).map(x=>x.trim()).filter(Boolean);const hit=tokens.some(x=>paletteText.includes(x));add(hit?"review":"pass","Avoided colours",hit?"The palette text may include a colour the client asked to avoid. Check manually.":"No direct text match with the avoided-colour notes.");}
+ else add("pass","Avoided colours","No colours to avoid were recorded.");
+ add(typography?"pass":"review","Typography notes",typography?"Typography direction is documented.":"Add typography notes so the design direction is explicit.");
+ const brand=String(d.brand_name||d.product_name||"").trim();
+ const tagline=String(d.tagline||"").trim();
+ const conceptText=(name+" "+description).toLowerCase();
+ add(brand?(conceptText.includes(brand.toLowerCase())?"pass":"review"):"review","Brand name",brand?(conceptText.includes(brand.toLowerCase())?"Brand name appears in the concept text.":"Check that the concept clearly uses the client's brand name: "+brand):"No brand name was supplied in the brief.");
+ add(tagline?(conceptText.includes(tagline.toLowerCase())?"pass":"review"):"pass","Tagline",tagline?(conceptText.includes(tagline.toLowerCase())?"Tagline appears in the concept text.":"Confirm how the client tagline should appear: "+tagline):"No tagline was supplied.");
+ const counts={pass:findings.filter(x=>x.state==="pass").length,review:findings.filter(x=>x.state==="review").length,missing:findings.filter(x=>x.state==="missing").length};
+ const result=el("qualityResults");
+ result.innerHTML='<p><strong>Passed: '+counts.pass+' · Review: '+counts.review+' · Missing/invalid: '+counts.missing+'</strong></p>'+findings.map(f=>'<p><span class="status" style="background:'+(f.state==="pass"?"#294239":f.state==="review"?"#51452a":"#542f35")+';color:'+(f.state==="pass"?"#9ce8c7":f.state==="review"?"#f5c76b":"#ffb4b4")+'">'+f.state.toUpperCase()+'</span> <strong>'+safe(f.label)+'</strong><br>'+safe(f.detail)+'</p>').join("")+'<p class="muted">This preflight checks entered text and fields only. It cannot verify visual quality, originality, accessibility, logo geometry, or whether a preview accurately reflects the brief. A human review is required before sharing.</p>';
+}
+el("runQualityCheck").addEventListener("click",runDesignQualityPreflight);
+el("designForm").addEventListener("submit",async e=>{
+ e.preventDefault();const button=el("saveDraft");button.disabled=true;say("Saving design draft…");
+ const palette=el("palette").value.split(",").map(x=>x.trim()).filter(Boolean);
+ if(palette.some(x=>!/^#[0-9a-f]{6}$/i.test(x))){say("Use six-digit hex colours, for example #087F5B.");button.disabled=false;return;}
+ const {data:userData}=await db.auth.getUser();
+ const payload={project_id:el("projectId").value,option_name:el("optionName").value.trim(),concept_type:el("conceptType").value,description:el("description").value.trim(),preview_url:el("previewUrl").value.trim()||null,colour_palette:palette,typography_notes:el("typography").value.trim(),status:"draft",created_by:userData.user.id};
+ const {error}=await db.from("client_design_options").insert(payload);
+ button.disabled=false;if(error){say("Could not save draft: "+error.message);return;}
+ el("designForm").reset();say("Design draft savedfunction savedDesignPreflight(d){
+ const findings=[];const add=(level,label,detail)=>findings.push({level,label,detail});
+ const p=projects.find(x=>x.id===d.project_id);
+ add(p?"pass":"missing","Project link",p?"Project brief is available.":"Linked project could not be loaded.");
+ add(d.option_name?.trim()?"pass":"missing","Concept name",d.option_name?.trim()?"Name is present.":"Concept name is required.");
+ const desc=String(d.description||"").trim();
+ add(desc.length>=120?"pass":desc.length>=40?"review":"missing","Description",desc.length>=120?"Description has useful detail.":desc.length>=40?"Description is brief; human review is required.":"Description is too short for sharing.");
+ const palette=Array.isArray(d.colour_palette)?d.colour_palette:[];
+ const invalid=palette.filter(x=>!/^#[0-9a-f]{6}$/i.test(String(x)));
+ add(invalid.length?"missing":palette.length?"pass":"review","Colour palette",invalid.length?"Invalid HEX colours: "+invalid.join(", "):palette.length?"All supplied colours use six-digit HEX.":"No palette supplied; confirm colours manually.");
+ let previewOk=!d.preview_url;
+ if(d.preview_url){try{const u=new URL(d.preview_url);previewOk=u.protocol==="https:"&&!!u.hostname;}catch(_){previewOk=false;}}
+ add(previewOk?"pass":"missing","Preview URL",previewOk?(d.preview_url?"HTTPS preview URL is valid.":"No preview supplied; inspect the concept manually."):"Preview URL must be a valid HTTPS address.");
+ add(d.typography_notes?.trim()?"pass":"review","Typography",d.typography_notes?.trim()?"Typography direction is documented.":"Typography notes are missing.");
+ const brief=p?.design_preferences||{};
+ const avoided=String(brief.avoid_colors||brief.avoided_colors||brief.avoided_colours||"").toLowerCase();
+ const paletteText=palette.join(" ").toLowerCase();
+ if(avoided){const tokens=avoided.split(/[,;\n]+/).map(x=>x.trim()).filter(Boolean);const hit=tokens.some(x=>paletteText.includes(x));add(hit?"review":"pass","Avoided colours",hit?"Possible match with a client-avoided colour; check manually.":"No direct text match with avoided-colour notes.");}
+ else add("pass","Avoided colours","No avoided colours recorded.");
+ return findings;
+}
+el("designList").addEventListener("click",async e=>{
+ const b=e.target.closest(".share");if(!b)return;
+ const d=designOptions.find(x=>x.id===b.dataset.id);if(!d)return;
+ const findings=savedDesignPreflight(d);
+ const missing=findings.filter(x=>x.level==="missing");
+ const review=findings.filter(x=>x.level==="review");
+ const summary=findings.map(x=>x.level.toUpperCase()+" - "+x.label+": "+x.detail).join("\n");
+ if(missing.length){say("Sharing blocked: "+missing.length+" required check(s) need correction. "+missing.map(x=>x.label).join(", "));alert("Design preflight failed. Fix these items before sharing:\n\n"+missing.map(x=>"- "+x.label+": "+x.detail).join("\n"));return;}
+ if(!confirm("Preflight complete with "+review.length+" item(s) for human review.\n\n"+summary+"\n\nConfirm you reviewed these items and want to share this draft with the client."))return;
+ b.disabled=true;const {error}=await db.from("client_design_options").update({status:"shared",shared_at:new Date().toISOString()}).eq("id",b.dataset.id).eq("status","draft");
+ if(error){say("Could not share design: "+error.message);b.disabled=false;return;}
+ say("Design shared after preflight and human confirmation. Client response is pending.");await loadDesigns();
+});
+boot();
+</script></body></html>

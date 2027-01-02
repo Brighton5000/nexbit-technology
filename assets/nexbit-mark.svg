@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-labelledby="title desc">
+<title id="title">NexBit</title>
+<desc id="desc">Segmented geometric N monogram built from three sharp emerald arrow forms.</desc>
+<defs>
+  <linearGradient id="emerald" x1="8" y1="8" x2="88" y2="88" gradientUnits="userSpaceOnUse">
+    <stop stop-color="#16C784"/>
+    <stop offset="1" stop-color="#087F5B"/>
+  </linearGradient>
+</defs>
+<rect width="96" height="96" rx="22" fill="#101820"/>
+<path d="M8 82V29L25 12L42 29L29 42V82H8Z" fill="url(#emerald)"/>
+<path d="M29 54L44 39L69 64L54 79L29 54Z" fill="#16C784"/>
+<path d="M56 29L73 12L90 29L77 42V82H56V29Z" fill="url(#emerald)"/>
+<path d="M73 12L90 29H77L66 18L73 12Z" fill="#16C784" opacity=".95"/>
+</svg>
