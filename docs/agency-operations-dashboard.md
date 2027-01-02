@@ -60,6 +60,7 @@ It is not wired into the active Orchestrator and does not change the deployed fu
 - `ai_engineer_proposals` has no `project_id`; the summary therefore counts only proposal IDs referenced by dispatch rows whose `project_id` equals the fixed Agency HQ ID.
 - `ai_engineer_audit` also has no `project_id`; recent audit entries are scoped through those same Agency HQ proposal IDs.
 - The draft returns only allowlisted columns. It does not return proposal contents, audit `details`, actor email, credentials, or raw dispatch response payloads.
+- Dispatch rows are paginated in batches of 500; proposal and audit lookups use bounded batches of 100 proposal IDs. Recent audit candidates are globally sorted before the newest ten are returned, avoiding a silent 200-row dispatch cap.
 - The draft authenticates the bearer token with Supabase Auth `getUser(token)` and checks the verified user's email against the configured admin email. It does not trust user-editable metadata.
 - The project ID is fixed server-side; callers cannot choose a customer project.
 
