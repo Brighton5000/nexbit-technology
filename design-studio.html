@@ -48,7 +48,7 @@ const db=window.supabase.createClient("https://wzstsslmnsghifyudsou.supabase.co"
 const el=id=>document.getElementById(id);
 const safe=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const say=t=>el("message").textContent=t;
-let projects=[];let activeGenerationJob=null;
+let projects=[];let designOptions=[];let activeGenerationJob=null;
 async function boot(){
  const {data:{session}}=await db.auth.getSession();
  if(!session){el("login").hidden=false;el("workspace").hidden=true;return;}
@@ -66,11 +66,12 @@ async function loadProjects(){
 async function loadDesigns(){
  const {data,error}=await db.from("client_design_options").select("id,project_id,option_name,concept_type,description,preview_url,colour_palette,typography_notes,status,shared_at,created_at").order("created_at",{ascending:false}).limit(300);
  if(error){el("designList").textContent="Could not load design concepts: "+error.message;return;}
- if(!data?.length){el("designList").textContent="No design concepts created yet.";return;}
- el("designList").innerHTML=data.map(d=>{
+ designOptions=data||[];
+ if(!designOptions.length){el("designList").textContent="No design concepts created yet.";return;}
+ el("designList").innerHTML=designOptions.map(d=>{
  const p=projects.find(x=>x.id===d.project_id);
  const colours=Array.isArray(d.colour_palette)?d.colour_palette:[];
- return '<article class="item"><div class="actions"><strong>'+safe(d.option_name)+'</strong><span class="status">'+safe(d.status)+'</span></div><p>'+safe(p?.project_name||"Project")+' · '+safe(d.concept_type)+'</p><p>'+safe(d.description)+'</p><div class="palette">'+colours.map(c=>'<span class="swatch" title="'+safe(c)+'" style="background:'+(/^#[0-9a-f]{6}$/i.test(c)?c:"#777")+'"></span>').join("")+'</div>'+(d.preview_url?'<p><a href="'+safe(d.preview_url)+'" target="_blank" rel="noopener noreferrer">Open preview</a></p>':'')+(d.typography_notes?'<p>Typography: '+safe(d.typography_notes)+'</p>':'')+'<div class="actions">'+(d.status==="draft"?'<button class="share" data-id="'+safe(d.id)+'">Share with client</button>':'')+(d.status==="changes_requested"?'<span class="muted">Client requested changes</span>':'')+'</div></article>';
+ return '<article class="item"><div class="actions"><strong>'+safe(d.option_name)+'</strong><span class="status">'+safe(d.status)+'</span></div><p>'+safe(p?.project_name||"Project")+' · '+safe(d.concept_type)+'</p><p>'+safe(d.description)+'</p><div class="palette">'+colours.map(c=>'<span class="swatch" title="'+safe(c)+'" style="background:'+(/^#[0-9a-f]{6}$/i.test(c)?c:"#777")+'"></span>').join("")+'</div>'+(d.preview_url?'<p><a href="'+safe(d.preview_url)+'" target="_blank" rel="noopener noreferrer">Open preview</a></p>':'')+(d.typography_notes?'<p>Typography: '+safe(d.typography_notes)+'</p>':'')+'<div class="actions">'+(d.status==="draft"?'<button class="share" data-id="'+safe(d.id)+'">Run preflight &amp; share</button>':'')+(d.status==="changes_requested"?'<span class="muted">Client requested changes</span>':'')+'</div></article>';
  }).join("");
 }
 el("loginForm").addEventListener("submit",async e=>{e.preventDefault();el("loginMessage").textContent="Signing in…";const {error}=await db.auth.signInWithPassword({email:el("email").value.trim(),password:el("password").value});if(error){el("loginMessage").textContent=error.message;return;}await boot();});
@@ -189,14 +190,40 @@ el("designForm").addEventListener("submit",async e=>{
  const payload={project_id:el("projectId").value,option_name:el("optionName").value.trim(),concept_type:el("conceptType").value,description:el("description").value.trim(),preview_url:el("previewUrl").value.trim()||null,colour_palette:palette,typography_notes:el("typography").value.trim(),status:"draft",created_by:userData.user.id};
  const {error}=await db.from("client_design_options").insert(payload);
  button.disabled=false;if(error){say("Could not save draft: "+error.message);return;}
- el("designForm").reset();say("Design draft saved. Review it, then share it with the client.");await loadDesigns();
-});
+ el("designForm").reset();say("Design draft savedfunction savedDesignPreflight(d){
+ const findings=[];const add=(level,label,detail)=>findings.push({level,label,detail});
+ const p=projects.find(x=>x.id===d.project_id);
+ add(p?"pass":"missing","Project link",p?"Project brief is available.":"Linked project could not be loaded.");
+ add(d.option_name?.trim()?"pass":"missing","Concept name",d.option_name?.trim()?"Name is present.":"Concept name is required.");
+ const desc=String(d.description||"").trim();
+ add(desc.length>=120?"pass":desc.length>=40?"review":"missing","Description",desc.length>=120?"Description has useful detail.":desc.length>=40?"Description is brief; human review is required.":"Description is too short for sharing.");
+ const palette=Array.isArray(d.colour_palette)?d.colour_palette:[];
+ const invalid=palette.filter(x=>!/^#[0-9a-f]{6}$/i.test(String(x)));
+ add(invalid.length?"missing":palette.length?"pass":"review","Colour palette",invalid.length?"Invalid HEX colours: "+invalid.join(", "):palette.length?"All supplied colours use six-digit HEX.":"No palette supplied; confirm colours manually.");
+ let previewOk=!d.preview_url;
+ if(d.preview_url){try{const u=new URL(d.preview_url);previewOk=u.protocol==="https:"&&!!u.hostname;}catch(_){previewOk=false;}}
+ add(previewOk?"pass":"missing","Preview URL",previewOk?(d.preview_url?"HTTPS preview URL is valid.":"No preview supplied; inspect the concept manually."):"Preview URL must be a valid HTTPS address.");
+ add(d.typography_notes?.trim()?"pass":"review","Typography",d.typography_notes?.trim()?"Typography direction is documented.":"Typography notes are missing.");
+ const brief=p?.design_preferences||{};
+ const avoided=String(brief.avoid_colors||brief.avoided_colors||brief.avoided_colours||"").toLowerCase();
+ const paletteText=palette.join(" ").toLowerCase();
+ if(avoided){const tokens=avoided.split(/[,;\n]+/).map(x=>x.trim()).filter(Boolean);const hit=tokens.some(x=>paletteText.includes(x));add(hit?"review":"pass","Avoided colours",hit?"Possible match with a client-avoided colour; check manually.":"No direct text match with avoided-colour notes.");}
+ else add("pass","Avoided colours","No avoided colours recorded.");
+ return findings;
+}
 el("designList").addEventListener("click",async e=>{
  const b=e.target.closest(".share");if(!b)return;
- if(!confirm("Share this design concept with the client now? The client will be able to approve it or request changes in the Client Portal."))return;
+ const d=designOptions.find(x=>x.id===b.dataset.id);if(!d)return;
+ const findings=savedDesignPreflight(d);
+ const missing=findings.filter(x=>x.level==="missing");
+ const review=findings.filter(x=>x.level==="review");
+ const summary=findings.map(x=>x.level.toUpperCase()+" - "+x.label+": "+x.detail).join("\n");
+ if(missing.length){say("Sharing blocked: "+missing.length+" required check(s) need correction. "+missing.map(x=>x.label).join(", "));alert("Design preflight failed. Fix these items before sharing:\n\n"+missing.map(x=>"- "+x.label+": "+x.detail).join("\n"));return;}
+ if(!confirm("Preflight complete with "+review.length+" item(s) for human review.\n\n"+summary+"\n\nConfirm you reviewed these items and want to share this draft with the client."))return;
  b.disabled=true;const {error}=await db.from("client_design_options").update({status:"shared",shared_at:new Date().toISOString()}).eq("id",b.dataset.id).eq("status","draft");
  if(error){say("Could not share design: "+error.message);b.disabled=false;return;}
- say("Design concept shared. Client response is pending.");await loadDesigns();
+ say("Design shared after preflight and human confirmation. Client response is pending.");await loadDesigns();
+}); concept shared. Client response is pending.");await loadDesigns();
 });
 boot();
 </script></body></html>
