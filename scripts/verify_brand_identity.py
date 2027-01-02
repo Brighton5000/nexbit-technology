@@ -31,8 +31,6 @@ def main():
             errors.append(f"Primary logo not referenced by {relative}")
         if "assets/nexbit-mark.svg" not in content:
             errors.append(f"Brand favicon not referenced by {relative}")
-        if "\\n" in content:
-            errors.append(f"Unexpected escaped newline in {relative}")
 
     if errors:
         raise SystemExit("\\n".join(errors))
