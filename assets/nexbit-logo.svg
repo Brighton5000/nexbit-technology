@@ -1,9 +1,17 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 410 88" role="img" aria-labelledby="title desc">
 <title id="title">NexBit</title>
-<desc id="desc">NexBit geometric N symbol and wordmark in emerald and white.</desc>
-<defs><linearGradient id="emerald" x1="8" y1="8" x2="82" y2="80" gradientUnits="userSpaceOnUse"><stop stop-color="#16C784"/><stop offset="1" stop-color="#087F5B"/></linearGradient></defs>
-<path d="M8 76V12H29L68 55V12H88V76H67L28 33V76H8Z" fill="url(#emerald)"/>
-<path d="M68 55L88 76V55L68 33V55Z" fill="#16C784" opacity=".9"/>
+<desc id="desc">NexBit wordmark with a segmented geometric N built from three angular arrow forms.</desc>
+<defs>
+  <linearGradient id="emerald" x1="8" y1="8" x2="88" y2="80" gradientUnits="userSpaceOnUse">
+    <stop stop-color="#16C784"/>
+    <stop offset="1" stop-color="#087F5B"/>
+  </linearGradient>
+</defs>
+<!-- Three distinct arrow-like geometric pieces form the N monogram. -->
+<path d="M8 76V29L25 12L42 29L29 42V76H8Z" fill="url(#emerald)"/>
+<path d="M29 51L44 36L69 61L54 76L29 51Z" fill="#16C784"/>
+<path d="M56 29L73 12L90 29L77 42V76H56V29Z" fill="url(#emerald)"/>
+<path d="M73 12L90 29H77L66 18L73 12Z" fill="#16C784" opacity=".95"/>
 <path d="M105 15V73" stroke="#49645D" stroke-width="1.5"/>
 <text x="126" y="62" font-family="Inter,Arial,sans-serif" font-size="59" font-weight="750" letter-spacing="-2.8" fill="#FFFFFF">Nex<tspan fill="#16C784">Bit</tspan></text>
 </svg>
