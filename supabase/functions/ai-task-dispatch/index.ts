@@ -23,7 +23,9 @@ function uuid(value: unknown): string {
   return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(v) ? v : "";
 }
 function dbHeaders(service: string) {
-  return { apikey: service, Authorization: "Bearer " + service, "Content-Type": "application/json" };
+  const headers: Record<string, string> = { apikey: service, "Content-Type": "application/json" };
+  if (!service.startsWith("sb_secret_")) headers.Authorization = "Bearer " + service;
+  return headers;
 }
 async function dbGet(path: string, service: string) {
   const response = await fetch(Deno.env.get("SUPABASE_URL") + "/rest/v1/" + path, {
