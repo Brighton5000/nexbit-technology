@@ -69,9 +69,9 @@ test("Plan approval does not automatically dispatch engineering work", () => {
 });
 
 test("Orchestrator registry wording does not overstate live agent health", () => {
-  assert.match(html, /deployed capability registry/i);
-  assert.match(html, /not a live health probe/i);
-  assert.match(html, /does not mean an agent has executed a task/i);
+  assert.match(html, /Agent execution health is not verified by this check/i);
+  assert.match(html, /agent runtime health was not tested/i);
+  assert.match(html, /No agent task is run by this check/i);
 });
 
 
