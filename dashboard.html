@@ -496,6 +496,16 @@ async function loadDashboard(){
  <summary>View details</summary>
  <div class="details">${safe(r.project_details)}</div>
  <div class="details">Budget: ${safe(r.estimated_budget)}</div>
+ <div class="details"><strong>Brand &amp; design preferences</strong></div>
+ <div class="details">Logo: ${safe(r.design_preferences?.logo_need || "Not specified")}</div>
+ <div class="details">Logo type: ${safe(r.design_preferences?.logo_type || "Not specified")}</div>
+ <div class="details">Visual style: ${safe(r.design_preferences?.visual_style || "Not specified")}</div>
+ <div class="details">Preferred colours: ${safe(r.design_preferences?.preferred_colors || "Not specified")}</div>
+ <div class="details">Avoid colours: ${safe(r.design_preferences?.avoid_colors || "Not specified")}</div>
+ <div class="details">Brand name: ${safe(r.design_preferences?.brand_name || "Not specified")}</div>
+ <div class="details">Tagline: ${safe(r.design_preferences?.tagline || "Not specified")}</div>
+ <div class="details">Reference: ${safe(r.design_preferences?.reference_url || "Not provided")}</div>
+ <div class="details">Design notes: ${safe(r.design_preferences?.design_notes || "None")}</div>
  </details>
  </td>
  <td>
