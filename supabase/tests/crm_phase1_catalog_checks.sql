@@ -49,8 +49,33 @@ begin
   end loop;
 
   if has_table_privilege('authenticated', 'public.crm_activities', 'UPDATE')
-     or has_table_privilege('authenticated', 'public.crm_activities', 'DELETE') then
+     or has_table_privilege('authenticated', 'public.crm_activities', 'DELETE')
+     or has_table_privilege('authenticated', 'public.crm_activities', 'TRUNCATE')
+     or has_table_privilege('authenticated', 'public.crm_activities', 'REFERENCES')
+     or has_table_privilege('authenticated', 'public.crm_activities', 'TRIGGER') then
     raise exception 'CRM activity history must remain append-only for authenticated users';
+  end if;
+
+  if has_table_privilege('authenticated', 'public.crm_organizations', 'TRUNCATE')
+     or has_table_privilege('authenticated', 'public.crm_contacts', 'TRUNCATE')
+     or has_table_privilege('authenticated', 'public.crm_leads', 'TRUNCATE')
+     or has_table_privilege('authenticated', 'public.crm_opportunities', 'TRUNCATE')
+     or has_table_privilege('authenticated', 'public.crm_followups', 'TRUNCATE') then
+    raise exception 'Authenticated CRM users must not receive TRUNCATE privileges';
+  end if;
+
+  if not exists (
+    select 1 from pg_constraint
+    where conname = 'crm_activities_opportunity_lead_fk'
+      and contype = 'f'
+      and conrelid = 'public.crm_activities'::regclass
+  ) or not exists (
+    select 1 from pg_constraint
+    where conname = 'crm_followups_opportunity_lead_fk'
+      and contype = 'f'
+      and conrelid = 'public.crm_followups'::regclass
+  ) then
+    raise exception 'CRM lead/opportunity composite foreign keys are missing';
   end if;
 
   if not exists (
