@@ -6,12 +6,12 @@
 - Tagline: Building Intelligent Technology
 - Positioning: a technology agency building intelligent software, AI systems, automation and secure digital products for local and international organizations.
 
-## Primary identity
-The primary logo combines a geometric N/B monogram with the NexBit wordmark. The monogram represents connected intelligence, engineered systems and the binary foundations of digital technology. Use the supplied SVG assets rather than recreating or approximating the logo:
+## Approved primary identity
+The founder approved the new geometric NexBit identity direction on 2 January 2027. The identity uses an original angular N-inspired symbol with digital pixel accents, a horizontal NexBit wordmark, an AI AGENCY descriptor and the tagline. It is informed by the visual qualities of the supplied Behance reference, but is an independently drawn NexBit asset rather than a copy of that designer's artwork.
 - `assets/nexbit-logo.svg`: primary horizontal logo and tagline.
 - `assets/nexbit-mark.svg`: compact symbol for favicons and small brand placements.
 
-Maintain clear space around the logo equal to at least the width of the monogram's inner stroke. Do not stretch, recolor, rotate, add effects to, or place the logo on low-contrast backgrounds. Use the compact mark when the horizontal logo would be too small.
+Maintain clear space around the logo equal to at least the width of the monogram's inner stroke. Do not stretch, recolor, rotate, add effects to, or place the logo on low-contrast backgrounds. Use the compact mark when the horizontal logo would be too small. The horizontal logo is designed for dark graphite surfaces; use a dark-text variant on white backgrounds only after it is separately designed and approved.
 
 ## Color tokens
 | Token | Value | Role |
