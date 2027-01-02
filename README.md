@@ -63,7 +63,20 @@ The internal Agency HQ is tracked as a separate NexBit-owned project. It is not 
 - `ai-software-engineer`: restricted proposal and approved development-branch changes for this repository.
 - `ai-mobile-engineer`: separate restricted mobile-engineering workflow for the retail app repository.
 - `ai-orchestrator` v6: admin-authenticated multi-project health, project listing and read-only plan preview.
+- `ai-task-dispatch` v2: admin-authenticated, allowlisted Agency HQ proposal dispatch with an idempotency record; currently enabled for the Agency operations dashboard task and never applies or deploys code.
 - `ai-quality-gate` v2: admin-authenticated static pre-review of stored software/mobile proposals for scope, expiry, content integrity and selected secret/risky-code patterns.
+
+### Agency task dispatch — limited pilot
+
+- The `ai-task-dispatch` Edge Function resolves task, plan, and project from server-side database records. The browser cannot supply task descriptions, repository, branch, or file path.
+- The current pilot allowlist contains only the Agency HQ task `Add agency operations dashboard data`, mapped to `dashboard.html` in `Brighton5000/nexbit-technology` / `ai-engineer-v2`.
+- Each dispatch requires an authenticated admin session and a unique request UUID. A database record is claimed before the engineer is called; uncertain outcomes remain locked to prevent accidental duplicate proposals.
+- A pending proposal for the same Agency file blocks another automated dispatch until it is reviewed, applied, rejected, or expires.
+- The dashboard exposes a **Generate Agency Proposal** action for that task. The proposal is displayed in the existing Software Engineer review panel and receives the existing static Quality Gate pre-review.
+- Dispatch does not change task status, commit code, run tests, merge, or deploy. The task remains open until implementation and test evidence are independently verified.
+- The dispatch table has RLS enabled and no `anon` or `authenticated` table grants; its records are accessed by the server-side service role only.
+
+**Verification status:** Edge Function v2 is deployed and the database schema is confirmed. Dashboard integration is committed to the development branch. An authenticated end-to-end runtime test has not yet been run.
 
 ### Orchestration and release boundaries
 - The Orchestrator does not claim to dispatch or complete tasks unless a verified execution agent is connected.
