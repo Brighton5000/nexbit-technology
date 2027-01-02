@@ -67,6 +67,11 @@ def main():
         "dispatchAgencyTask",
         "Generate Agency Proposal",
         "30511efb-84d2-45f2-ad0a-e2ff48d63366",
+        'id="aiPlansCount"',
+        'id="aiTasksCount"',
+        'id="aiTasksCompletedCount"',
+        'id="aiTasksAttentionCount"',
+        'db.from("ai_project_tasks").select("id, plan_id, status")',
     ]
     missing = [marker for marker in required if marker not in html]
     if missing:
