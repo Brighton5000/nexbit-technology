@@ -176,3 +176,13 @@ The client portal now has a project-progress section backed by three read-only d
 - The earlier public-schema client progress views were removed after the security advisor identified their default SECURITY DEFINER behavior. The client portal now calls the Edge Function instead.
 - The function excludes project budgets, design preferences, internal agent identifiers, staff assignments, private completion notes and internal execution events.
 - Live cross-client isolation testing still requires a real client account. No client credentials were requested or used.
+
+
+### Current implementation status (2027-01-02)
+- `ai-task-dispatch` Edge Function: ACTIVE, version 8. It uses modern Supabase API-key environment variables first and preserves legacy fallback.
+- `ai-orchestrator` Edge Function: ACTIVE, version 12. The health-check registry includes the AI Task Dispatch Controller.
+- `client-project-progress` Edge Function: ACTIVE, version 3. It matches CRM client emails case-insensitively and returns a strict field allowlist.
+- `agent-dispatch.html` has been added to the Agency HQ sidebar. It displays Agency HQ plan tasks and dispatch history. A deliberate administrator confirmation is required before a proposal-generation call.
+- The only dispatch-enabled task remains `30511efb-84d2-45f2-ad0a-e2ff48d63366`, mapped to `dashboard.html` on `ai-engineer-v2`. Other tasks are visible but not enabled for automated dispatch.
+- No proposal-generation request was sent during this implementation. No AI provider credits were consumed, no task status changed, no repository file was applied, and no deployment was performed.
+- Static/browser verification of the new page and a signed-in admin/client end-to-end test remain outstanding. Cloudflare Preview has not been confirmed for these commits.
