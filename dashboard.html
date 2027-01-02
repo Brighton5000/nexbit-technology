@@ -81,6 +81,17 @@ th{color:#18bd8b}
 </div>
 
 <div class="section">
+<h2>NexBit AI Agency Orchestrator</h2>
+<p class="small">Multi-project control plane. It reports verified agent availability and project records; it does not pretend that unavailable agents have executed tasks.</p>
+<div class="form-actions">
+<button type="button" id="checkOrchestrator">Refresh Agency System Status</button>
+</div>
+<p id="orchestratorStatus" class="small">System status has not been checked yet.</p>
+<div id="orchestratorAgents" class="small"></div>
+<div id="orchestratorProjects" class="small"></div>
+</div>
+
+<div class="section">
 <h2>AI Project Manager</h2>
 <p class="small">NexBit AI can analyze an existing project and prepare an engineering plan. The plan remains a draft until you approve it.</p>
 <table>
@@ -464,6 +475,23 @@ let latestEngineerProposal=null;
   content.textContent=data.proposed_file_content||"No code proposal. The AI needs more context before implementation.";
   notice.textContent=data.message||"Proposal only. No repository files were changed.";
   latestEngineerProposal=data.can_implement&&data.proposal_id?{proposal_id:data.proposal_id,expires_at:data.expires_at}:null;
+  if(latestEngineerProposal){
+   notice.textContent+=" Static QA pre-review is running...";
+   try{
+    const {data:qa,error:qaError}=await db.functions.invoke("ai-quality-gate",{
+     body:{action:"review_proposal",proposal_type:"software",proposal_id:latestEngineerProposal.proposal_id}
+    });
+    if(qaError||!qa||!qa.success){
+     notice.textContent+=" Quality Gate unavailable; manual review is required before applying.";
+    }else{
+     const findingSummary=Array.isArray(qa.findings)&&qa.findings.length?
+      qa.findings.map(item=>item.severity+": "+item.message).join(" | "):"No static pattern findings.";
+     notice.textContent+=" Quality Gate: "+safe(qa.result)+". "+safe(findingSummary)+" This is a static pre-review, not approval or test evidence.";
+    }
+   }catch(qaError){
+    notice.textContent+=" Quality Gate check failed; do not treat this proposal as reviewed.";
+   }
+  }
   document.getElementById("applyEngineerProposal").style.display=latestEngineerProposal?"inline-block":"none";
   document.getElementById("rejectEngineerProposal").style.display=latestEngineerProposal?"inline-block":"none";
   result.style.display="block";
@@ -519,6 +547,39 @@ document.getElementById("rejectEngineerProposal").addEventListener("click",async
   message.textContent=data.message||"Proposal rejected.";
  }catch(error){message.textContent="Proposal rejection failed: "+safe(error&&error.message?error.message:"Unexpected error");}
  finally{button.disabled=false;button.textContent="Reject Proposal";}
+});
+
+document.getElementById("checkOrchestrator").addEventListener("click",async()=>{
+ const button=document.getElementById("checkOrchestrator");
+ const status=document.getElementById("orchestratorStatus");
+ const agents=document.getElementById("orchestratorAgents");
+ const projects=document.getElementById("orchestratorProjects");
+ button.disabled=true;
+ button.textContent="Checking...";
+ status.textContent="Checking authenticated Orchestrator and project registry...";
+ try{
+  const [healthResult,projectResult]=await Promise.all([
+   db.functions.invoke("ai-orchestrator",{body:{action:"health_check"}}),
+   db.functions.invoke("ai-orchestrator",{body:{action:"list_projects"}})
+  ]);
+  if(healthResult.error||!healthResult.data||!healthResult.data.success)throw new Error(healthResult.data?.error||healthResult.error?.message||"Health check failed");
+  if(projectResult.error||!projectResult.data||!projectResult.data.success)throw new Error(projectResult.data?.error||projectResult.error?.message||"Project registry unavailable");
+  const health=healthResult.data;
+  const agentRows=(health.agents||[]).map(agent=>
+   "<li><strong>"+safe(agent.name)+"</strong> — "+safe(agent.status)+" · "+safe(agent.role)+"</li>"
+  ).join("");
+  const projectRows=(projectResult.data.projects||[]).map(project=>
+   "<li><strong>"+safe(project.project_name)+"</strong> — "+safe(project.service_type)+" · "+safe(project.status)+"</li>"
+  ).join("");
+  agents.innerHTML="<strong>Agent capability registry</strong><ul>"+(agentRows||"<li>No agents returned.</li>")+"</ul>";
+  projects.innerHTML="<strong>Registered projects ("+safe(projectResult.data.count)+")</strong><ul>"+(projectRows||"<li>No projects registered.</li>")+"</ul>";
+  status.textContent="Orchestrator v"+safe(health.version)+" is responding. Production deployment remains disabled.";
+ }catch(error){
+  status.textContent="Orchestrator check failed: "+safe(error&&error.message?error.message:"Unexpected error");
+ }finally{
+  button.disabled=false;
+  button.textContent="Refresh Agency System Status";
+ }
 });
 
 serviceForm.addEventListener("submit",async event=>{
