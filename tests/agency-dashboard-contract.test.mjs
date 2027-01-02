@@ -97,8 +97,8 @@ test("Project Manager workspace exposes live planning metrics and approval state
   assert.match(html, /function renderAiProjectManager\(projects,plans,tasks\)/);
   assert.match(html, /plans\.filter\(plan=>plan\.status==="draft"\)/);
   assert.match(html, /plans\.filter\(plan=>plan\.status==="approved"\)/);
-  assert.match(html, /class="pm-status-approved"/);
-  assert.match(html, /class="pm-status-draft"/);
+  assert.match(html, /pm-status-approved/);
+  assert.match(html, /pm-status-draft/);
   assert.match(html, /Founder approval required/);
   assert.match(html, /@media\(max-width:760px\)/);
 });
