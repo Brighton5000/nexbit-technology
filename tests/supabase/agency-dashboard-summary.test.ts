@@ -12,6 +12,8 @@ const originalEnv = {
   url: Deno.env.get("SUPABASE_URL"),
   anon: Deno.env.get("SUPABASE_ANON_KEY"),
   service: Deno.env.get("SUPABASE_SERVICE_ROLE_KEY"),
+  publishableKeys: Deno.env.get("SUPABASE_PUBLISHABLE_KEYS"),
+  secretKeys: Deno.env.get("SUPABASE_SECRET_KEYS"),
 };
 
 function json(data: unknown, status = 200) {
@@ -106,8 +108,8 @@ function request(token?: string) {
 describe("Agency HQ dashboard summary handler", () => {
   beforeEach(() => {
     Deno.env.set("SUPABASE_URL", SUPABASE_URL);
-    Deno.env.set("SUPABASE_ANON_KEY", "test-anon-key");
-    Deno.env.set("SUPABASE_SERVICE_ROLE_KEY", "test-service-role-key");
+    Deno.env.set("SUPABASE_PUBLISHABLE_KEYS", JSON.stringify({ default: "test-publishable-key" }));
+    Deno.env.set("SUPABASE_SECRET_KEYS", JSON.stringify({ default: "test-secret-key" }));
   });
 
   afterEach(() => {
@@ -116,6 +118,8 @@ describe("Agency HQ dashboard summary handler", () => {
       SUPABASE_URL: originalEnv.url,
       SUPABASE_ANON_KEY: originalEnv.anon,
       SUPABASE_SERVICE_ROLE_KEY: originalEnv.service,
+      SUPABASE_PUBLISHABLE_KEYS: originalEnv.publishableKeys,
+      SUPABASE_SECRET_KEYS: originalEnv.secretKeys,
     })) {
       if (value === undefined) Deno.env.delete(key);
       else Deno.env.set(key, value);
