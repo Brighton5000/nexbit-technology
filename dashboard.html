@@ -54,6 +54,10 @@ th{color:#18bd8b}
 <div class="card"><p>Clients</p><strong id="clientsCount">—</strong></div>
 <div class="card"><p>Projects</p><strong id="projectsCount">—</strong></div>
 <div class="card"><p>Services</p><strong id="servicesCount">—</strong></div>
+<div class="card"><p>AI Plans</p><strong id="aiPlansCount">—</strong></div>
+<div class="card"><p>Engineering Tasks</p><strong id="aiTasksCount">—</strong></div>
+<div class="card"><p>Completed Tasks</p><strong id="aiTasksCompletedCount">—</strong></div>
+<div class="card"><p>Blocked / Review</p><strong id="aiTasksAttentionCount">—</strong></div>
 </div>
 
 <div class="section">
@@ -315,9 +319,22 @@ async function loadDashboard(){
  '<tr><td colspan="5">No services added yet.</td></tr>';
 
 
- const {data:aiPlans,error:aiPlansError}=await db.from("ai_project_plans").select("*");
+ const [
+  {data:aiPlans,error:aiPlansError},
+  {data:aiTasks,error:aiTasksError}
+ ]=await Promise.all([
+  db.from("ai_project_plans").select("id,project_id,status"),
+  db.from("ai_project_tasks").select("id,plan_id,status")
+ ]);
  if(aiPlansError){message.textContent="Could not load AI project plans: "+aiPlansError.message;return;}
- renderAiProjectManager(projects,aiPlans||[]);
+ if(aiTasksError){message.textContent="Could not load AI engineering tasks: "+aiTasksError.message;return;}
+ const planRows=aiPlans||[];
+ const taskRows=aiTasks||[];
+ document.getElementById("aiPlansCount").textContent=planRows.length;
+ document.getElementById("aiTasksCount").textContent=taskRows.length;
+ document.getElementById("aiTasksCompletedCount").textContent=taskRows.filter(task=>task.status==="completed").length;
+ document.getElementById("aiTasksAttentionCount").textContent=taskRows.filter(task=>task.status==="blocked"||task.status==="review").length;
+ renderAiProjectManager(projects,planRows);
  message.textContent="Dashboard connected successfully.";
 }
 
