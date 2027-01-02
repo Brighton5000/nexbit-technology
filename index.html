@@ -438,7 +438,15 @@ button:disabled {
   <form id="projectRequestForm" style="max-width:650px;margin-top:30px;display:grid;gap:18px;">
 
     <label>Your Name
-      <input id="clientName" required minlength="2" maxlength="120" placeholder="Enter your name">
+      <input id="clientName" name="client_name" autocomplete="name" required minlength="2" maxlength="120" placeholder="Enter your name">
+    </label>
+
+    <label>Email Address
+      <input id="clientEmail" name="client_email" type="email" autocomplete="email" required maxlength="320" placeholder="name@example.com">
+    </label>
+
+    <label>Phone Number / WhatsApp
+      <input id="clientPhone" name="client_phone" type="tel" autocomplete="tel" required minlength="7" maxlength="25" pattern="[+0-9() -]{7,25}" placeholder="+255 7XX XXX XXX">
     </label>
 
     <label>What do you want us to build?
@@ -544,6 +552,8 @@ requestForm.addEventListener("submit", async function(event) {
   const message = document.getElementById("requestMessage");
 
   const name = document.getElementById("clientName").value.trim();
+  const email = document.getElementById("clientEmail").value.trim();
+  const phone = document.getElementById("clientPhone").value.trim();
   const type = document.getElementById("projectType").value;
   const details = document.getElementById("projectDetails").value.trim();
   const budget = document.getElementById("projectBudget").value;
@@ -558,6 +568,8 @@ requestForm.addEventListener("submit", async function(event) {
       .from("client_requests")
       .insert([{
         client_name: name,
+        client_email: email,
+        client_phone: phone,
         service_type: type,
         project_details: details,
         estimated_budget: budget,
