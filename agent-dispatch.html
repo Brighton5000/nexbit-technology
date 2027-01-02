@@ -70,10 +70,25 @@ async function load(){
    const related=dispatches.find(d=>d.task_id===t.id);
    return '<article class="task"><div class="top"><div><h3>'+safe(t.sequence)+'. '+safe(t.title)+'</h3><div class="meta"><span>'+safe(t.phase)+'</span><span>Priority: '+safe(t.priority)+'</span><span>Status: '+safe(t.status)+'</span><span>Assigned: '+safe(t.assigned_to)+'</span></div></div>'+(enabled?'<span class="pill">Allowlisted</span>':'<span class="pill gold">Planning only</span>')+'</div><p>'+safe(t.description||"No task description.")+'</p>'+(enabled?'<p class="small">Agent: AI Software Engineer · Repository: Brighton5000/nexbit-technology · Branch: ai-engineer-v2 · File: dashboard.html</p><div class="actions"><button class="dispatchBtn" data-id="'+safe(t.id)+'" '+(related&&["dispatching","proposal_ready"].includes(related.status)?"disabled":"")+'>'+(related?.status==="proposal_ready"?"Proposal already generated":related?.status==="dispatching"?"Dispatch in progress":"Generate engineering proposal")+'</button></div>'+(related?'<p class="small">Latest status: '+statusPill(related.status)+'</p>':''):'<p class="small">No automated dispatch route is enabled for this task. No provider call is available from this page.</p>')+'</article>';
   }).join(""):'<div class="empty">No Agency HQ tasks found.</div>';
-  el("dispatchList").innerHTML=dispatches.length?dispatches.map(d=>'<article class="dispatch"><div class="top"><div><strong>'+safe(d.agent_slug)+'</strong><div class="meta"><span>Task: '+safe(d.task_id)+'</span><span>File: '+safe(d.file_path)+'</span></div></div>'+statusPill(d.status)+'</div><p class="small">Created: '+safe(new Date(d.created_at).toLocaleString())+' · Updated: '+safe(new Date(d.updated_at).toLocaleString())+'</p>'+(d.proposal_id?'<p class="small">Proposal ID: '+safe(d.proposal_id)+'</p>':'')+(d.summary?'<p>'+safe(d.summary)+'</p>':'')+(d.message?'<p class="small">'+safe(d.message)+'</p>':'')+(d.failure_code?'<p class="small">Failure: '+safe(d.failure_code)+'</p>':'')+'</article>').join(""):'<div class="empty">No dispatch requests have been recorded. No agent has been invoked from this workspace yet.</div>';
+  el("dispatchList").innerHTML=dispatches.length?dispatches.map(d=>'<article class="dispatch"><div class="top"><div><strong>'+safe(d.agent_slug)+'</strong><div class="meta"><span>Task: '+safe(d.task_id)+'</span><span>File: '+safe(d.file_path)+'</span></div></div>'+statusPill(d.status)+'</div><p class="small">Created: '+safe(new Date(d.created_at).toLocaleString())+' · Updated: '+safe(new Date(d.updated_at).toLocaleString())+'</p>'+(d.proposal_id?'<p class="small">Proposal ID: '+safe(d.proposal_id)+'</p>':'')+(d.summary?'<p>'+safe(d.summary)+'</p>':'')+(d.message?'<p class="small">'+safe(d.message)+'</p>':'')+(d.failure_code?'<p class="small">Failure: '+safe(d.failure_code)+'</p>':'')+(d.proposal_id?'<div class="actions"><button class="qualityBtn secondary" data-id="'+safe(d.proposal_id)+'" data-result="qa-'+safe(d.id)+'">Run static Quality Gate</button></div><div id="qa-'+safe(d.id)+'" class="small" aria-live="polite"></div>':'')+'</article>').join(""):'<div class="empty">No dispatch requests have been recorded. No agent has been invoked from this workspace yet.</div>';
   message("Dispatch data refreshed. No tasks were dispatched.");
  }catch(e){message("Unable to load dispatch data: "+e.message);el("taskList").textContent="Task data unavailable.";el("dispatchList").textContent="Dispatch history unavailable.";}
 }
+document.addEventListener("click",async event=>{
+ const button=event.target.closest(".qualityBtn");if(!button)return;
+ const proposalId=button.dataset.id,resultBox=el(button.dataset.result);
+ if(!proposalId||!resultBox)return;
+ button.disabled=true;button.textContent="Reviewing…";resultBox.textContent="Checking proposal scope, expiry, stored-content integrity and static risk patterns. No AI generation or code changes are performed.";
+ try{
+  const {data,error}=await db.functions.invoke("ai-quality-gate",{body:{action:"review_proposal",proposal_type:"software",proposal_id:proposalId}});
+  if(error)throw new Error(error.message);
+  if(!data?.success)throw new Error(data?.error||"Quality Gate review failed.");
+  const findings=Array.isArray(data.findings)?data.findings:[];
+  const summary=findings.length?findings.map(x=>safe(x.severity)+": "+safe(x.message)).join(" · "):"No configured static findings.";
+  resultBox.innerHTML='<p><strong>Quality Gate: '+safe(data.result)+'</strong></p><p>'+summary+'</p><p>Integrity verified: '+(data.integrity_verified?"Yes":"No")+' · Content size: '+safe(data.content_bytes)+' bytes</p><p class="small">Static pre-review only. This is not approval, test evidence, code application or deployment.</p>';
+ }catch(error){resultBox.textContent="Quality Gate unavailable: "+error.message+". Treat the proposal as not reviewed.";}
+ finally{button.disabled=false;button.textContent="Run static Quality Gate";}
+});
 el("refresh").addEventListener("click",load);
 el("signOut").addEventListener("click",async()=>{await db.auth.signOut();location.href="admin.html";});
 document.addEventListener("click",async event=>{
