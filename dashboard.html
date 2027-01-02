@@ -536,6 +536,15 @@ async function loadDashboard(){
  <div class="small">Project ID: ${safe(p.id)}</div>
  </td>
  <td>${safe(p.service_type)}</td>
+ <td><details><summary>View design brief</summary>
+ <div class="details">Logo: ${safe((p.design_preferences||{}).logo_need||"Not specified")}</div>
+ <div class="details">Logo type: ${safe((p.design_preferences||{}).logo_type||"Not specified")}</div>
+ <div class="details">Style: ${safe((p.design_preferences||{}).visual_style||"Not specified")}</div>
+ <div class="details">Colours: ${safe((p.design_preferences||{}).preferred_colors||"Not specified")}</div>
+ <div class="details">Brand: ${safe((p.design_preferences||{}).brand_name||"Not specified")}</div>
+ <div class="details">Tagline: ${safe((p.design_preferences||{}).tagline||"Not specified")}</div>
+ <div class="details">Notes: ${safe((p.design_preferences||{}).design_notes||"None")}</div>
+ </details></td>
  <td>
  <select class="projectStatus">
  ${projectStatuses.map(s=>`
