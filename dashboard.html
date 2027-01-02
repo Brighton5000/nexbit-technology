@@ -36,19 +36,90 @@ th{color:#18bd8b}
 .secondary{background:#40515b}
 .form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
 .form-actions{display:flex;gap:8px;flex-wrap:wrap}
+
+:root{color-scheme:dark;--bg:#101820;--surface:#19252e;--line:#2d414c;--green:#087f5b;--accent:#16c784;--text:#f4f7f8;--muted:#aab7bf}
+*{box-sizing:border-box}
+body{background:radial-gradient(ellipse at 72% -15%,rgba(22,199,132,.09),transparent 42%),var(--bg);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;line-height:1.5}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+header{position:sticky;top:0;z-index:20;min-height:78px;padding:14px 26px;background:rgba(16,24,32,.95);backdrop-filter:blur(14px);border-bottom:1px solid var(--line);gap:18px}
+.header-actions{display:flex;align-items:center;gap:10px}
+.header-link{display:inline-flex;align-items:center;padding:10px 15px;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--text);text-decoration:none;font-size:13px;font-weight:650}
+.header-link:hover{border-color:var(--accent);background:#20372f}
+.workspace{display:grid;grid-template-columns:238px minmax(0,1fr);min-height:calc(100vh - 78px)}
+.sidebar{position:sticky;top:78px;align-self:start;height:calc(100vh - 78px);padding:24px 14px;border-right:1px solid var(--line);background:rgba(16,24,32,.55);display:flex;flex-direction:column;gap:22px}
+.sidebar-label{padding:0 12px;color:#71838d;font-size:10px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase}
+.sidebar-nav{display:grid;gap:5px}
+.sidebar-nav a{display:flex;align-items:center;gap:11px;padding:11px 12px;border-radius:9px;color:#c0cbd0;text-decoration:none;font-size:13px;font-weight:600}
+.sidebar-nav a:hover,.sidebar-nav a:focus-visible{background:#20372f;color:#fff}
+.nav-dot{width:7px;height:7px;border-radius:50%;background:#60727b;flex:0 0 auto}
+.sidebar-nav a:hover .nav-dot{background:var(--accent)}
+.sidebar-note{margin-top:auto;padding:14px;border:1px solid var(--line);border-radius:12px;background:linear-gradient(145deg,#192d2a,#19252e)}
+.sidebar-note strong{display:block;font-size:12px;color:#e8f5ef}
+.sidebar-note span{display:block;margin-top:5px;color:var(--muted);font-size:11px;line-height:1.5}
+main{width:100%;max-width:1500px;padding:30px clamp(18px,3vw,46px) 60px;margin:0 auto}
+.page-heading{display:flex;justify-content:space-between;align-items:flex-end;gap:18px;margin-bottom:22px}
+.page-eyebrow{margin:0 0 7px;color:var(--accent);font-size:11px;font-weight:800;letter-spacing:1.8px;text-transform:uppercase}
+.page-heading h1{color:#fff;font-size:clamp(25px,3vw,34px);letter-spacing:-1.1px;line-height:1.15}
+.page-subtitle{margin:8px 0 0;color:var(--muted);font-size:13px}
+.live-pill{display:inline-flex;align-items:center;gap:8px;padding:8px 11px;border:1px solid rgba(22,199,132,.24);border-radius:99px;background:rgba(22,199,132,.08);color:#a9f1d1;font-size:11px;font-weight:700;white-space:nowrap}
+.live-pill:before{content:"";width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px rgba(22,199,132,.12)}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:22px 0 28px}
+.card,.section{background:linear-gradient(145deg,rgba(31,47,57,.96),rgba(25,37,46,.98));border:1px solid var(--line);border-radius:15px;padding:19px;box-shadow:0 10px 30px rgba(0,0,0,.12)}
+.card{position:relative;min-height:118px;overflow:hidden;transition:transform .18s,border-color .18s}
+.card:hover{transform:translateY(-2px);border-color:#426455}
+.card:after{content:"";position:absolute;right:-25px;top:-35px;width:95px;height:95px;border-radius:50%;background:rgba(22,199,132,.055)}
+.card p{margin:0 0 13px;color:var(--muted);font-size:12px;font-weight:650}
+.card strong{font-size:30px;line-height:1;color:var(--accent);font-weight:750;letter-spacing:-.7px}
+.section{margin-top:20px;overflow-x:auto;scroll-margin-top:100px}
+.section h2{margin:0 0 8px;font-size:17px;letter-spacing:-.2px}
+.section>p.small{line-height:1.6}
+button,input,textarea,select{padding:11px 13px;border:1px solid transparent;border-radius:9px;font:inherit}
+button{font-size:12px;font-weight:700;transition:filter .18s,transform .18s,border-color .18s}
+button:hover:not(:disabled){filter:brightness(1.12);transform:translateY(-1px)}
+input,textarea,select{border-color:#334752;border-radius:9px}
+label{display:block;margin-top:8px;color:#dce5e9;font-size:12px;font-weight:650}
+#message{color:#f5c76b;padding:10px 13px;border:1px solid rgba(214,168,79,.2);border-radius:9px;background:rgba(214,168,79,.06);font-size:12px}
+table{border-spacing:0}
+th{font-size:10px;text-transform:uppercase;letter-spacing:.8px}
+td{color:#dce5e9}
+tr:hover td{background:rgba(255,255,255,.018)}
+details summary{color:#a9f1d1;cursor:pointer;font-size:12px}
+.form-actions{align-items:center}
+.gold{background:#8a6729;color:#fff}
+.secondary{background:#344852;color:#e7eff2;border:1px solid #425965}
+.red{background:#883838}
+@media(max-width:1050px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.workspace{grid-template-columns:205px minmax(0,1fr)}}
+@media(max-width:760px){header{padding:12px 15px}.brand-logo{width:170px}.workspace{display:block}.sidebar{position:static;height:auto;padding:10px 12px;border-right:0;border-bottom:1px solid var(--line);overflow-x:auto}.sidebar-label,.sidebar-note{display:none}.sidebar-nav{display:flex;gap:5px;min-width:max-content}.sidebar-nav a{padding:9px 11px;font-size:11px}main{padding:22px 14px 44px}.page-heading{align-items:flex-start;flex-direction:column}.cards{gap:9px}.card{min-height:105px;padding:14px}.card strong{font-size:25px}.section{padding:14px;margin-top:14px}}
+@media(max-width:420px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.header-link{padding:9px 10px;font-size:11px}header{gap:8px}.brand-logo{width:145px}}
 </style>
 </head>
 <body>
 
 <header>
 <a href="index.html" aria-label="NexBit home"><img class="brand-logo" src="assets/nexbit-logo.svg" alt="NexBit — Building Intelligent Technology"></a>
-<div class="form-actions"><a href="crm.html" style="display:inline-block;padding:11px 14px;background:#087f5b;color:#fff;text-decoration:none;border-radius:6px;margin-right:8px">Open CRM</a><button id="logout">Sign Out</button></div>
+<div class="header-actions"><a class="header-link" href="crm.html">Open CRM</a><button id="logout">Sign Out</button></div>
 </header>
 
-<main>
-<h2>Overview</h2>
-<p class="muted">Agency management dashboard</p>
-<p id="message">Loading dashboard...</p>
+<div class="workspace">
+<aside class="sidebar" aria-label="Agency HQ navigation">
+  <div class="sidebar-label">Workspace</div>
+  <nav class="sidebar-nav">
+    <a href="#overview"><span class="nav-dot"></span>Overview</a>
+    <a href="#requests"><span class="nav-dot"></span>Client requests</a>
+    <a href="#projects"><span class="nav-dot"></span>Projects</a>
+    <a href="#orchestrator"><span class="nav-dot"></span>AI Orchestrator</a>
+    <a href="#project-manager"><span class="nav-dot"></span>Project Manager</a>
+    <a href="#engineering"><span class="nav-dot"></span>AI Engineering</a>
+    <a href="#services"><span class="nav-dot"></span>Services</a>
+  </nav>
+  <div class="sidebar-note"><strong>NexBit AI Agency</strong><span>Internal operations workspace<br>Building Intelligent Technology</span></div>
+</aside>
+<main id="overview">
+<div class="page-heading">
+  <div><p class="page-eyebrow">NexBit AI Agency · Internal workspace</p><h1>Agency Overview</h1><p class="page-subtitle">Monitor projects, AI operations and client activity from one workspace.</p></div>
+  <span class="live-pill">Admin workspace</span>
+</div>
+<p id="message" role="status" aria-live="polite">Loading dashboard...</p>
 
 <div class="cards">
 <div class="card"><p>Client Requests</p><strong id="requestsCount">—</strong></div>
@@ -61,8 +132,8 @@ th{color:#18bd8b}
 <div class="card"><p>Blocked / Review</p><strong id="aiTasksAttentionCount">—</strong></div>
 </div>
 
-<div class="section">
-<h2>Client Requests Management</h2>
+<div class="section" id="requests">
+<h2>Client Requests</h2>
 <table>
 <thead>
 <tr><th>Client</th><th>Service</th><th>Details</th><th>Status</th><th>Action</th></tr>
@@ -73,7 +144,7 @@ th{color:#18bd8b}
 </table>
 </div>
 
-<div class="section">
+<div class="section" id="projects">
 <h2>Project Management</h2>
 <table>
 <thead>
@@ -85,7 +156,7 @@ th{color:#18bd8b}
 </table>
 </div>
 
-<div class="section">
+<div class="section" id="orchestrator">
 <h2>NexBit AI Agency Orchestrator</h2>
 <p class="small">Multi-project control plane. It reports the deployed capability registry and project records. Registry status is not a live health probe and does not mean an agent has executed a task.</p>
 <div class="form-actions">
@@ -96,7 +167,7 @@ th{color:#18bd8b}
 <div id="orchestratorProjects" class="small"></div>
 </div>
 
-<div class="section">
+<div class="section" id="project-manager">
 <h2>AI Project Manager</h2>
 <p class="small">NexBit AI can analyze an existing project and prepare an engineering plan. The plan remains a draft until you approve it.</p>
 <table>
@@ -106,8 +177,8 @@ th{color:#18bd8b}
 <div id="aiPlanDetails" class="section" style="display:none;margin-top:16px"></div>
 </div>
 
-<div class="section">
-<h2>AI Software Engineer</h2>
+<div class="section" id="engineering">
+<h2>AI Engineering Workspace</h2>
 <p class="small">Check the secure connection to NexBit AI Engineering. This test does not write code or change repository files.</p>
 <div class="form-actions">
 <button type="button" id="checkEngineer">Test AI Engineer Connection</button>
@@ -150,7 +221,7 @@ th{color:#18bd8b}
 <p id="mobileEngineerStatus" class="small">Connection not tested yet.</p>
 </div>
 
-<div class="section">
+<div class="section" id="services">
 <h2>Services Management</h2>
 <p class="small">Add and manage services offered by NexBit.</p>
 
@@ -188,6 +259,7 @@ th{color:#18bd8b}
 </table>
 </div>
 </main>
+</div>
 
 <script>
 const SUPABASE_URL = "https://wzstsslmnsghifyudsou.supabase.co";
