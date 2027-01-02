@@ -64,6 +64,27 @@ button{border:0;border-radius:8px;padding:10px 14px;background:#087f5b;color:#ff
 <p class="muted">Preliminary finding: Flutterwave currently publishes the clearest Tanzania-specific fee schedule and local-currency settlement description. This is not yet a recommendation to connect it; NexBit must first confirm the account type available to its legal/business status, KYC documents, payout bank, cross-border customer currencies, refunds and chargeback terms directly with the provider.</p>
 </section>
 <section class="panel">
+<h2>Merchant onboarding readiness</h2>
+<p class="muted">Internal preparation checklist only. Do not upload identity documents or bank details to this website or GitHub. Submit KYC documents only through the payment provider's verified onboarding channel.</p>
+<div class="table-wrap">
+<table style="min-width:650px">
+<thead><tr><th>Item</th><th>Why it is needed</th><th>NexBit status</th></tr></thead>
+<tbody>
+<tr><td>Legal business form</td><td>Confirm whether NexBit applies as a registered sole proprietor, partnership or limited company. Provider eligibility differs by account type.</td><td><span class="pill">Not confirmed</span></td></tr>
+<tr><td>Registration and tax documents</td><td>Business registration certificate and relevant tax certificate, if required for the selected account type.</td><td><span class="pill">Not verified</span></td></tr>
+<tr><td>Owner / director identity</td><td>Valid national ID or passport and any additional beneficial-owner/director verification requested by the provider.</td><td><span class="pill">Not verified</span></td></tr>
+<tr><td>Business bank account</td><td>Bank letter, cancelled cheque or statement showing the account name, number and currency accepted for settlement.</td><td><span class="pill">Not verified</span></td></tr>
+<tr><td>Public business presence</td><td>Live website or permitted social profile, business description, physical address, contact details and service catalogue.</td><td><span class="pill">Partially available</span></td></tr>
+<tr><td>Customer policies</td><td>Terms of service, privacy notice, cancellation/refund policy, delivery scope and customer support contact.</td><td><span class="pill">Needs review</span></td></tr>
+<tr><td>Written provider confirmation</td><td>Confirm Tanzania merchant acceptance, international card collection, currencies charged, payout currency, fees, reserve/chargeback rules and settlement schedule.</td><td><span class="pill">Not requested</span></td></tr>
+</tbody>
+</table>
+</div>
+<p class="muted">Important account-type check: Flutterwave's guidance describes a Starter account for unregistered businesses but explicitly says it is not available in every country. Its Tanzania onboarding guidance lists different requirements for individual, sole-proprietor and limited-entity accounts. NexBit must get written confirmation that an appropriate account type is currently available in Tanzania before relying on it. <a class="link" href="https://www.flutterwave.com/tz/support/my-account/selecting-the-correct-flutterwave-business-account" target="_blank" rel="noopener">Account types</a> · <a class="link" href="https://flutterwave-website-v3-pilot.f4b-flutterwave.com/us/support/onboarding/onboarding-requirements-for-using-flutterwave-in-tanzania" target="_blank" rel="noopener">Tanzania onboarding documents</a>.</p>
+<p class="muted">Pesapal's Tanzania FAQ says merchants sign a merchant agreement and provide documents showing whether they are a company, sole proprietorship or partnership; settlements are made to a bank account in the country of registration and may take up to 72 working hours. <a class="link" href="https://www.pesapal.com/tz/business/faqs" target="_blank" rel="noopener">Pesapal merchant FAQs</a>.</p>
+<p class="muted">DPO's onboarding form requests a business category, KYC documents, bank settlement details and acceptance of its merchant terms. Its public Tanzania page advertises multi-currency collections and local payment methods. <a class="link" href="https://dpo-pay-network.odoo.com/form" target="_blank" rel="noopener">DPO onboarding form</a> · <a class="link" href="https://dpogroup.com/online-payments/tanzania/" target="_blank" rel="noopener">DPO Tanzania services</a>.</p>
+</section>
+<section class="panel">
 <h2>Payment gateway status</h2>
 <p class="muted">The ledger is ready, but no live payment provider has been connected. No customer can be charged through this page. Gateway credentials must be stored as server-side secrets, and provider webhook signatures must be verified before a transaction can be marked paid.</p>
 </section>
