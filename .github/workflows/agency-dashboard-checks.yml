@@ -30,7 +30,7 @@ jobs:
         run: |
           mkdir -p test-evidence
           set -o pipefail
-          node --test --test-reporter=tap tests/agency-dashboard-contract.test.mjs | tee test-evidence/agency-dashboard-contract.tap
+          node --test --test-reporter=tap tests/*.test.mjs | tee test-evidence/agency-dashboard-contract.tap
       - name: Run deployment readiness preflight
         run: python scripts/check_deployment_readiness.py
       - name: Upload test evidence
@@ -38,6 +38,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: nexbit-agency-dashboard-test-evidence
-          path: test-evidence/agency-dashboard-contract.tap
+          path: test-evidence/
           if-no-files-found: warn
           retention-days: 14
