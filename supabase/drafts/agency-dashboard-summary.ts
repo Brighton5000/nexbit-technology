@@ -27,13 +27,26 @@ function groupCounts(rows: Array<{ status?: string | null }>, allowed?: string[]
   return counts;
 }
 
+function readConfiguredKey(modernEnv: string, legacyEnv: string): string | undefined {
+  const modern = Deno.env.get(modernEnv);
+  if (modern) {
+    try {
+      const parsed = JSON.parse(modern);
+      if (typeof parsed?.default === "string" && parsed.default.length > 0) return parsed.default;
+    } catch {
+      // Ignore malformed modern key configuration and fall back to legacy env.
+    }
+  }
+  return Deno.env.get(legacyEnv) || undefined;
+}
+
 export async function handleAgencyDashboardSummary(req: Request): Promise<Response> {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (req.method !== "POST") return json({ success: false, error: "Method not allowed." }, 405);
 
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
-  const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
-  const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  const anonKey = readConfiguredKey("SUPABASE_PUBLISHABLE_KEYS", "SUPABASE_ANON_KEY");
+  const serviceRoleKey = readConfiguredKey("SUPABASE_SECRET_KEYS", "SUPABASE_SERVICE_ROLE_KEY");
   const authorization = req.headers.get("Authorization") || "";
   const token = authorization.match(/^Bearer\s+(.+)$/i)?.[1];
   if (!supabaseUrl || !anonKey || !serviceRoleKey) {
