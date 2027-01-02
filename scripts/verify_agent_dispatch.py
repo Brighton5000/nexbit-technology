@@ -55,8 +55,8 @@ def main():
         'crypto.randomUUID()',
         'verified?.user?.email?.toLowerCase()!=="shamteally03@gmail.com"',
         'not approval, test evidence, code application or deployment',
-        'No code will be applied or deployed.',
-        '30511efb-84d2-45f2-ad0a-e2ff48d63366',
+        'proposal only; no code will be applied or deployed.',
+        'does not apply code, change task status, merge to main, or deploy.',
     ]
     missing = [marker for marker in required if marker not in html]
     if missing:
