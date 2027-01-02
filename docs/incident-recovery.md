@@ -11,7 +11,7 @@ Record the UTC time, signed-in admin account, task ID, request ID, dispatch ID (
 Confirm the deployed function versions in Supabase before diagnosing behavior:
 - `ai-orchestrator` v6
 - `ai-task-dispatch` v3
-- `ai-quality-gate` v2
+- `ai-quality-gate` v3
 - `ai-software-engineer` v9
 
 ## Dispatch states and recovery
@@ -34,7 +34,7 @@ The dispatch function deliberately leaves a timed-out engineer call in `dispatch
 
 ## Quality Gate outcomes
 
-The Quality Gate is a static pre-review, not a test runner or approval authority.
+The Quality Gate v3 is a static pre-review, not a test runner or approval authority.
 
 - `blocked`: at least one blocking condition was found (for example scope mismatch, expired proposal, invalid content digest, invalid base SHA, or a detected secret/risky pattern). Do not apply the proposal.
 - `manual_review_required`: static checks found warnings that require human assessment. Do not treat this as approval.
