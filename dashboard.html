@@ -91,6 +91,43 @@ details summary{color:#a9f1d1;cursor:pointer;font-size:12px}
 @media(max-width:1050px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.workspace{grid-template-columns:205px minmax(0,1fr)}}
 @media(max-width:760px){header{padding:12px 15px}.brand-logo{width:170px}.workspace{display:block}.sidebar{position:static;height:auto;padding:10px 12px;border-right:0;border-bottom:1px solid var(--line);overflow-x:auto}.sidebar-label,.sidebar-note{display:none}.sidebar-nav{display:flex;gap:5px;min-width:max-content}.sidebar-nav a{padding:9px 11px;font-size:11px}main{padding:22px 14px 44px}.page-heading{align-items:flex-start;flex-direction:column}.cards{gap:9px}.card{min-height:105px;padding:14px}.card strong{font-size:25px}.section{padding:14px;margin-top:14px}}
 @media(max-width:420px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.header-link{padding:9px 10px;font-size:11px}header{gap:8px}.brand-logo{width:145px}}
+
+/* AI Project Manager workspace */
+
+.pm-status{display:inline-flex;padding:5px 9px;border:1px solid #40515b;border-radius:99px;font-size:10px;font-weight:750;letter-spacing:.04em;white-space:nowrap}
+.pm-status-approved{color:#a9f1d1;border-color:#237b5a;background:#0d392b}
+.pm-status-draft{color:#efd69a;border-color:#80652e;background:#3a2e18}
+.pm-status-empty{color:#c2cbd0;background:#263943}
+
+.pm-workspace{padding:22px}
+.pm-heading,.pm-list-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:18px}
+.pm-heading h2{font-size:20px;margin:0 0 5px}
+.pm-heading .small{max-width:720px;margin:0}
+.pm-eyebrow{margin:0 0 7px;color:var(--accent);font-size:10px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase}
+.pm-safety-pill,.pm-readonly-label{display:inline-flex;align-items:center;white-space:nowrap;border:1px solid rgba(214,181,109,.3);border-radius:99px;padding:7px 10px;background:rgba(214,181,109,.08);color:#e5ca8e;font-size:10px;font-weight:750}
+.pm-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:20px 0 24px}
+.pm-metric{min-width:0;padding:14px 15px;border:1px solid var(--line);border-radius:11px;background:rgba(12,24,31,.45)}
+.pm-metric span{display:block;color:var(--muted);font-size:11px;font-weight:650}
+.pm-metric strong{display:block;margin-top:7px;color:var(--accent);font-size:25px;line-height:1.1;letter-spacing:-.5px}
+.pm-list-heading{align-items:flex-end;margin-bottom:10px}
+.pm-list-heading h3{margin:0 0 3px;color:#f1f6f4;font-size:15px}
+.pm-list-heading p{margin:0}
+.pm-readonly-label{border-color:#3a555f;background:#1b3039;color:#c8d8dc}
+.pm-table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
+.pm-table{min-width:620px;margin:0}
+.pm-table th{padding:13px;background:#12212a}
+.pm-table td{padding:14px 13px}
+.pm-table tbody tr:last-child td{border-bottom:0}
+.pm-table .small{margin-top:3px}
+.pm-table .viewAiPlan,.pm-table .generateAiPlan{min-width:124px}
+.pm-plan-details{background:rgba(11,22,29,.58);border-color:#38515a}
+.pm-plan-details h2{font-size:18px}
+.pm-plan-details h3{margin-top:22px;color:#b9e9d5;font-size:14px}
+.pm-plan-details ul,.pm-plan-details ol{padding-left:22px;color:#dce5e9}
+.pm-plan-details li{margin:7px 0}
+.pm-plan-details .details{max-width:none;overflow-x:auto;border:1px solid var(--line);border-radius:9px;padding:12px;background:#0e1a21}
+@media(max-width:760px){.pm-workspace{padding:15px}.pm-heading,.pm-list-heading{flex-direction:column;align-items:flex-start;gap:10px}.pm-metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.pm-metric{padding:12px}.pm-metric strong{font-size:22px}}
+
 </style>
 </head>
 <body>
@@ -167,14 +204,25 @@ details summary{color:#a9f1d1;cursor:pointer;font-size:12px}
 <div id="orchestratorProjects" class="small"></div>
 </div>
 
-<div class="section" id="project-manager">
-<h2>AI Project Manager</h2>
-<p class="small">NexBit AI can analyze an existing project and prepare an engineering plan. The plan remains a draft until you approve it.</p>
-<table>
-<thead><tr><th>Project</th><th>AI Plan Status</th><th>Action</th></tr></thead>
-<tbody id="aiProjectsTable"><tr><td colspan="3">Loading AI project plans...</td></tr></tbody>
+<div class="section pm-workspace" id="project-manager">
+<div class="pm-heading">
+  <div><p class="pm-eyebrow">Planning &amp; delivery control</p><h2>AI Project Manager</h2><p class="small">Review project scope, generate structured engineering plans and track delivery readiness. Plans remain drafts until you approve them.</p></div>
+  <span class="pm-safety-pill">Founder approval required</span>
+</div>
+<div class="pm-metrics" aria-label="Project planning summary">
+  <div class="pm-metric"><span>Projects in workspace</span><strong id="pmProjectsCount">—</strong></div>
+  <div class="pm-metric"><span>Draft plans</span><strong id="pmDraftsCount">—</strong></div>
+  <div class="pm-metric"><span>Approved plans</span><strong id="pmApprovedCount">—</strong></div>
+  <div class="pm-metric"><span>Engineering tasks</span><strong id="pmTasksCount">—</strong></div>
+</div>
+<div class="pm-list-heading"><div><h3>Project planning queue</h3><p class="small">Generate a plan for projects without one, or open an existing plan for review.</p></div><span class="pm-readonly-label">Planning view</span></div>
+<div class="pm-table-wrap">
+<table class="pm-table">
+<thead><tr><th>Project</th><th>Service</th><th>Plan status</th><th>Next action</th></tr></thead>
+<tbody id="aiProjectsTable"><tr><td colspan="4">Loading AI project plans...</td></tr></tbody>
 </table>
-<div id="aiPlanDetails" class="section" style="display:none;margin-top:16px"></div>
+</div>
+<div id="aiPlanDetails" class="section pm-plan-details" style="display:none;margin-top:18px"></div>
 </div>
 
 <div class="section" id="engineering">
@@ -407,17 +455,23 @@ async function loadDashboard(){
  document.getElementById("aiTasksCount").textContent=taskRows.length;
  document.getElementById("aiTasksCompletedCount").textContent=taskRows.filter(task=>task.status==="completed").length;
  document.getElementById("aiTasksAttentionCount").textContent=taskRows.filter(task=>task.status==="blocked"||task.status==="review").length;
- renderAiProjectManager(projects,planRows);
+ renderAiProjectManager(projects,planRows,taskRows);
  message.textContent="Dashboard connected successfully.";
 }
 
-function renderAiProjectManager(projects,plans){
+function renderAiProjectManager(projects,plans,tasks){
  const planByProject=new Map(plans.map(plan=>[plan.project_id,plan]));
+ document.getElementById("pmProjectsCount").textContent=projects.length;
+ document.getElementById("pmDraftsCount").textContent=plans.filter(plan=>plan.status==="draft").length;
+ document.getElementById("pmApprovedCount").textContent=plans.filter(plan=>plan.status==="approved").length;
+ document.getElementById("pmTasksCount").textContent=tasks.length;
  document.getElementById("aiProjectsTable").innerHTML=projects.length?projects.map(project=>{
   const plan=planByProject.get(project.id);
-  const action=plan?'<button class="viewAiPlan" data-id="'+safe(project.id)+'">View AI Plan</button>':'<button class="generateAiPlan gold" data-id="'+safe(project.id)+'">Generate AI Plan</button>';
-  return '<tr><td><strong>'+safe(project.project_name)+'</strong><div class="small">'+safe(project.service_type)+'</div></td><td>'+safe(plan?plan.status.toUpperCase():"NOT PLANNED")+'</td><td>'+action+'</td></tr>';
- }).join(""):'<tr><td colspan="3">No projects available. Create or convert a project first.</td></tr>';
+  const status=plan?plan.status.toUpperCase():"NOT PLANNED";
+  const statusClass=plan&&plan.status==="approved"?"pm-status-approved":plan&&plan.status==="draft"?"pm-status-draft":"pm-status-empty";
+  const action=plan?'<button class="viewAiPlan" data-id="'+safe(project.id)+'">Review plan</button>':'<button class="generateAiPlan gold" data-id="'+safe(project.id)+'">Generate plan</button>';
+  return '<tr><td><strong>'+safe(project.project_name)+'</strong><div class="small">Project workspace</div></td><td>'+safe(project.service_type)+'</td><td><span class="pm-status '+statusClass+'">'+safe(status)+'</span></td><td>'+action+'</td></tr>';
+ }).join(""):'<tr><td colspan="4">No projects available. Create or convert a project first.</td></tr>';
 }
 
 function renderAiPlanDetails(plan,tasks){
