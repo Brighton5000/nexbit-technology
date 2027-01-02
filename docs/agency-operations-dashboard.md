@@ -14,7 +14,7 @@ Define the next development increment for the internal Agency HQ dashboard. The 
 
 ## Read-only summary contract
 
-Proposed action: `dashboard_summary`.
+Integrated action: `dashboard_summary` (read-only, admin-only).
 
 Return only the minimum fields needed by the dashboard:
 
@@ -42,7 +42,7 @@ The endpoint must be read-only: no inserts, updates, dispatches, proposal genera
 4. The action performs no writes and returns no proposal file contents or credentials.
 5. Dashboard labels distinguish configured capability from live health, and distinguish pending proposal review from deployment approval.
 6. Automated tests cover authentication failure, project scoping, output minimization, and read-only behavior.
-7. This feature remains in development until runtime tests pass and a human separately authorizes any deployment.
+7. This feature remains in development until CI and live runtime checks pass. The owner has approved proceeding toward deployment, but that approval does not waive test, security, or read-back verification gates.
 
 ## Release boundary
 
@@ -51,20 +51,19 @@ This document defines a development contract only. It does not authorize deployi
 
 ## Implementation draft (2027-01-02)
 
-A non-deployed Edge Function source draft is stored at `supabase/drafts/agency-dashboard-summary.ts`.
-It is not wired into the active Orchestrator and does not change the deployed function.
+The shared summary implementation is stored at `supabase/functions/ai-orchestrator/agency-dashboard-summary.ts` and is called by `supabase/functions/ai-orchestrator/index.ts` through the `dashboard_summary` action. The draft adapter under `supabase/drafts/agency-dashboard-summary.ts` exercises the same summary implementation in automated tests. The deployed Supabase function remains version 6 until the release gates pass.
 
 ### Verified database relationship constraints
 
 - `ai_task_dispatches` includes `project_id`, `proposal_id`, status, repository, target branch, file path, and timestamps.
 - `ai_engineer_proposals` has no `project_id`; the summary therefore counts only proposal IDs referenced by dispatch rows whose `project_id` equals the fixed Agency HQ ID.
 - `ai_engineer_audit` also has no `project_id`; recent audit entries are scoped through those same Agency HQ proposal IDs.
-- The draft returns only allowlisted columns. It does not return proposal contents, audit `details`, actor email, credentials, or raw dispatch response payloads.
+- The summary service returns only allowlisted columns. It does not return proposal contents, audit `details`, actor email, credentials, or raw dispatch response payloads.
 - Dispatch rows are paginated in batches of 500; proposal and audit lookups use bounded batches of 100 proposal IDs. Recent audit candidates are globally sorted before the newest ten are returned, avoiding a silent 200-row dispatch cap.
-- The draft authenticates the bearer token with Supabase Auth `getUser(token)` and checks the verified user's email against the configured admin email. It does not trust user-editable metadata.
-- The draft prefers `SUPABASE_PUBLISHABLE_KEYS` and `SUPABASE_SECRET_KEYS` (default key entries), with legacy `ANON_KEY` / `SERVICE_ROLE_KEY` environment fallbacks for compatibility.
+- The Orchestrator authenticates the bearer token against Supabase Auth and checks the verified user email against the configured admin email before any service-key database query. It does not trust user-editable metadata.
+- The Orchestrator prefers `SUPABASE_PUBLISHABLE_KEYS` and `SUPABASE_SECRET_KEYS` (default key entries), with legacy `ANON_KEY` / `SERVICE_ROLE_KEY` environment fallbacks for compatibility.
 - The project ID is fixed server-side; callers cannot choose a customer project.
 
 ### Release status
 
-The draft has static contract tests only. It has not been merged into the active `ai-orchestrator` Edge Function, deployed, or runtime-tested. Before deployment, add integration tests for invalid JWT, non-admin JWT, empty proposal/dispatch sets, Agency HQ vs Retail POS isolation, and read-only database behavior. Deployment still requires a separate explicit approval.
+The source integration is committed to the development branch, but has not been deployed. Automated tests cover invalid JWT, non-admin JWT, empty dispatch sets, Agency HQ vs Retail POS isolation, output minimization, and read-only GET behavior. CI and runtime checks for the integrated source must pass before deployment. After deployment, the active function must be read back and its deployed version/hash verified.
