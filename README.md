@@ -154,3 +154,25 @@ The client portal now has a project-progress section backed by three read-only d
 - Database views, grants, security-barrier options and the default-false visibility column have been verified.
 - A live client-account read and cross-client isolation test have not yet been performed.
 - Cloudflare Preview deployment has not been verified. The development branch is not production.
+
+
+## AI Agent Dispatch Center
+
+- The active `ai-task-dispatch` Edge Function is version 8 and validates the signed-in admin session server-side.
+- The function supports a read-only Agency HQ dispatch-data action and a proposal-only dispatch action.
+- The server-side allowlist currently permits one Agency HQ task, one engineer, one repository, one development branch, and one exact file path. Do not broaden it without reviewing the agent's own allowlist, task/project ownership checks, idempotency and proposal controls.
+- Dispatch history is read through the admin-only Edge Function because `ai_task_dispatches` has RLS enabled and no browser-role policies; service-role access is used only server-side.
+- Dispatch request IDs are unique. Replays return the existing result and do not send a second engineer request. An uncertain dispatch remains locked for manual reconciliation.
+- The AI engineer creates a stored proposal. It does not change task status, apply code, merge to `main`, or deploy. Applying a proposal remains a separate administrator action.
+- The new `agent-dispatch.html` page is linked from Agency HQ navigation. Dispatch requires a deliberate administrator click and confirmation because provider usage may consume credits.
+
+### API key compatibility
+- `ai-task-dispatch` and `client-project-progress` read modern `SUPABASE_SECRET_KEYS` / `SUPABASE_PUBLISHABLE_KEYS` first, with legacy environment variables as temporary fallback.
+- When using a modern `sb_secret_*` key, server-side REST requests send it only in the `apikey` header; legacy JWT service-role keys continue to use the Authorization bearer header.
+- Never expose secret keys in browser code or commit them to this repository.
+
+### Client progress privacy correction
+- Client project progress is now returned by the authenticated `client-project-progress` Edge Function, which validates the Supabase user session, matches the verified account email to CRM client records, and returns only allowlisted progress fields.
+- The earlier public-schema client progress views were removed after the security advisor identified their default SECURITY DEFINER behavior. The client portal now calls the Edge Function instead.
+- The function excludes project budgets, design preferences, internal agent identifiers, staff assignments, private completion notes and internal execution events.
+- Live cross-client isolation testing still requires a real client account. No client credentials were requested or used.
