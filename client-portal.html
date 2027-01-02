@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NexBit | Client Portal</title>
+<link rel="icon" type="image/svg+xml" href="assets/nexbit-mark.svg">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{color-scheme:dark;--bg:#101820;--panel:#19252e;--line:#30414a;--green:#087f5b;--mint:#18bd8b;--muted:#aab7bf;--gold:#f5c76b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f7fafb;font:15px Arial,sans-serif;line-height:1.55}
+header{padding:17px 22px;background:var(--panel);border-bottom:1px solid var(--green);display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px}.brand img{width:150px;height:auto}.brand span{color:var(--muted);font-size:12px}
+button,a{border:0;border-radius:7px;padding:11px 15px;background:var(--green);color:white;text-decoration:none;font:inherit;cursor:pointer}
+button.secondary{background:#40515b}button.danger{background:#8b3941}button:disabled{opacity:.55;cursor:wait}
+main{max-width:980px;margin:32px auto;padding:0 18px}.panel,.proposal{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:22px;margin-bottom:16px}
+h1{font-size:25px;margin:0 0 7px;color:var(--mint)}h2{font-size:18px;margin:0 0 12px;color:var(--mint)}
+p{margin:8px 0}.muted,.small{color:var(--muted)}.small{font-size:12px}
+input,textarea{width:100%;background:#101820;color:white;border:1px solid var(--line);border-radius:7px;padding:12px;margin:6px 0 14px;font:inherit}
+textarea{min-height:90px;resize:vertical}.login{max-width:440px;margin:55px auto}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:15px}
+.meta{display:flex;gap:16px;flex-wrap:wrap;color:var(--muted);font-size:13px;margin:10px 0}.status{display:inline-block;padding:4px 9px;border-radius:30px;background:#294239;color:#9ce8c7;font-size:12px}
+#message{color:var(--gold);min-height:24px}.proposal-content{white-space:pre-wrap;border-top:1px solid var(--line);margin-top:15px;padding-top:15px;overflow-wrap:anywhere}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:28px}
+@media(max-width:600px){main{margin:20px auto}.panel,.proposal{padding:17px}.brand span{display:none}}
+</style>
+</head>
+<body>
+<header><div class="brand"><img src="assets/nexbit-logo.svg" alt="NexBit — Building Intelligent Technology"><span>CLIENT PORTAL</span></div><button id="signOut" class="secondary" hidden>Sign out</button></header>
+<main>
+<section id="loginPanel" class="panel login">
+<h1>Client Portal</h1><p class="muted">Sign in to review proposals shared with your NexBit client account.</p>
+<form id="loginForm">
+<label for="email">Email address</label><input id="email" type="email" autocomplete="username" required>
+<label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required>
+<button id="loginButton" type="submit">Sign in securely</button>
+</form>
+<p id="loginMessage" role="status" aria-live="polite"></p>
+<p class="small">Need an account? <a href="register.html">Create a NexBit account</a>. Use the same email address that received your proposal.</p>
+</section>
+<section id="portalPanel" hidden>
+<div class="panel"><h1>Your project proposals</h1><p class="muted">Review the scope, fee, delivery expectations and conditions. Your response is recorded against your signed-in account.</p><p id="welcome" class="small"></p><p id="message" role="status" aria-live="polite"></p></div>
+<div id="proposalList"></div>
+</section>
+</main>
+<footer>NexBit AI Agency · Building Intelligent Technology</footer>
+<script>
+const db=window.supabase.createClient("https://wzstsslmnsghifyudsou.supabase.co","sb_publishable_w9b3Rf5348wK28txnr1MUQ_gSf09Mo0");
+const el=id=>document.getElementById(id);
+let activeUser=null;
+const esc=value=>String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+const money=(amount,currency)=>{try{return new Intl.NumberFormat(undefined,{style:"currency",currency}).format(Number(amount));}catch{return Number(amount).toLocaleString()+" "+currency;}}
+function showSignedOut(){el("loginPanel").hidden=false;el("portalPanel").hidden=true;el("signOut").hidden=true;}
+async function showSignedIn(user){activeUser=user;el("loginPanel").hidden=true;el("portalPanel").hidden=false;el("signOut").hidden=false;el("welcome").textContent="Signed in as "+user.email;await loadProposals();}
+async function loadProposals(){
+ el("proposalList").innerHTML='<div class="panel">Loading your proposals…</div>';
+ const {data,error}=await db.from("crm_proposals").select("id,proposal_ref,project_title,quote_currency,proposed_amount,validity_days,delivery_timeline,payment_milestones,project_summary,deliverables,assumptions,proposal_content,status,created_at,sent_at,decision_at").in("status",["sent","accepted","declined","expired","withdrawn"]).order("created_at",{ascending:false});
+ if(error){el("proposalList").innerHTML='<div class="panel">Could not load proposals. Please refresh or contact NexBit support.</div>';el("message").textContent=error.message;return;}
+ if(!data?.length){el("proposalList").innerHTML='<div class="panel"><h2>No shared proposals yet</h2><p class="muted">When NexBit shares a proposal linked to this account email, it will appear here.</p></div>';return;}
+ el("proposalList").innerHTML=data.map(p=>'<article class="proposal"><div class="meta"><strong>'+esc(p.proposal_ref)+'</strong><span class="status">'+esc(p.status)+'</span></div><h2>'+esc(p.project_title)+'</h2><div class="meta"><span>Proposed fee: <strong>'+esc(money(p.proposed_amount,p.quote_currency))+'</strong></span><span>Offer validity: '+esc(p.validity_days)+' days</span></div>'+(p.delivery_timeline?'<p><strong>Estimated timeline:</strong> '+esc(p.delivery_timeline)+'</p>':'')+(p.payment_milestones?'<p><strong>Payment milestones:</strong> '+esc(p.payment_milestones)+'</p>':'')+'<div class="proposal-content">'+esc(p.proposal_content)+'</div>'+(p.status==="sent"?'<label for="response-'+esc(p.id)+'">Optional message to NexBit</label><textarea id="response-'+esc(p.id)+'" maxlength="2000" placeholder="Questions, requested changes or comments"></textarea><div class="actions"><button class="decision" data-id="'+esc(p.id)+'" data-choice="accepted">Accept proposal</button><button class="decision danger" data-id="'+esc(p.id)+'" data-choice="declined">Decline proposal</button></div><p class="small">Your response records a decision only. It does not sign a separate contract, start work or charge a payment.</p>':'<p class="small">Decision recorded: '+esc(p.decision_at?new Date(p.decision_at).toLocaleString():"—")+'</p>')+'</article>').join("");
+}
+el("loginForm").addEventListener("submit",async event=>{event.preventDefault();el("loginButton").disabled=true;el("loginMessage").textContent="Signing in…";const {data,error}=await db.auth.signInWithPassword({email:el("email").value.trim(),password:el("password").value});el("loginButton").disabled=false;if(error){el("loginMessage").textContent=error.message;return;}await showSignedIn(data.user);});
+el("signOut").addEventListener("click",async()=>{await db.auth.signOut();activeUser=null;showSignedOut();});
+document.addEventListener("click",async event=>{const button=event.target.closest(".decision");if(!button)return;const id=button.dataset.id,decision=button.dataset.choice,message=el("response-"+id)?.value.trim()||"";if(!confirm(decision==="accepted"?"Confirm that you accept this proposal?":"Confirm that you want to decline this proposal?"))return;button.disabled=true;el("message").textContent="Recording your response…";const {data,error}=await db.rpc("client_respond_to_nexbit_proposal",{p_proposal_id:id,p_decision:decision,p_message:message||null});if(error){el("message").textContent=error.message;button.disabled=false;return;}el("message").textContent="Your "+decision+" response has been recorded.";await loadProposals();});
+(async()=>{const {data}=await db.auth.getSession();if(data.session?.user)await showSignedIn(data.session.user);else showSignedOut();})();
+</script>
+</body>
+</html>
