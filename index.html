@@ -7,12 +7,13 @@
 <meta name="theme-color" content="#101820">
 <meta name="description" content="NexBit builds intelligent AI and software solutions for businesses and innovators.">
 <title>NexBit | Building Intelligent Technology</title>
+<link rel="icon" type="image/svg+xml" href="assets/nexbit-mark.svg">
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
 :root {
-  --green: #08a878;
+  --green: #16C784;
   --dark: #101820;
   --muted: #aab5b1;
 }
@@ -45,13 +46,8 @@ header {
   border-bottom: 1px solid #ffffff15;
 }
 
-.logo {
-  font-size: 25px;
-  font-weight: 800;
-  letter-spacing: -1px;
-}
-
-.logo span { color: var(--green); }
+ .brand-lockup { display:inline-flex; align-items:center; min-width:0; }
+.brand-lockup img { display:block; width:218px; max-width:48vw; height:auto; }
 
 nav {
   display: flex;
@@ -341,7 +337,7 @@ button:disabled {
 <body>
 
 <header>
-  <a class="logo" href="#">NEX<span>BIT</span></a>
+  <a class="brand-lockup" href="#" aria-label="NexBit home"><img src="assets/nexbit-logo.svg" alt="NexBit — Building Intelligent Technology"></a>
   <nav>
     <a href="#about">About</a>
     <a href="#services">Services</a>
