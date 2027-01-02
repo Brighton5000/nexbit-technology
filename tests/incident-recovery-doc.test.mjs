@@ -24,7 +24,7 @@ test("runbook records the verified active Edge Function versions", () => {
   assert.match(runbook, /ai-orchestrator` v6/);
   assert.match(runbook, /ai-task-dispatch` v3/);
   assert.match(runbook, /ai-quality-gate` v3/);
-  assert.match(runbook, /ai-software-engineer` v9/);
+  assert.match(runbook, /ai-software-engineer` v10/);
 });
 
 test("runbook distinguishes static Quality Gate results from human approval", () => {
@@ -38,4 +38,9 @@ test("runbook preserves the development-only and release approval boundaries", (
   assert.match(runbook, /ai-engineer-v2/);
   assert.match(runbook, /Never merge the draft pull request, change `main`, or deploy/);
   assert.match(runbook, /do not mark the engineering task complete/);
+});
+
+test("runbook documents server-side Quality Gate enforcement in AI Software Engineer v10", () => {
+  assert.match(runbook, /invokes this gate server-side before it claims or applies/);
+  assert.match(runbook, /missing, failed, mismatched, or blocked Quality Gate response stops the apply operation/);
 });
