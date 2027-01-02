@@ -18,7 +18,7 @@ button,a{display:inline-block;border:0;border-radius:7px;padding:10px 14px;backg
 button.secondary{background:#40515b}button:disabled{opacity:.55;cursor:wait}
 .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.status{display:inline-block;background:#294239;color:#9ce8c7;padding:3px 9px;border-radius:20px;font-size:11px}
 #message{min-height:22px;color:var(--gold)}.palette{display:flex;gap:7px;flex-wrap:wrap;margin:8px 0}.swatch{width:35px;height:35px;border:1px solid #fff5;border-radius:7px}
-.login{max-width:440px;margin:60px auto}footer{text-align:center;color:var(--muted);font-size:12px;padding:25px}
+.login{max-width:440px;margin:60px auto}.audit-trail{border-top:1px solid var(--line);margin-top:14px;padding-top:10px}.audit-list{padding-left:20px;margin:8px 0}.audit-list li{margin:8px 0}footer{text-align:center;color:var(--muted);font-size:12px;padding:25px}
 </style></head>
 <body>
 <header><strong>NexBit · Client Design Studio</strong><div class="actions"><a href="crm.html">CRM</a><a href="dashboard.html">Agency Dashboard</a><button id="logout" class="secondary">Sign out</button></div></header>
@@ -48,7 +48,7 @@ const db=window.supabase.createClient("https://wzstsslmnsghifyudsou.supabase.co"
 const el=id=>document.getElementById(id);
 const safe=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const say=t=>el("message").textContent=t;
-let projects=[];let designOptions=[];let activeGenerationJob=null;
+let projects=[];let designOptions=[];let auditEvents=[];let activeGenerationJob=null;
 async function boot(){
  const {data:{session}}=await db.auth.getSession();
  if(!session){el("login").hidden=false;el("workspace").hidden=true;return;}
@@ -63,15 +63,22 @@ async function loadProjects(){
  projects=data||[];
  el("projectId").innerHTML='<option value="">Select a project</option>'+projects.map(p=>'<option value="'+safe(p.id)+'">'+safe(p.project_name)+' · '+safe(p.service_type)+'</option>').join("");
 }
+function renderAuditTrail(optionId){
+ const events=auditEvents.filter(x=>x.design_option_id===optionId);
+ if(!events.length)return '<p class="muted">No history events recorded yet.</p>';
+ return '<ol class="audit-list">'+events.map(x=>'<li><strong>'+safe(x.event_type.replaceAll("_"," "))+'</strong><span class="muted"> · '+safe(new Date(x.created_at).toLocaleString())+'</span>'+(x.from_status||x.to_status?'<div class="muted">'+safe(x.from_status||"new")+' → '+safe(x.to_status||"")+'</div>':'')+(x.feedback?'<p>'+safe(x.feedback)+'</p>':'')+'</li>').join("")+'</ol>';
+}
 async function loadDesigns(){
  const {data,error}=await db.from("client_design_options").select("id,project_id,option_name,concept_type,description,preview_url,colour_palette,typography_notes,status,shared_at,created_at").order("created_at",{ascending:false}).limit(300);
  if(error){el("designList").textContent="Could not load design concepts: "+error.message;return;}
  designOptions=data||[];
+ const auditResult=await db.from("client_design_audit_events").select("id,design_option_id,event_type,from_status,to_status,feedback,actor_user_id,created_at").order("created_at",{ascending:false}).limit(1000);
+ auditEvents=auditResult.error?[]:(auditResult.data||[]);
  if(!designOptions.length){el("designList").textContent="No design concepts created yet.";return;}
  el("designList").innerHTML=designOptions.map(d=>{
  const p=projects.find(x=>x.id===d.project_id);
  const colours=Array.isArray(d.colour_palette)?d.colour_palette:[];
- return '<article class="item"><div class="actions"><strong>'+safe(d.option_name)+'</strong><span class="status">'+safe(d.status)+'</span></div><p>'+safe(p?.project_name||"Project")+' · '+safe(d.concept_type)+'</p><p>'+safe(d.description)+'</p><div class="palette">'+colours.map(c=>'<span class="swatch" title="'+safe(c)+'" style="background:'+(/^#[0-9a-f]{6}$/i.test(c)?c:"#777")+'"></span>').join("")+'</div>'+(d.preview_url?'<p><a href="'+safe(d.preview_url)+'" target="_blank" rel="noopener noreferrer">Open preview</a></p>':'')+(d.typography_notes?'<p>Typography: '+safe(d.typography_notes)+'</p>':'')+'<div class="actions">'+(d.status==="draft"?'<button class="share" data-id="'+safe(d.id)+'">Run preflight &amp; share</button>':'')+(d.status==="changes_requested"?'<span class="muted">Client requested changes</span>':'')+'</div></article>';
+ return '<article class="item"><div class="actions"><strong>'+safe(d.option_name)+'</strong><span class="status">'+safe(d.status)+'</span></div><p>'+safe(p?.project_name||"Project")+' · '+safe(d.concept_type)+'</p><p>'+safe(d.description)+'</p><div class="palette">'+colours.map(c=>'<span class="swatch" title="'+safe(c)+'" style="background:'+(/^#[0-9a-f]{6}$/i.test(c)?c:"#777")+'"></span>').join("")+'</div>'+(d.preview_url?'<p><a href="'+safe(d.preview_url)+'" target="_blank" rel="noopener noreferrer">Open preview</a></p>':'')+(d.typography_notes?'<p>Typography: '+safe(d.typography_notes)+'</p>':'')+'<div class="actions">'+(d.status==="draft"?'<button class="share" data-id="'+safe(d.id)+'">Run preflight &amp; share</button>':'')+(d.status==="changes_requested"?'<span class="muted">Client requested changes</span>':'')+'</div><div class="audit-trail"><strong>Decision history</strong>'+renderAuditTrail(d.id)+'</div></article>';
  }).join("");
 }
 el("loginForm").addEventListener("submit",async e=>{e.preventDefault();el("loginMessage").textContent="Signing in…";const {error}=await db.auth.signInWithPassword({email:el("email").value.trim(),password:el("password").value});if(error){el("loginMessage").textContent=error.message;return;}await boot();});
