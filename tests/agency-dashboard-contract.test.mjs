@@ -37,3 +37,33 @@ test("Agency operations dashboard exposes live AI plan and task KPIs", () => {
   assert.match(html, /task\.status==="completed"/);
   assert.match(html, /task\.status==="blocked"\|\|task\.status==="review"/);
 });
+
+test("Project Manager generates plans for the explicitly selected project", () => {
+  assert.match(html, /db\.functions\.invoke\("project-agent",\{body:\{project_id:generate\.dataset\.id\}\}\)/);
+  assert.match(html, /\.eq\("project_id",view\.dataset\.id\)\.single\(\)/);
+  assert.match(html, /\.eq\("plan_id",plan\.id\).*order\("sequence"/);
+});
+
+test("Project Manager approval is an explicit separate action", () => {
+  assert.match(html, /plan\.status==="draft"/);
+  assert.match(html, /if\(!confirm\("Approve this AI-generated project plan\?/);
+  assert.match(html, /\.update\(\{status:"approved",updated_at:new Date\(\)\.toISOString\(\)\}\)/);
+  assert.match(html, /Implementation has not started/);
+});
+
+test("Orchestrator routing preview is read-only and bound to the selected plan", () => {
+  assert.match(html, /action:"preview_plan",plan_id:preview\.dataset\.id/);
+  assert.match(html, /No tasks were dispatched or changed/);
+});
+
+test("Orchestrator health and project registry are checked independently", () => {
+  assert.match(html, /action:"health_check"/);
+  assert.match(html, /action:"list_projects"/);
+  assert.match(html, /production deployment remains disabled/i);
+});
+
+test("Plan approval does not automatically dispatch engineering work", () => {
+  const approvalSection = html.slice(html.indexOf("const approve=event.target.closest(\"#approveAiPlan\")"), html.indexOf("document.getElementById(\"checkMobileEngineer\")"));
+  assert.match(approvalSection, /status:"approved"/);
+  assert.doesNotMatch(approvalSection, /ai-task-dispatch|dispatch_proposal|ai-software-engineer/);
+});
