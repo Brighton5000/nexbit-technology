@@ -77,7 +77,6 @@ function installFetchMock(options: { emptyDispatches?: boolean } = {}) {
           expires_at: null,
           applied_at: null,
           commit_sha: null,
-          proposed_file_content: "MUST_NOT_BE_RETURNED",
         }]);
       }
       if (table === "ai_engineer_audit") {
@@ -88,8 +87,6 @@ function installFetchMock(options: { emptyDispatches?: boolean } = {}) {
           repository: "Brighton5000/nexbit-technology",
           target_branch: "ai-engineer-v2",
           file_path: "dashboard.html",
-          details: "MUST_NOT_BE_RETURNED",
-          actor_email: "private@example.com",
         }]);
       }
       throw new Error("Unexpected table request: " + table);
@@ -167,6 +164,13 @@ describe("Agency HQ dashboard summary handler", () => {
     assert(!serialized.includes("MUST_NOT_BE_RETURNED"));
     assert(!serialized.includes("private@example.com"));
     assert(!serialized.includes("proposed_file_content"));
+    const proposalRequest = requests.find((r) => r.url.includes("ai_engineer_proposals"));
+    const auditRequest = requests.find((r) => r.url.includes("ai_engineer_audit"));
+    assert(proposalRequest);
+    assert(auditRequest);
+    assert(!proposalRequest.url.includes("proposed_file_content"));
+    assert(!auditRequest.url.includes("details"));
+    assert(!auditRequest.url.includes("actor_email"));
     assert(requests.filter((r) => r.url.includes("/rest/v1/")).every((r) => r.method === "GET"));
     assert(requests.some((r) => r.url.includes("ai_task_dispatches") &&
       r.url.includes("project_id=eq." + PROJECT_ID)));
