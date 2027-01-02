@@ -52,6 +52,7 @@ async function dbRpc(name: string, payload: Record<string, unknown>, service: st
 const AGENTS = [
   { name: "NexBit AI Customer Agent", function_slug: "clever-function", status: "active", role: "Customer support and project intake", verified: true },
   { name: "AI Project Manager", function_slug: "project-agent", status: "active", role: "Project planning and task management", verified: true },
+  { name: "AI Task Dispatch Controller", function_slug: "ai-task-dispatch", status: "active", role: "Admin-authenticated, idempotent proposal-only dispatch for explicitly allowlisted Agency HQ tasks", verified: true },
   { name: "AI Software Engineer", function_slug: "ai-software-engineer", status: "active", role: "Restricted software proposals and approved development-branch changes", verified: true },
   { name: "AI Mobile Engineer", function_slug: "ai-mobile-engineer", status: "active", role: "Restricted mobile code proposals and approved development-branch changes", verified: true },
   { name: "NexBit AI Quality Gate", function_slug: "ai-quality-gate", status: "limited", role: "Admin-only static pre-review of engineering proposals; not a replacement for tests or human security review", verified: true },
@@ -81,7 +82,7 @@ Deno.serve(async (req: Request) => {
     const action = safeText(body.action || "health_check", 40);
 
     if (action === "list_client_requests") {
-      const requests = await dbGet("client_requests?select=id,client_name,client_email,client_phone,service_type,project_details,estimated_budget,status,created_at&order=created_at.desc&limit=100", service);
+      const requests = await dbGet("client_requests?select=id,client_name,client_email,client_phone,country_code,currency_code,preferred_language,timezone,service_type,project_details,estimated_budget,status,created_at&order=created_at.desc&limit=100", service);
       return out({ success: true, action, requests, count: requests.length });
     }
 
@@ -103,7 +104,7 @@ Deno.serve(async (req: Request) => {
     }
 
     if (action === "health_check") {
-      return out({ success: true, service: "NexBit AI Agency Orchestrator", version: 8,
+      return out({ success: true, service: "NexBit AI Agency Orchestrator", version: 10,
         authenticated_admin: true, project_scope: "multi_project",
         agents: AGENTS, production_deployment_enabled: false,
         message: "Agency orchestration service is available. Agent readiness reflects deployed capabilities only." });
