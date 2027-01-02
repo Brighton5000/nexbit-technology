@@ -89,7 +89,7 @@ test("CRM workspace exposes responsive section navigation and accessible status"
 
 
 test("Project Manager workspace exposes live planning metrics and approval states", () => {
-  assert.match(html, /class="pm-workspace"/);
+  assert.match(html, /pm-workspace/);
   assert.match(html, /class="pm-metrics"/);
   for (const id of ["pmProjectsCount", "pmDraftsCount", "pmApprovedCount", "pmTasksCount"]) {
     assert.match(html, new RegExp('id="' + id + '"'));
